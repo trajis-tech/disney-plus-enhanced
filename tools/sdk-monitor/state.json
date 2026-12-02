@@ -30,14 +30,5 @@
       "session.vod.playlistFiltering.maxHeight": "720"
     }
   },
-  "edgeConfigV2": {
-    "hash": "72268ea8dd2911c1",
-    "documentVersion": "v1_01KA1DKQ2EG45QH9SAFWKP3VQM_library-forward-clap-female-venue_1",
-    "flat": {
-      "dmp-js-config: session.vod.playlistFiltering.blockAudioFormats": "[\"EAC3_ATMOS\",\"DTS_X\"]",
-      "dmp-js-config: session.vod.playlistFiltering.blockVideoFormats": "[\"HEVC_SDR\",\"HEVC_HDR10\",\"HEVC_HDR10_PLUS\",\"HEVC_DOLBY_VISION_5\",\"HEVC_DOLBY_VISION_8\",\"HEVC_DOLBY_VISION_20\"]",
-      "dmp-js-config: session.vod.playlistFiltering.maxFrameRate": "30"
-    }
-  },
   "webView2Reported": "1.0.4370.26"
 }

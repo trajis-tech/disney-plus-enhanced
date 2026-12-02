@@ -4,8 +4,7 @@
 //   • Disney+ playback SDK (playback-service / playback-session), from Disney+'s public playback config (PCS).
 //     Disney+ rolls versions out gradually, so several can be live at once; every new one is reported.
 //   • Disney+ web player UI bundle: the tags in its public CDN manifest ("latest" is what goes live next).
-//   • Disney+'s player config for Edge on Windows: which DRM, max height, blocked formats. Both PCS v1 ("hive-dmp")
-//     and PCS v2 ("dmp-js-config" and others, which web player 3.x asks for first).
+//   • Disney+'s player config for Edge on Windows (PCS "hive-dmp"): which DRM, max height, blocked formats.
 //   • Microsoft WebView2 SDK on NuGet, compared with the version in DisneyPlusDesktop.csproj.
 // For a new Disney+ SDK or player bundle it downloads the code and checks that every name player.js relies on
 // is still there. Nothing is released automatically.
@@ -32,8 +31,7 @@ const PCS_URLS = [
     'https://pcs.bamgrid.com/v1/disneyplus?brand=microsoft&platform=edge&os=windows&namespaces=hive-dmp,dmp-js-distribution,dmp-js-config,cpe-js-config,dmp-js-feature-enablement,ads,pqm',
 ]
 const EDGE_CONFIG_URL = 'https://pcs.bamgrid.com/v1/disneyplus?brand=microsoft&platform=edge&os=windows&namespaces=hive-dmp'
-const EDGE_CONFIG_V2_URL = 'https://pcs.bamgrid.com/v2/disneyplus?brand=microsoft&platform=edge&os=windows&namespaces=dmp-js-distribution,dmp-js-config,cpe-js-config,dmp-js-feature-enablement'
-const PLAYER_CDN ='https://d24y7t659lna8o.cloudfront.net/@disney-web-player/bundle'
+const PLAYER_CDN = 'https://d24y7t659lna8o.cloudfront.net/@disney-web-player/bundle'
 const NUGET_WEBVIEW2 = 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json'
 const SDK_URL = /https:\/\/hiveplayer-static\.bamgrid\.com\/artifacts\/hive\/(playback-service|playback-session)\/([^/"]+)\/[^"]+?\.js/g
 // Edge config settings the high-quality feature overrides or follows: DRM, max height, formats, preflight.
@@ -159,21 +157,6 @@ async function current() {
     const edgeFlat = flatten(sortKeys((edge['hive-dmp'] && edge['hive-dmp'].document) || {}))
     const relevant = Object.fromEntries(Object.entries(edgeFlat).filter(([k]) => EDGE_KEYS.test(k)))
 
-    // PCS v2 splits the same settings over several namespaces. If it can't be read, the last known state is kept.
-    let edgeConfigV2 = null
-    try {
-        const text = await get(EDGE_CONFIG_V2_URL)
-        const v2 = JSON.parse(text)
-        for (const m of text.matchAll(SDK_URL)) sdk.set(`${m[1]} ${m[2]}`, m[0])
-        const flat = {}
-        for (const [ns, part] of Object.entries(v2))
-            for (const [k, value] of Object.entries(flatten(sortKeys((part && part.document) || {})))) if (EDGE_KEYS.test(k)) flat[`${ns}: ${k}`] = value
-        const main = v2['dmp-js-config'] && v2['dmp-js-config'].metadata
-        edgeConfigV2 = { hash: sha(JSON.stringify(flat)), documentVersion: (main && main.documentVersion) || null, flat }
-    } catch (e) {
-        console.log(`PCS v2 could not be read: ${e.message}`)
-    }
-
     const nuget = await get(NUGET_WEBVIEW2, { json: true })
     const stable = nuget.versions.filter((v) => !v.includes('-'))
     const csproj = existsSync(CSPROJ) ? readFileSync(CSPROJ, 'utf8') : ''
@@ -184,7 +167,6 @@ async function current() {
         playerLatest: playerTags.latest || null,
         playerTags,
         edgeConfig: { hash: sha(JSON.stringify(relevant)), documentVersion: edge['hive-dmp'] && edge['hive-dmp'].metadata && edge['hive-dmp'].metadata.documentVersion, flat: relevant },
-        edgeConfigV2,
         webView2: { latest: stable[stable.length - 1], used },
     }
 }
@@ -254,17 +236,16 @@ if (old && !INIT) {
         report.push(section)
     }
 
-    // Disney+'s player config for Edge on Windows (PCS v1, and v2 once a baseline of it is recorded).
-    for (const [name, was, is] of [['PCS v1', old.edgeConfig, now.edgeConfig], ['PCS v2', old.edgeConfigV2, now.edgeConfigV2]]) {
-        if (!was || !is || is.hash === was.hash) continue
-        const before = was.flat || {}
-        const after = is.flat
+    // Disney+'s player config for Edge on Windows.
+    if (old.edgeConfig && now.edgeConfig.hash !== old.edgeConfig.hash) {
+        const before = old.edgeConfig.flat || {}
+        const after = now.edgeConfig.flat
         const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => before[k] !== after[k]).sort()
         const rows = keys.slice(0, 60).map((k) => `| \`${k}\` | ${before[k] ?? '—'} | ${after[k] ?? '—'} |`)
-        report.push(`### Disney+ player config for Edge changed (${name}: ${was.documentVersion} → ${is.documentVersion})\n\n` +
+        report.push(`### Disney+ player config for Edge changed (${old.edgeConfig.documentVersion} → ${now.edgeConfig.documentVersion})\n\n` +
             `The high-quality feature overrides parts of this config; check the rows below (DRM, max height, blocked formats).\n\n` +
             `| Setting | Before | After |\n| --- | --- | --- |\n${rows.join('\n')}${keys.length > 60 ? `\n\n…and ${keys.length - 60} more.` : ''}\n`)
-        titles.push(`Edge player config (${name})`)
+        titles.push('Edge player config')
     }
 
     // A newer WebView2 SDK than the app uses (reported once per version).
@@ -282,7 +263,6 @@ const state = {
     sdkSeen: { ...(fresh ? {} : old.sdkSeen), ...now.sdk },
     playerLatest: now.playerLatest,
     edgeConfig: now.edgeConfig,
-    edgeConfigV2: now.edgeConfigV2 || (old && old.edgeConfigV2) || null,
     webView2Reported: titles.some((t) => t.startsWith('WebView2')) || fresh ? now.webView2.latest : old.webView2Reported,
 }
 writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + '\n')
@@ -297,6 +277,6 @@ if (changed) {
     console.log(fresh ? 'Baseline recorded.' : 'No changes.')
 }
 console.log(`Live SDK: ${Object.keys(now.sdk).join(', ')} | web player latest: ${now.playerLatest} | ` +
-    `Edge config ${now.edgeConfig.documentVersion} (PCS v2: ${now.edgeConfigV2 ? Object.keys(now.edgeConfigV2.flat).length + ' watched settings' : 'not read'}) | WebView2 ${now.webView2.used} (latest ${now.webView2.latest})`)
+    `Edge config ${now.edgeConfig.documentVersion} | WebView2 ${now.webView2.used} (latest ${now.webView2.latest})`)
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\ntitle=${changed ? title : ''}\n`)
 }
