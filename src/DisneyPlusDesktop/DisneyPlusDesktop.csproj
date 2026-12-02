@@ -11,7 +11,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <!-- Shown as the process name in Task Manager. -->
     <AssemblyTitle>Disney+</AssemblyTitle>
     <Product>Disney+ Desktop</Product>

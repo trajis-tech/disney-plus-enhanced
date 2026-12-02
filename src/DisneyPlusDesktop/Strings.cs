@@ -431,9 +431,89 @@ internal static class Strings
             "לא ניתן לבדוק אם יש עדכונים. בדקו את החיבור לאינטרנט ונסו שוב.", "לא ניתן להתקין את העדכון:"],
     };
 
+    // Disney+'s own name for its Settings page (profile icon → Settings), which also holds the app's settings.
+    private static readonly Dictionary<string, string> SettingsPageTable = new()
+    {
+        ["en"] = "Settings", ["zh-Hant"] = "設定", ["zh-Hans"] = "设置", ["ja"] = "設定", ["ko"] = "설정",
+        ["es"] = "Configuración", ["fr"] = "Paramètres", ["de"] = "Einstellungen", ["it"] = "Impostazioni",
+        ["pt-BR"] = "Configurações", ["pt-PT"] = "Definições", ["nl"] = "Instellingen", ["pl"] = "Ustawienia",
+        ["tr"] = "Ayarlar", ["sv"] = "Inställningar", ["da"] = "Indstillinger", ["no"] = "Innstillinger",
+        ["fi"] = "Asetukset", ["cs"] = "Nastavení", ["sk"] = "Nastavenia", ["hu"] = "Beállítások", ["ro"] = "Setări",
+        ["hr"] = "Postavke", ["el"] = "Ρυθμίσεις", ["th"] = "การตั้งค่า", ["id"] = "Pengaturan", ["ms"] = "Tetapan",
+        ["ar"] = "الإعدادات", ["he"] = "הגדרות",
+    };
+
     private static readonly CultureInfo Culture = CultureInfo.CurrentUICulture;
     private static readonly string CurrentKey = PickKey(Culture);
     private static readonly Dictionary<string, string> Current = Table.TryGetValue(CurrentKey, out var t) ? t : Table["en"];
+
+    /// <summary>
+    /// A dialog's text with its long lines broken into lines of about the same length, so that Windows doesn't leave a
+    /// last line of only a word or two. Chinese and Japanese break between characters, other languages at spaces.
+    /// </summary>
+    public static string EvenLines(string text)
+    {
+        var font = SystemFonts.MessageBoxFont ?? Control.DefaultFont;
+        return string.Join('\n', text.Split('\n').Select(EvenLine));
+
+        int Width(string s) =>
+            TextRenderer.MeasureText(s, font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+
+        string EvenLine(string line)
+        {
+            var pieces = Pieces(line);
+            int wide = font.Height * 23, narrow = wide / 3, count = Wrap(pieces, wide).Count;
+            if (count == 1)
+                return line;
+            while (wide - narrow > 2)
+            {
+                var middle = (wide + narrow) / 2;
+                if (Wrap(pieces, middle).Count > count)
+                    narrow = middle;
+                else
+                    wide = middle;
+            }
+            return string.Join('\n', Wrap(pieces, wide));
+        }
+
+        List<string> Wrap(List<string> pieces, int width)
+        {
+            var lines = new List<string>();
+            var current = "";
+            foreach (var piece in pieces)
+            {
+                if (current.Length > 0 && Width((current + piece).TrimEnd()) > width)
+                {
+                    lines.Add(current.TrimEnd());
+                    current = "";
+                }
+                current += piece;
+            }
+            lines.Add(current.TrimEnd());
+            return lines;
+        }
+
+        static List<string> Pieces(string line)
+        {
+            var pieces = new List<string>();
+            var start = 0;
+            for (var i = 1; i < line.Length; i++)
+            {
+                char before = line[i - 1], after = line[i];
+                if (after == ' ' || "、。，．：；！？）」』】〉》…—ー・ぁぃぅぇぉっゃゅょァィゥェォッャュョ％)]}.,:;!?".Contains(after) || "（「『【〈《([{".Contains(before))
+                    continue; // never at the start of a line, or never at the end of one
+                if (before == ' ' || IsCjk(before) || IsCjk(after))
+                {
+                    pieces.Add(line[start..i]);
+                    start = i;
+                }
+            }
+            pieces.Add(line[start..]);
+            return pieces;
+        }
+
+        static bool IsCjk(char c) => c is >= '\u2E80' and <= '\u9FFF' or >= '\uF900' and <= '\uFAFF' or >= '\uFF00' and <= '\uFFEF';
+    }
 
     /// <summary>Message box layout for right-to-left Windows languages (Arabic, Hebrew).</summary>
     public static MessageBoxOptions BoxOptions => Culture.TextInfo.IsRightToLeft
@@ -466,6 +546,7 @@ internal static class Strings
     /// <summary>Task dialogs read right to left in Arabic and Hebrew Windows.</summary>
     public static bool RightToLeft => Culture.TextInfo.IsRightToLeft;
 
+    public static string MenuSettingsPage => SettingsPageTable.TryGetValue(CurrentKey, out var name) ? name : SettingsPageTable["en"];
     public static string MenuStyle => Get("style");
     public static string MenuWide => Get("wide");
     public static string MenuFullscreen => Get("fullscreen");

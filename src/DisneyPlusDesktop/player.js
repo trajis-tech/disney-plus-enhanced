@@ -8,6 +8,9 @@
 //    "widescreen fill" item is added:
 //      <main-app-controls-overlay> #shadow > … <settings-modal-control> #shadow > <settings-modal> #shadow
 //        > dialog.settingsModal-dialog > <main-settings-view> | <caption-settings-view> | …
+//  • Disney+'s own Settings page (/app-settings) gets the app's sections: playback quality with the environment
+//    check that decides it, subtitle styling, widescreen fill and the app's update settings.
+//  • High quality (1080p / 4K HDR) where the PC really supports it, decided once per video.
 //  • Playback speed (Netflix-style): a speed button next to the settings button opens a 5-step speed picker.
 //  • Widescreen fill: scales the playing <video> so a 2.39:1 film fills a 21:9 window.
 //  • Toasts and app hotkeys. All text follows the Disney+ UI language (English fallback).
@@ -19,6 +22,8 @@
 
     const SAVED = __DPD_SETTINGS__
     const APP_VERSION = __DPD_VERSION__
+    // Window-level settings the host app owns (shown on Disney+'s Settings page): { autoUpdate }.
+    let appState = __DPD_APP__
 
     // ------------------------------------------------------------------ language
     //
@@ -38,21 +43,20 @@
             'position.0': 'Low', 'position.1': 'Middle', 'position.2': 'High',
             text: 'Text', background: 'Background', position: 'Position', reset: 'Reset', bgOpacity: 'Background opacity',
             wide: 'Widescreen fill', on: 'On', off: 'Off',
-            quality: 'High quality', hqNoHdcp: 'no HDCP', hqNoPlayReady: 'no PlayReady', hqDowngraded: 'fell back', hqReload: 'Applying the quality setting…',
             hqFellBackUhd: 'This PC can’t play 4K HDR, so 1080p is used.', hqFellBackFhd: 'This PC can’t play high quality, so Disney+’s default quality is used.',
             wideOn: 'Widescreen fill: on ({scale}×)', wideOnLater: 'Widescreen fill: on (applies when a video plays)',
             wideOnNoZoom: 'Widescreen fill: on (no zoom needed for this window)', wideOff: 'Widescreen fill: off',
             settingsName: 'Settings', styleName: 'Subtitle Styling',
             openHint: 'While a video is playing, open {settings} (⚙) at the bottom right of the player → {style}.',
             speed: 'Playback speed', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) at the bottom right of the player\n{speed}: the button next to it\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Full screen    F5  Reload    F1  Help',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Full screen    F5  Reload    F1  Help',
             tipNoPlayReady: 'Disney+ goes above its default quality (up to 720p) only with hardware DRM (PlayReady SL3000), which this PC’s graphics don’t support.',
             tipNoHdcp: 'The display connection doesn’t report HDCP, so Disney+ plays at its default quality (up to 720p). Remote desktop, capture cards, splitters and some docks cause this: connect the monitor directly to the PC.',
             tipNoHdcp22: '4K HDR needs HDCP 2.2 on the display connection, so 1080p is used. Use a monitor, cable and port that support HDCP 2.2.',
             tipNoHevc: '4K HDR needs hardware HEVC 10-bit decoding, which this PC doesn’t report, so 1080p is used. Update the graphics driver or install “HEVC Video Extensions” from the Microsoft Store.',
             tipHdrOff: 'To see 4K in HDR, turn on HDR in Windows: Settings → System → Display → Use HDR.',
-            tipOutput: 'The graphics card failed Disney+’s output protection, so 720p is used. This is a known NVIDIA RTX 50-series driver issue. If your CPU has integrated graphics, connect the monitor to the motherboard’s video output. After a driver update, choose “{quality}” again to retry.',
+            tipOutput: 'The graphics card failed Disney+’s output protection, so 720p is used. This is a known NVIDIA RTX 50-series driver issue. If your CPU has integrated graphics, connect the monitor to the motherboard’s video output.',
+            tipUhdCrash: 'Starting 4K HDR made the graphics driver crash, so 1080p is used. This has been seen with NVIDIA RTX 50-series cards. If your CPU has integrated graphics, connect the monitor to the motherboard’s video output.',
         },
         'zh-Hant': {
             'size.0': '超小', 'size.1': '小', 'size.2': '中', 'size.3': '大', 'size.4': '超大',
@@ -63,21 +67,20 @@
             'position.0': '低', 'position.1': '中', 'position.2': '高',
             text: '文字', background: '背景', position: '位置', reset: '重置', bgOpacity: '背景不透明度',
             wide: '寬螢幕填滿', on: '開啟', off: '關閉',
-            quality: '高畫質', hqNoHdcp: '無 HDCP', hqNoPlayReady: '無 PlayReady', hqDowngraded: '已降級', hqReload: '正在套用畫質設定…',
             hqFellBackUhd: '這台電腦無法播放 4K HDR，已改用 1080p。', hqFellBackFhd: '這台電腦無法播放高畫質，已改用 Disney+ 預設畫質。',
             wideOn: '寬螢幕填滿：開啟（放大 {scale}×）', wideOnLater: '寬螢幕填滿：開啟（播放影片時自動套用）',
             wideOnNoZoom: '寬螢幕填滿：開啟（目前視窗比例不需放大）', wideOff: '寬螢幕填滿：關閉',
             settingsName: '設定', styleName: '字幕樣式',
             openHint: '播放影片時，按播放器右下角的「{settings}（⚙）→ {style}」即可調整字幕。',
             speed: '播放速度', normal: '（正常）',
-            help: 'Disney+ Desktop\n{style}、{wide}、{quality}：播放器右下角「{settings}」\n{speed}：「{settings}」旁的按鈕\n' +
-                'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全螢幕　　F5　重新整理　　F1　說明',
+            helpKeys: 'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全螢幕　　F5　重新整理　　F1　說明',
             tipNoPlayReady: 'Disney+ 要有硬體 DRM（PlayReady SL3000）才會提供高於預設的畫質（預設最高 720p），但這台電腦的顯示卡不支援。',
             tipNoHdcp: '畫面輸出沒有 HDCP，Disney+ 只會以預設畫質（最高 720p）播放。遠端桌面、擷取卡、切換器和部分擴充座都會造成這個情況，請把螢幕直接接到電腦。',
             tipNoHdcp22: '4K HDR 需要畫面輸出支援 HDCP 2.2，目前改用 1080p。請使用支援 HDCP 2.2 的螢幕、線材和輸出埠。',
             tipNoHevc: '4K HDR 需要硬體 HEVC 10-bit 解碼，這台電腦沒有回報支援，目前改用 1080p。請更新顯示卡驅動程式，或從 Microsoft Store 安裝「HEVC 視訊延伸模組」。',
             tipHdrOff: '要看到 4K 的 HDR 效果，請在 Windows 開啟 HDR：設定 → 系統 → 顯示器 → 使用 HDR。',
-            tipOutput: '顯示卡沒有通過 Disney+ 的輸出保護，目前以 720p 播放。這是 NVIDIA RTX 50 系列驅動程式的已知問題。如果 CPU 有內建顯示晶片，請把螢幕改接到主機板的影像輸出。更新驅動程式後，再點一次「{quality}」即可重試。',
+            tipOutput: '顯示卡沒有通過 Disney+ 的輸出保護，目前以 720p 播放。這是 NVIDIA RTX 50 系列驅動程式的已知問題。如果 CPU 有內建顯示晶片，請把螢幕改接到主機板的影像輸出。',
+            tipUhdCrash: '開始播放 4K HDR 時顯示卡驅動程式當機，已改用 1080p。NVIDIA RTX 50 系列顯示卡曾發生這個問題。如果 CPU 有內建顯示晶片，請把螢幕改接到主機板的影像輸出。',
         },
         'zh-Hans': {
             'size.0': '超小', 'size.1': '小', 'size.2': '中', 'size.3': '大', 'size.4': '超大',
@@ -88,21 +91,20 @@
             'position.0': '低', 'position.1': '中', 'position.2': '高',
             text: '文字', background: '背景', position: '位置', reset: '重置', bgOpacity: '背景不透明度',
             wide: '宽屏填充', on: '开启', off: '关闭',
-            quality: '高画质', hqNoHdcp: '无 HDCP', hqNoPlayReady: '无 PlayReady', hqDowngraded: '已降级', hqReload: '正在应用画质设置…',
             hqFellBackUhd: '这台电脑无法播放 4K HDR，已改用 1080p。', hqFellBackFhd: '这台电脑无法播放高画质，已改用 Disney+ 默认画质。',
             wideOn: '宽屏填充：开启（放大 {scale}×）', wideOnLater: '宽屏填充：开启（播放视频时自动应用）',
             wideOnNoZoom: '宽屏填充：开启（当前窗口比例无需放大）', wideOff: '宽屏填充：关闭',
             settingsName: '设置', styleName: '字幕样式',
             openHint: '播放视频时，点击播放器右下角的“{settings}（⚙）→ {style}”即可调整字幕。',
             speed: '播放速度', normal: '（正常）',
-            help: 'Disney+ Desktop\n{style}、{wide}、{quality}：播放器右下角“{settings}”\n{speed}：“{settings}”旁的按钮\n' +
-                'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全屏　　F5　刷新　　F1　说明',
+            helpKeys: 'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全屏　　F5　刷新　　F1　说明',
             tipNoPlayReady: 'Disney+ 需要硬件 DRM（PlayReady SL3000）才会提供高于默认的画质（默认最高 720p），但这台电脑的显卡不支持。',
             tipNoHdcp: '画面输出没有 HDCP，Disney+ 只会以默认画质（最高 720p）播放。远程桌面、采集卡、切换器和部分扩展坞都会导致这种情况，请把显示器直接连接到电脑。',
             tipNoHdcp22: '4K HDR 需要画面输出支持 HDCP 2.2，目前改用 1080p。请使用支持 HDCP 2.2 的显示器、线材和接口。',
             tipNoHevc: '4K HDR 需要硬件 HEVC 10-bit 解码，这台电脑没有报告支持，目前改用 1080p。请更新显卡驱动程序，或从 Microsoft Store 安装“HEVC 视频扩展”。',
             tipHdrOff: '要看到 4K 的 HDR 效果，请在 Windows 中开启 HDR：设置 → 系统 → 屏幕 → 使用 HDR。',
-            tipOutput: '显卡没有通过 Disney+ 的输出保护，目前以 720p 播放。这是 NVIDIA RTX 50 系列驱动程序的已知问题。如果 CPU 有集成显卡，请把显示器改接到主板的视频输出。更新驱动程序后，再点一次“{quality}”即可重试。',
+            tipOutput: '显卡没有通过 Disney+ 的输出保护，目前以 720p 播放。这是 NVIDIA RTX 50 系列驱动程序的已知问题。如果 CPU 有集成显卡，请把显示器改接到主板的视频输出。',
+            tipUhdCrash: '开始播放 4K HDR 时显卡驱动程序崩溃，已改用 1080p。NVIDIA RTX 50 系列显卡曾出现这个问题。如果 CPU 有集成显卡，请把显示器改接到主板的视频输出。',
         },
         ja: {
             'size.0': '極小', 'size.1': '小', 'size.2': '中', 'size.3': '大', 'size.4': '特大',
@@ -113,21 +115,20 @@
             'position.0': '低', 'position.1': '中', 'position.2': '高',
             text: '文字', background: '背景', position: '位置', reset: 'リセット', bgOpacity: '背景の不透明度',
             wide: 'ワイド表示', on: 'オン', off: 'オフ',
-            quality: '高画質', hqNoHdcp: 'HDCP なし', hqNoPlayReady: 'PlayReady なし', hqDowngraded: 'ダウングレード', hqReload: '画質設定を適用しています…',
             hqFellBackUhd: 'この PC では 4K HDR を再生できないため、1080p に切り替えました。', hqFellBackFhd: 'この PC では高画質を再生できないため、Disney+ の標準の画質に切り替えました。',
             wideOn: 'ワイド表示：オン（{scale}× に拡大）', wideOnLater: 'ワイド表示：オン（再生時に適用）',
             wideOnNoZoom: 'ワイド表示：オン（このウィンドウでは拡大不要）', wideOff: 'ワイド表示：オフ',
             settingsName: '設定', styleName: '字幕のスタイル',
             openHint: '再生中にプレーヤー右下の「{settings}（⚙）→ {style}」から調整できます。',
             speed: '再生速度', normal: '（標準）',
-            help: 'Disney+ Desktop\n{style}・{wide}・{quality}：プレーヤー右下の「{settings}」\n{speed}：その横のボタン\n' +
-                'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全画面　　F5　再読み込み　　F1　ヘルプ',
+            helpKeys: 'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全画面　　F5　再読み込み　　F1　ヘルプ',
             tipNoPlayReady: 'Disney+ で標準（最大 720p）より高い画質を再生するにはハードウェア DRM（PlayReady SL3000）が必要ですが、この PC のグラフィックスは対応していません。',
             tipNoHdcp: '画面出力で HDCP が確認できないため、Disney+ は標準の画質（最大 720p）で再生されます。リモート デスクトップ、キャプチャー カード、分配器、一部のドッキング ステーションが原因になります。モニターを PC に直接接続してください。',
             tipNoHdcp22: '4K HDR には画面出力の HDCP 2.2 が必要なため、1080p で再生しています。HDCP 2.2 対応のモニター、ケーブル、端子を使用してください。',
             tipNoHevc: '4K HDR にはハードウェアによる HEVC 10 ビットのデコードが必要ですが、この PC は対応を報告していないため、1080p で再生しています。グラフィックス ドライバーを更新するか、Microsoft Store から「HEVC ビデオ拡張機能」をインストールしてください。',
             tipHdrOff: '4K を HDR で見るには、Windows の HDR をオンにしてください：設定 → システム → ディスプレイ → HDR を使用する。',
-            tipOutput: 'グラフィックス カードが Disney+ の出力保護を通過できなかったため、720p で再生しています。NVIDIA RTX 50 シリーズのドライバーの既知の問題です。CPU に内蔵グラフィックスがある場合は、モニターをマザーボードの映像出力に接続してください。ドライバーの更新後、「{quality}」をもう一度選ぶと再試行します。',
+            tipOutput: 'グラフィックス カードが Disney+ の出力保護を通過できなかったため、720p で再生しています。NVIDIA RTX 50 シリーズのドライバーの既知の問題です。CPU に内蔵グラフィックスがある場合は、モニターをマザーボードの映像出力に接続してください。',
+            tipUhdCrash: '4K HDR の再生を始めたときにグラフィックス ドライバーがクラッシュしたため、1080p に切り替えました。NVIDIA RTX 50 シリーズで起きている問題です。CPU に内蔵グラフィックスがある場合は、モニターをマザーボードの映像出力に接続してください。',
         },
         ko: {
             ...LATIN_SIZES,
@@ -138,21 +139,20 @@
             'position.0': '낮게', 'position.1': '중간', 'position.2': '높게',
             text: '텍스트', background: '배경', position: '위치', reset: '초기화', bgOpacity: '배경 불투명도',
             wide: '와이드 화면 채우기', on: '켜짐', off: '꺼짐',
-            quality: '고화질', hqNoHdcp: 'HDCP 없음', hqNoPlayReady: 'PlayReady 없음', hqDowngraded: '낮춤', hqReload: '화질 설정을 적용하는 중…',
             hqFellBackUhd: '이 PC에서는 4K HDR을 재생할 수 없어 1080p로 전환했습니다.', hqFellBackFhd: '이 PC에서는 고화질을 재생할 수 없어 Disney+ 기본 화질로 전환했습니다.',
             wideOn: '와이드 화면 채우기: 켜짐 ({scale}×)', wideOnLater: '와이드 화면 채우기: 켜짐 (재생 시 적용)',
             wideOnNoZoom: '와이드 화면 채우기: 켜짐 (현재 창은 확대 불필요)', wideOff: '와이드 화면 채우기: 꺼짐',
             settingsName: '설정', styleName: '자막 스타일',
             openHint: '재생 중 플레이어 오른쪽 아래의 {settings}(⚙) → {style}에서 조정하세요.',
             speed: '재생 속도', normal: '(보통)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: 플레이어 오른쪽 아래 {settings}(⚙)\n{speed}: 그 옆의 버튼\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  전체 화면    F5  새로 고침    F1  도움말',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  전체 화면    F5  새로 고침    F1  도움말',
             tipNoPlayReady: 'Disney+는 하드웨어 DRM(PlayReady SL3000)이 있어야 기본 화질(최대 720p)보다 높은 화질을 제공하는데, 이 PC의 그래픽은 이를 지원하지 않습니다.',
             tipNoHdcp: '디스플레이 연결에서 HDCP가 확인되지 않아 Disney+가 기본 화질(최대 720p)로 재생됩니다. 원격 데스크톱, 캡처 카드, 분배기, 일부 도킹 스테이션이 원인이 되니 모니터를 PC에 직접 연결하세요.',
             tipNoHdcp22: '4K HDR에는 디스플레이 연결의 HDCP 2.2가 필요해 1080p로 재생합니다. HDCP 2.2를 지원하는 모니터, 케이블, 포트를 사용하세요.',
             tipNoHevc: '4K HDR에는 하드웨어 HEVC 10비트 디코딩이 필요한데 이 PC에서 지원이 확인되지 않아 1080p로 재생합니다. 그래픽 드라이버를 업데이트하거나 Microsoft Store에서 "HEVC 비디오 확장"을 설치하세요.',
             tipHdrOff: '4K를 HDR로 보려면 Windows에서 HDR을 켜세요: 설정 → 시스템 → 디스플레이 → HDR 사용.',
-            tipOutput: '그래픽 카드가 Disney+의 출력 보호를 통과하지 못해 720p로 재생합니다. NVIDIA RTX 50 시리즈 드라이버의 알려진 문제입니다. CPU에 내장 그래픽이 있다면 모니터를 메인보드의 영상 출력에 연결하세요. 드라이버를 업데이트한 뒤 "{quality}"를 다시 선택하면 재시도합니다.',
+            tipOutput: '그래픽 카드가 Disney+의 출력 보호를 통과하지 못해 720p로 재생합니다. NVIDIA RTX 50 시리즈 드라이버의 알려진 문제입니다. CPU에 내장 그래픽이 있다면 모니터를 메인보드의 영상 출력에 연결하세요.',
+            tipUhdCrash: '4K HDR 재생을 시작할 때 그래픽 드라이버가 중단되어 1080p로 전환했습니다. NVIDIA RTX 50 시리즈에서 발생한 문제입니다. CPU에 내장 그래픽이 있다면 모니터를 메인보드의 영상 출력에 연결하세요.',
         },
         es: {
             ...LATIN_SIZES,
@@ -163,21 +163,20 @@
             'position.0': 'Bajo', 'position.1': 'Medio', 'position.2': 'Alto',
             text: 'Texto', background: 'Fondo', position: 'Posición', reset: 'Restablecer', bgOpacity: 'Opacidad del fondo',
             wide: 'Pantalla ancha', on: 'Activado', off: 'Desactivado',
-            quality: 'Alta calidad', hqNoHdcp: 'sin HDCP', hqNoPlayReady: 'sin PlayReady', hqDowngraded: 'reducida', hqReload: 'Aplicando la calidad…',
             hqFellBackUhd: 'Este PC no puede reproducir 4K HDR; se usa 1080p.', hqFellBackFhd: 'Este PC no puede reproducir alta calidad; se usa la calidad predeterminada de Disney+.',
             wideOn: 'Pantalla ancha: activada ({scale}×)', wideOnLater: 'Pantalla ancha: activada (se aplica al reproducir)',
             wideOnNoZoom: 'Pantalla ancha: activada (esta ventana no necesita zoom)', wideOff: 'Pantalla ancha: desactivada',
             settingsName: 'Configuración', styleName: 'Estilo de los subtítulos',
             openHint: 'Durante la reproducción, abre {settings} (⚙) abajo a la derecha del reproductor → {style}.',
             speed: 'Velocidad de reproducción', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) abajo a la derecha del reproductor\n{speed}: el botón de al lado\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Pantalla completa    F5  Recargar    F1  Ayuda',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Pantalla completa    F5  Recargar    F1  Ayuda',
             tipNoPlayReady: 'Disney+ solo supera su calidad predeterminada (hasta 720p) con DRM por hardware (PlayReady SL3000), y la gráfica de este PC no lo admite.',
             tipNoHdcp: 'La conexión de la pantalla no informa HDCP, así que Disney+ se reproduce en su calidad predeterminada (hasta 720p). Lo causan el escritorio remoto, las capturadoras, los divisores y algunos docks: conecta el monitor directamente al PC.',
             tipNoHdcp22: '4K HDR requiere HDCP 2.2 en la conexión de la pantalla, así que se usa 1080p. Usa un monitor, un cable y un puerto compatibles con HDCP 2.2.',
             tipNoHevc: '4K HDR requiere decodificación HEVC de 10 bits por hardware y este PC no la indica, así que se usa 1080p. Actualiza el controlador gráfico o instala «Extensiones de vídeo HEVC» desde Microsoft Store.',
             tipHdrOff: 'Para ver 4K en HDR, activa HDR en Windows: Configuración → Sistema → Pantalla → Usar HDR.',
-            tipOutput: 'La tarjeta gráfica no superó la protección de salida de Disney+, así que se reproduce a 720p. Es un problema conocido de los controladores de NVIDIA RTX serie 50. Si tu CPU tiene gráficos integrados, conecta el monitor a la salida de vídeo de la placa base. Tras actualizar el controlador, elige «{quality}» de nuevo para reintentarlo.',
+            tipOutput: 'La tarjeta gráfica no superó la protección de salida de Disney+, así que se reproduce a 720p. Es un problema conocido de los controladores de NVIDIA RTX serie 50. Si tu CPU tiene gráficos integrados, conecta el monitor a la salida de vídeo de la placa base.',
+            tipUhdCrash: 'Al iniciar 4K HDR, el controlador gráfico falló, así que se reproduce a 1080p. Se ha visto con tarjetas NVIDIA RTX serie 50. Si tu CPU tiene gráficos integrados, conecta el monitor a la salida de vídeo de la placa base.',
         },
         fr: {
             ...LATIN_SIZES,
@@ -188,21 +187,20 @@
             'position.0': 'Bas', 'position.1': 'Moyen', 'position.2': 'Haut',
             text: 'Texte', background: 'Arrière-plan', position: 'Position', reset: 'Réinitialiser', bgOpacity: 'Opacité de l’arrière-plan',
             wide: 'Remplissage grand écran', on: 'Activé', off: 'Désactivé',
-            quality: 'Haute qualité', hqNoHdcp: 'pas de HDCP', hqNoPlayReady: 'pas de PlayReady', hqDowngraded: 'réduite', hqReload: 'Application de la qualité…',
             hqFellBackUhd: 'Ce PC ne peut pas lire la 4K HDR ; la 1080p est utilisée.', hqFellBackFhd: 'Ce PC ne peut pas lire la haute qualité ; la qualité par défaut de Disney+ est utilisée.',
             wideOn: 'Remplissage grand écran : activé ({scale}×)', wideOnLater: 'Remplissage grand écran : activé (appliqué à la lecture)',
             wideOnNoZoom: 'Remplissage grand écran : activé (aucun zoom nécessaire)', wideOff: 'Remplissage grand écran : désactivé',
             settingsName: 'Paramètres', styleName: 'Style des sous-titres',
             openHint: 'Pendant la lecture, ouvrez {settings} (⚙) en bas à droite du lecteur → {style}.',
             speed: 'Vitesse de lecture', normal: '(Normale)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality} : {settings} (⚙) en bas à droite du lecteur\n{speed} : le bouton à côté\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Plein écran    F5  Actualiser    F1  Aide',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Plein écran    F5  Actualiser    F1  Aide',
             tipNoPlayReady: 'Disney+ ne dépasse sa qualité par défaut (jusqu’à 720p) qu’avec un DRM matériel (PlayReady SL3000), que la carte graphique de ce PC ne prend pas en charge.',
             tipNoHdcp: 'La connexion de l’écran ne signale pas de HDCP : Disney+ est lu dans sa qualité par défaut (jusqu’à 720p). Le bureau à distance, les cartes d’acquisition, les répartiteurs et certaines stations d’accueil en sont la cause : branchez l’écran directement sur le PC.',
             tipNoHdcp22: 'La 4K HDR exige le HDCP 2.2 sur la connexion de l’écran ; la 1080p est utilisée. Utilisez un écran, un câble et un port compatibles HDCP 2.2.',
             tipNoHevc: 'La 4K HDR exige un décodage HEVC 10 bits matériel que ce PC ne signale pas ; la 1080p est utilisée. Mettez à jour le pilote graphique ou installez « Extensions vidéo HEVC » depuis le Microsoft Store.',
             tipHdrOff: 'Pour voir la 4K en HDR, activez le HDR dans Windows : Paramètres → Système → Écran → Utiliser HDR.',
-            tipOutput: 'La carte graphique n’a pas passé la protection de sortie de Disney+ : la lecture se fait en 720p. C’est un problème connu des pilotes NVIDIA RTX série 50. Si votre processeur a une puce graphique intégrée, branchez l’écran sur la sortie vidéo de la carte mère. Après une mise à jour du pilote, choisissez de nouveau « {quality} » pour réessayer.',
+            tipOutput: 'La carte graphique n’a pas passé la protection de sortie de Disney+ : la lecture se fait en 720p. C’est un problème connu des pilotes NVIDIA RTX série 50. Si votre processeur a une puce graphique intégrée, branchez l’écran sur la sortie vidéo de la carte mère.',
+            tipUhdCrash: 'Le pilote graphique a planté au démarrage de la 4K HDR : la lecture se fait en 1080p. Cela a été observé avec des cartes NVIDIA RTX série 50. Si votre processeur a une puce graphique intégrée, branchez l’écran sur la sortie vidéo de la carte mère.',
         },
         de: {
             ...LATIN_SIZES,
@@ -213,21 +211,20 @@
             'position.0': 'Tief', 'position.1': 'Mittel', 'position.2': 'Hoch',
             text: 'Text', background: 'Hintergrund', position: 'Position', reset: 'Zurücksetzen', bgOpacity: 'Hintergrund-Deckkraft',
             wide: 'Breitbild füllen', on: 'Ein', off: 'Aus',
-            quality: 'Hohe Qualität', hqNoHdcp: 'kein HDCP', hqNoPlayReady: 'kein PlayReady', hqDowngraded: 'herabgestuft', hqReload: 'Qualität wird angewendet…',
             hqFellBackUhd: 'Dieser PC kann kein 4K HDR abspielen; es wird 1080p verwendet.', hqFellBackFhd: 'Dieser PC kann keine hohe Qualität abspielen; es wird die Standardqualität von Disney+ verwendet.',
             wideOn: 'Breitbild füllen: ein ({scale}×)', wideOnLater: 'Breitbild füllen: ein (gilt bei Wiedergabe)',
             wideOnNoZoom: 'Breitbild füllen: ein (für dieses Fenster nicht nötig)', wideOff: 'Breitbild füllen: aus',
             settingsName: 'Einstellungen', styleName: 'Untertitel-Stil',
             openHint: 'Während der Wiedergabe unten rechts im Player {settings} (⚙) → {style} öffnen.',
             speed: 'Wiedergabegeschwindigkeit', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) unten rechts im Player\n{speed}: die Taste daneben\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Vollbild    F5  Neu laden    F1  Hilfe',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Vollbild    F5  Neu laden    F1  Hilfe',
             tipNoPlayReady: 'Disney+ liefert mehr als die Standardqualität (bis 720p) nur mit Hardware-DRM (PlayReady SL3000), das die Grafik dieses PCs nicht unterstützt.',
             tipNoHdcp: 'Die Bildschirmverbindung meldet kein HDCP, daher spielt Disney+ in Standardqualität (bis 720p). Ursache sind Remotedesktop, Capture-Karten, Splitter und manche Docks: Schließe den Monitor direkt an den PC an.',
             tipNoHdcp22: '4K HDR braucht HDCP 2.2 auf der Bildschirmverbindung, daher wird 1080p verwendet. Verwende Monitor, Kabel und Anschluss mit HDCP 2.2.',
             tipNoHevc: '4K HDR braucht HEVC-10-Bit-Hardwaredecodierung, die dieser PC nicht meldet, daher wird 1080p verwendet. Aktualisiere den Grafiktreiber oder installiere „HEVC-Videoerweiterungen“ aus dem Microsoft Store.',
             tipHdrOff: 'Um 4K in HDR zu sehen, aktiviere HDR in Windows: Einstellungen → System → Bildschirm → HDR verwenden.',
-            tipOutput: 'Die Grafikkarte hat den Ausgabeschutz von Disney+ nicht bestanden, daher wird 720p abgespielt. Das ist ein bekanntes Problem der Treiber für NVIDIA RTX 50. Hat dein Prozessor eine integrierte Grafik, schließe den Monitor an den Videoausgang des Mainboards an. Wähle nach einem Treiberupdate erneut „{quality}“, um es noch einmal zu versuchen.',
+            tipOutput: 'Die Grafikkarte hat den Ausgabeschutz von Disney+ nicht bestanden, daher wird 720p abgespielt. Das ist ein bekanntes Problem der Treiber für NVIDIA RTX 50. Hat dein Prozessor eine integrierte Grafik, schließe den Monitor an den Videoausgang des Mainboards an.',
+            tipUhdCrash: 'Beim Start von 4K HDR ist der Grafiktreiber abgestürzt, daher wird 1080p abgespielt. Das wurde bei Karten der NVIDIA RTX 50 beobachtet. Hat dein Prozessor eine integrierte Grafik, schließe den Monitor an den Videoausgang des Mainboards an.',
         },
         it: {
             ...LATIN_SIZES,
@@ -238,21 +235,20 @@
             'position.0': 'Basso', 'position.1': 'Medio', 'position.2': 'Alto',
             text: 'Testo', background: 'Sfondo', position: 'Posizione', reset: 'Reimposta', bgOpacity: 'Opacità dello sfondo',
             wide: 'Riempimento widescreen', on: 'Attivo', off: 'Disattivato',
-            quality: 'Alta qualità', hqNoHdcp: 'senza HDCP', hqNoPlayReady: 'senza PlayReady', hqDowngraded: 'ridotta', hqReload: 'Applicazione della qualità…',
             hqFellBackUhd: 'Questo PC non può riprodurre il 4K HDR: viene usato il 1080p.', hqFellBackFhd: 'Questo PC non può riprodurre l’alta qualità: viene usata la qualità predefinita di Disney+.',
             wideOn: 'Riempimento widescreen: attivo ({scale}×)', wideOnLater: 'Riempimento widescreen: attivo (si applica durante la riproduzione)',
             wideOnNoZoom: 'Riempimento widescreen: attivo (questa finestra non richiede zoom)', wideOff: 'Riempimento widescreen: disattivato',
             settingsName: 'Impostazioni', styleName: 'Stile sottotitoli',
             openHint: 'Durante la riproduzione, apri {settings} (⚙) in basso a destra nel player → {style}.',
             speed: 'Velocità di riproduzione', normal: '(Normale)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) in basso a destra nel player\n{speed}: il pulsante accanto\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Schermo intero    F5  Ricarica    F1  Guida',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Schermo intero    F5  Ricarica    F1  Guida',
             tipNoPlayReady: 'Disney+ supera la qualità predefinita (fino a 720p) solo con il DRM hardware (PlayReady SL3000), che la grafica di questo PC non supporta.',
             tipNoHdcp: 'La connessione dello schermo non segnala l’HDCP, quindi Disney+ viene riprodotto nella qualità predefinita (fino a 720p). La causa sono desktop remoto, schede di acquisizione, splitter e alcune docking station: collega il monitor direttamente al PC.',
             tipNoHdcp22: 'Il 4K HDR richiede l’HDCP 2.2 sulla connessione dello schermo, quindi viene usato il 1080p. Usa monitor, cavo e porta compatibili con HDCP 2.2.',
             tipNoHevc: 'Il 4K HDR richiede la decodifica hardware HEVC a 10 bit, che questo PC non segnala, quindi viene usato il 1080p. Aggiorna il driver grafico o installa “Estensioni video HEVC” dal Microsoft Store.',
             tipHdrOff: 'Per vedere il 4K in HDR, attiva l’HDR in Windows: Impostazioni → Sistema → Schermo → Usa HDR.',
-            tipOutput: 'La scheda grafica non ha superato la protezione dell’uscita di Disney+, quindi la riproduzione è a 720p. È un problema noto dei driver NVIDIA RTX serie 50. Se il processore ha la grafica integrata, collega il monitor all’uscita video della scheda madre. Dopo un aggiornamento del driver, scegli di nuovo “{quality}” per riprovare.',
+            tipOutput: 'La scheda grafica non ha superato la protezione dell’uscita di Disney+, quindi la riproduzione è a 720p. È un problema noto dei driver NVIDIA RTX serie 50. Se il processore ha la grafica integrata, collega il monitor all’uscita video della scheda madre.',
+            tipUhdCrash: 'All’avvio del 4K HDR il driver grafico si è bloccato, quindi la riproduzione è a 1080p. È stato osservato con schede NVIDIA RTX serie 50. Se il processore ha la grafica integrata, collega il monitor all’uscita video della scheda madre.',
         },
         'pt-BR': {
             ...LATIN_SIZES,
@@ -263,21 +259,20 @@
             'position.0': 'Baixo', 'position.1': 'Médio', 'position.2': 'Alto',
             text: 'Texto', background: 'Fundo', position: 'Posição', reset: 'Redefinir', bgOpacity: 'Opacidade do fundo',
             wide: 'Preenchimento widescreen', on: 'Ativado', off: 'Desativado',
-            quality: 'Alta qualidade', hqNoHdcp: 'sem HDCP', hqNoPlayReady: 'sem PlayReady', hqDowngraded: 'reduzida', hqReload: 'Aplicando a qualidade…',
             hqFellBackUhd: 'Este PC não consegue reproduzir 4K HDR; será usado 1080p.', hqFellBackFhd: 'Este PC não consegue reproduzir alta qualidade; será usada a qualidade padrão do Disney+.',
             wideOn: 'Preenchimento widescreen: ativado ({scale}×)', wideOnLater: 'Preenchimento widescreen: ativado (aplicado ao reproduzir)',
             wideOnNoZoom: 'Preenchimento widescreen: ativado (esta janela não precisa de zoom)', wideOff: 'Preenchimento widescreen: desativado',
             settingsName: 'Configurações', styleName: 'Estilo das legendas',
             openHint: 'Durante a reprodução, abra {settings} (⚙) no canto inferior direito do player → {style}.',
             speed: 'Velocidade de reprodução', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) no canto inferior direito do player\n{speed}: o botão ao lado\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Tela cheia    F5  Recarregar    F1  Ajuda',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Tela cheia    F5  Recarregar    F1  Ajuda',
             tipNoPlayReady: 'O Disney+ só passa da qualidade padrão (até 720p) com DRM por hardware (PlayReady SL3000), que a placa de vídeo deste PC não oferece.',
             tipNoHdcp: 'A conexão da tela não informa HDCP, então o Disney+ reproduz na qualidade padrão (até 720p). Isso acontece com área de trabalho remota, placas de captura, divisores e algumas docks: conecte o monitor diretamente ao PC.',
             tipNoHdcp22: '4K HDR exige HDCP 2.2 na conexão da tela, então é usado 1080p. Use monitor, cabo e porta compatíveis com HDCP 2.2.',
             tipNoHevc: '4K HDR exige decodificação HEVC de 10 bits por hardware, que este PC não informa, então é usado 1080p. Atualize o driver de vídeo ou instale "Extensões de Vídeo HEVC" na Microsoft Store.',
             tipHdrOff: 'Para ver 4K em HDR, ative o HDR no Windows: Configurações → Sistema → Tela → Usar HDR.',
-            tipOutput: 'A placa de vídeo não passou na proteção de saída do Disney+, então a reprodução é em 720p. É um problema conhecido dos drivers da NVIDIA RTX série 50. Se o processador tiver vídeo integrado, conecte o monitor à saída de vídeo da placa-mãe. Depois de atualizar o driver, escolha "{quality}" de novo para tentar outra vez.',
+            tipOutput: 'A placa de vídeo não passou na proteção de saída do Disney+, então a reprodução é em 720p. É um problema conhecido dos drivers da NVIDIA RTX série 50. Se o processador tiver vídeo integrado, conecte o monitor à saída de vídeo da placa-mãe.',
+            tipUhdCrash: 'O driver de vídeo travou ao iniciar o 4K HDR, então a reprodução é em 1080p. Isso já foi visto em placas NVIDIA RTX série 50. Se o processador tiver vídeo integrado, conecte o monitor à saída de vídeo da placa-mãe.',
         },
         'pt-PT': {
             ...LATIN_SIZES,
@@ -288,21 +283,20 @@
             'position.0': 'Baixo', 'position.1': 'Médio', 'position.2': 'Alto',
             text: 'Texto', background: 'Fundo', position: 'Posição', reset: 'Repor', bgOpacity: 'Opacidade do fundo',
             wide: 'Preenchimento de ecrã panorâmico', on: 'Ativado', off: 'Desativado',
-            quality: 'Alta qualidade', hqNoHdcp: 'sem HDCP', hqNoPlayReady: 'sem PlayReady', hqDowngraded: 'reduzida', hqReload: 'A aplicar a qualidade…',
             hqFellBackUhd: 'Este PC não consegue reproduzir 4K HDR; é utilizado 1080p.', hqFellBackFhd: 'Este PC não consegue reproduzir alta qualidade; é utilizada a qualidade predefinida do Disney+.',
             wideOn: 'Preenchimento de ecrã panorâmico: ativado ({scale}×)', wideOnLater: 'Preenchimento de ecrã panorâmico: ativado (aplicado na reprodução)',
             wideOnNoZoom: 'Preenchimento de ecrã panorâmico: ativado (esta janela não precisa de zoom)', wideOff: 'Preenchimento de ecrã panorâmico: desativado',
             settingsName: 'Definições', styleName: 'Estilo das legendas',
             openHint: 'Durante a reprodução, abra {settings} (⚙) no canto inferior direito do leitor → {style}.',
             speed: 'Velocidade de reprodução', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) no canto inferior direito do leitor\n{speed}: o botão ao lado\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Ecrã inteiro    F5  Recarregar    F1  Ajuda',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Ecrã inteiro    F5  Recarregar    F1  Ajuda',
             tipNoPlayReady: 'O Disney+ só ultrapassa a qualidade predefinida (até 720p) com DRM por hardware (PlayReady SL3000), que a placa gráfica deste PC não suporta.',
             tipNoHdcp: 'A ligação do ecrã não indica HDCP, por isso o Disney+ é reproduzido na qualidade predefinida (até 720p). Isto acontece com o ambiente de trabalho remoto, placas de captura, divisores e algumas docks: ligue o monitor diretamente ao PC.',
             tipNoHdcp22: 'O 4K HDR exige HDCP 2.2 na ligação do ecrã, por isso é utilizado 1080p. Utilize um monitor, um cabo e uma porta compatíveis com HDCP 2.2.',
             tipNoHevc: 'O 4K HDR exige descodificação HEVC de 10 bits por hardware, que este PC não indica, por isso é utilizado 1080p. Atualize o controlador gráfico ou instale "Extensões de Vídeo HEVC" a partir da Microsoft Store.',
             tipHdrOff: 'Para ver 4K em HDR, ative o HDR no Windows: Definições → Sistema → Ecrã → Utilizar HDR.',
-            tipOutput: 'A placa gráfica não passou na proteção de saída do Disney+, por isso a reprodução é em 720p. É um problema conhecido dos controladores NVIDIA RTX da série 50. Se o processador tiver gráficos integrados, ligue o monitor à saída de vídeo da motherboard. Depois de atualizar o controlador, escolha "{quality}" novamente para tentar de novo.',
+            tipOutput: 'A placa gráfica não passou na proteção de saída do Disney+, por isso a reprodução é em 720p. É um problema conhecido dos controladores NVIDIA RTX da série 50. Se o processador tiver gráficos integrados, ligue o monitor à saída de vídeo da motherboard.',
+            tipUhdCrash: 'O controlador gráfico falhou ao iniciar o 4K HDR, por isso a reprodução é em 1080p. Isto já foi observado em placas NVIDIA RTX da série 50. Se o processador tiver gráficos integrados, ligue o monitor à saída de vídeo da motherboard.',
         },
         nl: {
             ...LATIN_SIZES,
@@ -313,21 +307,20 @@
             'position.0': 'Laag', 'position.1': 'Midden', 'position.2': 'Hoog',
             text: 'Tekst', background: 'Achtergrond', position: 'Positie', reset: 'Resetten', bgOpacity: 'Dekking achtergrond',
             wide: 'Breedbeeld vullen', on: 'Aan', off: 'Uit',
-            quality: 'Hoge kwaliteit', hqNoHdcp: 'geen HDCP', hqNoPlayReady: 'geen PlayReady', hqDowngraded: 'verlaagd', hqReload: 'Kwaliteitsinstelling toepassen…',
             hqFellBackUhd: 'Deze pc kan geen 4K HDR afspelen; 1080p wordt gebruikt.', hqFellBackFhd: 'Deze pc kan geen hoge kwaliteit afspelen; de standaardkwaliteit van Disney+ wordt gebruikt.',
             wideOn: 'Breedbeeld vullen: aan ({scale}×)', wideOnLater: 'Breedbeeld vullen: aan (wordt toegepast bij afspelen)',
             wideOnNoZoom: 'Breedbeeld vullen: aan (dit venster hoeft niet te zoomen)', wideOff: 'Breedbeeld vullen: uit',
             settingsName: 'Instellingen', styleName: 'Styling ondertiteling',
             openHint: 'Open tijdens het afspelen {settings} (⚙) rechtsonder in de speler → {style}.',
             speed: 'Afspeelsnelheid', normal: '(Normaal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) rechtsonder in de speler\n{speed}: de knop ernaast\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Volledig scherm    F5  Opnieuw laden    F1  Help',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Volledig scherm    F5  Opnieuw laden    F1  Help',
             tipNoPlayReady: 'Disney+ gaat alleen boven de standaardkwaliteit (tot 720p) met hardware-DRM (PlayReady SL3000), en de grafische kaart van deze pc ondersteunt dat niet.',
             tipNoHdcp: 'De beeldschermverbinding meldt geen HDCP, dus Disney+ speelt af in de standaardkwaliteit (tot 720p). Dit komt door extern bureaublad, capturekaarten, splitters en sommige docks: sluit de monitor rechtstreeks op de pc aan.',
             tipNoHdcp22: '4K HDR vereist HDCP 2.2 op de beeldschermverbinding, dus 1080p wordt gebruikt. Gebruik een monitor, kabel en poort met HDCP 2.2.',
             tipNoHevc: '4K HDR vereist hardwarematige HEVC-decodering in 10 bit, die deze pc niet meldt, dus 1080p wordt gebruikt. Werk het grafische stuurprogramma bij of installeer "HEVC-video-uitbreidingen" uit de Microsoft Store.',
             tipHdrOff: 'Zet HDR aan in Windows om 4K in HDR te zien: Instellingen → Systeem → Beeldscherm → HDR gebruiken.',
-            tipOutput: 'De grafische kaart kwam niet door de uitvoerbeveiliging van Disney+, dus er wordt in 720p afgespeeld. Dit is een bekend probleem met stuurprogramma’s voor de NVIDIA RTX 50-serie. Heeft je processor geïntegreerde graphics, sluit de monitor dan aan op de video-uitgang van het moederbord. Kies na een stuurprogramma-update opnieuw "{quality}" om het nog eens te proberen.',
+            tipOutput: 'De grafische kaart kwam niet door de uitvoerbeveiliging van Disney+, dus er wordt in 720p afgespeeld. Dit is een bekend probleem met stuurprogramma’s voor de NVIDIA RTX 50-serie. Heeft je processor geïntegreerde graphics, sluit de monitor dan aan op de video-uitgang van het moederbord.',
+            tipUhdCrash: 'Het grafische stuurprogramma crashte bij het starten van 4K HDR, dus er wordt in 1080p afgespeeld. Dit is gezien bij kaarten uit de NVIDIA RTX 50-serie. Heeft je processor geïntegreerde graphics, sluit de monitor dan aan op de video-uitgang van het moederbord.',
         },
         pl: {
             ...LATIN_SIZES,
@@ -338,21 +331,20 @@
             'position.0': 'Nisko', 'position.1': 'Środek', 'position.2': 'Wysoko',
             text: 'Tekst', background: 'Tło', position: 'Położenie', reset: 'Resetuj', bgOpacity: 'Krycie tła',
             wide: 'Wypełnienie panoramiczne', on: 'Wł.', off: 'Wył.',
-            quality: 'Wysoka jakość', hqNoHdcp: 'brak HDCP', hqNoPlayReady: 'brak PlayReady', hqDowngraded: 'obniżona', hqReload: 'Stosowanie ustawienia jakości…',
             hqFellBackUhd: 'Ten komputer nie może odtwarzać 4K HDR; używana jest rozdzielczość 1080p.', hqFellBackFhd: 'Ten komputer nie może odtwarzać wysokiej jakości; używana jest domyślna jakość Disney+.',
             wideOn: 'Wypełnienie panoramiczne: wł. ({scale}×)', wideOnLater: 'Wypełnienie panoramiczne: wł. (zostanie zastosowane podczas odtwarzania)',
             wideOnNoZoom: 'Wypełnienie panoramiczne: wł. (to okno nie wymaga powiększenia)', wideOff: 'Wypełnienie panoramiczne: wył.',
             settingsName: 'Ustawienia', styleName: 'Styl napisów',
             openHint: 'Podczas odtwarzania otwórz {settings} (⚙) w prawym dolnym rogu odtwarzacza → {style}.',
             speed: 'Szybkość odtwarzania', normal: '(Normalna)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) w prawym dolnym rogu odtwarzacza\n{speed}: przycisk obok\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Pełny ekran    F5  Odśwież    F1  Pomoc',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Pełny ekran    F5  Odśwież    F1  Pomoc',
             tipNoPlayReady: 'Disney+ przekracza domyślną jakość (do 720p) tylko ze sprzętowym DRM (PlayReady SL3000), którego karta graficzna tego komputera nie obsługuje.',
             tipNoHdcp: 'Połączenie z ekranem nie zgłasza HDCP, więc Disney+ odtwarza w domyślnej jakości (do 720p). Powodują to pulpit zdalny, karty przechwytujące, rozgałęźniki i niektóre stacje dokujące: podłącz monitor bezpośrednio do komputera.',
             tipNoHdcp22: '4K HDR wymaga HDCP 2.2 na połączeniu z ekranem, więc używana jest rozdzielczość 1080p. Użyj monitora, kabla i portu obsługujących HDCP 2.2.',
             tipNoHevc: '4K HDR wymaga sprzętowego dekodowania HEVC 10-bit, którego ten komputer nie zgłasza, więc używana jest rozdzielczość 1080p. Zaktualizuj sterownik grafiki lub zainstaluj „Rozszerzenia wideo HEVC” ze sklepu Microsoft Store.',
             tipHdrOff: 'Aby oglądać 4K w HDR, włącz HDR w systemie Windows: Ustawienia → System → Ekran → Użyj HDR.',
-            tipOutput: 'Karta graficzna nie przeszła ochrony wyjścia Disney+, więc odtwarzanie odbywa się w 720p. To znany problem sterowników NVIDIA RTX serii 50. Jeśli procesor ma zintegrowaną grafikę, podłącz monitor do wyjścia wideo płyty głównej. Po aktualizacji sterownika wybierz ponownie „{quality}”, aby spróbować jeszcze raz.',
+            tipOutput: 'Karta graficzna nie przeszła ochrony wyjścia Disney+, więc odtwarzanie odbywa się w 720p. To znany problem sterowników NVIDIA RTX serii 50. Jeśli procesor ma zintegrowaną grafikę, podłącz monitor do wyjścia wideo płyty głównej.',
+            tipUhdCrash: 'Przy uruchamianiu 4K HDR sterownik grafiki uległ awarii, więc odtwarzanie odbywa się w 1080p. Zaobserwowano to na kartach NVIDIA RTX serii 50. Jeśli procesor ma zintegrowaną grafikę, podłącz monitor do wyjścia wideo płyty głównej.',
         },
         tr: {
             ...LATIN_SIZES,
@@ -363,21 +355,20 @@
             'position.0': 'Alt', 'position.1': 'Orta', 'position.2': 'Üst',
             text: 'Metin', background: 'Arka plan', position: 'Konum', reset: 'Sıfırla', bgOpacity: 'Arka plan opaklığı',
             wide: 'Geniş ekranı doldur', on: 'Açık', off: 'Kapalı',
-            quality: 'Yüksek kalite', hqNoHdcp: 'HDCP yok', hqNoPlayReady: 'PlayReady yok', hqDowngraded: 'düşürüldü', hqReload: 'Kalite ayarı uygulanıyor…',
             hqFellBackUhd: 'Bu bilgisayar 4K HDR oynatamıyor; 1080p kullanılıyor.', hqFellBackFhd: 'Bu bilgisayar yüksek kaliteyi oynatamıyor; Disney+’ın varsayılan kalitesi kullanılıyor.',
             wideOn: 'Geniş ekranı doldur: açık ({scale}×)', wideOnLater: 'Geniş ekranı doldur: açık (oynatırken uygulanır)',
             wideOnNoZoom: 'Geniş ekranı doldur: açık (bu pencere için yakınlaştırma gerekmiyor)', wideOff: 'Geniş ekranı doldur: kapalı',
             settingsName: 'Ayarlar', styleName: 'Alt Yazı Stili',
             openHint: 'Oynatma sırasında oynatıcının sağ altındaki {settings} (⚙) → {style} bölümünü açın.',
             speed: 'Oynatma hızı', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: oynatıcının sağ altındaki {settings} (⚙)\n{speed}: yanındaki düğme\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Tam ekran    F5  Yenile    F1  Yardım',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Tam ekran    F5  Yenile    F1  Yardım',
             tipNoPlayReady: 'Disney+ varsayılan kalitenin (720p’ye kadar) üstüne yalnızca donanım DRM’siyle (PlayReady SL3000) çıkar; bu bilgisayarın grafik birimi bunu desteklemiyor.',
             tipNoHdcp: 'Ekran bağlantısı HDCP bildirmiyor, bu yüzden Disney+ varsayılan kalitede (720p’ye kadar) oynatılıyor. Uzak masaüstü, yakalama kartları, çoklayıcılar ve bazı yerleştirme istasyonları buna yol açar: monitörü doğrudan bilgisayara bağlayın.',
             tipNoHdcp22: '4K HDR için ekran bağlantısında HDCP 2.2 gerekir, bu yüzden 1080p kullanılıyor. HDCP 2.2 destekli monitör, kablo ve bağlantı noktası kullanın.',
             tipNoHevc: '4K HDR için donanımla HEVC 10 bit kod çözme gerekir ve bu bilgisayar bunu bildirmiyor, bu yüzden 1080p kullanılıyor. Grafik sürücüsünü güncelleyin veya Microsoft Store’dan "HEVC Video Uzantıları"nı yükleyin.',
             tipHdrOff: '4K’yı HDR olarak görmek için Windows’ta HDR’yi açın: Ayarlar → Sistem → Ekran → HDR kullan.',
-            tipOutput: 'Ekran kartı Disney+’ın çıkış korumasını geçemedi, bu yüzden 720p oynatılıyor. Bu, NVIDIA RTX 50 serisi sürücülerinin bilinen bir sorunudur. İşlemcinizde dahili grafik varsa monitörü anakartın görüntü çıkışına bağlayın. Sürücüyü güncelledikten sonra yeniden denemek için "{quality}" seçeneğini tekrar seçin.',
+            tipOutput: 'Ekran kartı Disney+’ın çıkış korumasını geçemedi, bu yüzden 720p oynatılıyor. Bu, NVIDIA RTX 50 serisi sürücülerinin bilinen bir sorunudur. İşlemcinizde dahili grafik varsa monitörü anakartın görüntü çıkışına bağlayın.',
+            tipUhdCrash: '4K HDR başlatılırken ekran kartı sürücüsü çöktü, bu yüzden 1080p oynatılıyor. Bu, NVIDIA RTX 50 serisi kartlarda görüldü. İşlemcinizde dahili grafik varsa monitörü anakartın görüntü çıkışına bağlayın.',
         },
         sv: {
             ...LATIN_SIZES,
@@ -388,21 +379,20 @@
             'position.0': 'Låg', 'position.1': 'Mitten', 'position.2': 'Hög',
             text: 'Text', background: 'Bakgrund', position: 'Position', reset: 'Återställ', bgOpacity: 'Bakgrundens opacitet',
             wide: 'Fyll bredbild', on: 'På', off: 'Av',
-            quality: 'Hög kvalitet', hqNoHdcp: 'ingen HDCP', hqNoPlayReady: 'ingen PlayReady', hqDowngraded: 'sänkt', hqReload: 'Tillämpar kvalitetsinställningen…',
             hqFellBackUhd: 'Den här datorn kan inte spela upp 4K HDR, så 1080p används.', hqFellBackFhd: 'Den här datorn kan inte spela upp hög kvalitet, så Disney+ standardkvalitet används.',
             wideOn: 'Fyll bredbild: på ({scale}×)', wideOnLater: 'Fyll bredbild: på (tillämpas vid uppspelning)',
             wideOnNoZoom: 'Fyll bredbild: på (det här fönstret behöver ingen zoom)', wideOff: 'Fyll bredbild: av',
             settingsName: 'Inställningar', styleName: 'Undertexternas utseende',
             openHint: 'Öppna {settings} (⚙) längst ned till höger i spelaren under uppspelning → {style}.',
             speed: 'Uppspelningshastighet', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) längst ned till höger i spelaren\n{speed}: knappen bredvid\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Helskärm    F5  Läs in igen    F1  Hjälp',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Helskärm    F5  Läs in igen    F1  Hjälp',
             tipNoPlayReady: 'Disney+ ger högre än standardkvalitet (upp till 720p) bara med hårdvaru-DRM (PlayReady SL3000), som grafiken i den här datorn inte har stöd för.',
             tipNoHdcp: 'Skärmanslutningen rapporterar ingen HDCP, så Disney+ spelas upp i standardkvalitet (upp till 720p). Fjärrskrivbord, inspelningskort, splitters och vissa dockor orsakar detta: anslut skärmen direkt till datorn.',
             tipNoHdcp22: '4K HDR kräver HDCP 2.2 på skärmanslutningen, så 1080p används. Använd skärm, kabel och port med stöd för HDCP 2.2.',
             tipNoHevc: '4K HDR kräver hårdvaruavkodning av HEVC i 10 bitar, vilket den här datorn inte rapporterar, så 1080p används. Uppdatera grafikdrivrutinen eller installera ”HEVC-videotillägg” från Microsoft Store.',
             tipHdrOff: 'Slå på HDR i Windows för att se 4K i HDR: Inställningar → System → Bildskärm → Använd HDR.',
-            tipOutput: 'Grafikkortet klarade inte Disney+ utgångsskydd, så 720p spelas upp. Det är ett känt problem med drivrutiner för NVIDIA RTX 50-serien. Om processorn har integrerad grafik ansluter du skärmen till moderkortets videoutgång. Välj ”{quality}” igen efter en drivrutinsuppdatering för att försöka på nytt.',
+            tipOutput: 'Grafikkortet klarade inte Disney+ utgångsskydd, så 720p spelas upp. Det är ett känt problem med drivrutiner för NVIDIA RTX 50-serien. Om processorn har integrerad grafik ansluter du skärmen till moderkortets videoutgång.',
+            tipUhdCrash: 'Grafikdrivrutinen kraschade när 4K HDR startade, så 1080p spelas upp. Det har setts med kort i NVIDIA RTX 50-serien. Om processorn har integrerad grafik ansluter du skärmen till moderkortets videoutgång.',
         },
         da: {
             ...LATIN_SIZES,
@@ -413,21 +403,20 @@
             'position.0': 'Lav', 'position.1': 'Midt', 'position.2': 'Høj',
             text: 'Tekst', background: 'Baggrund', position: 'Placering', reset: 'Nulstil', bgOpacity: 'Baggrundens uigennemsigtighed',
             wide: 'Udfyld bredformat', on: 'Til', off: 'Fra',
-            quality: 'Høj kvalitet', hqNoHdcp: 'ingen HDCP', hqNoPlayReady: 'ingen PlayReady', hqDowngraded: 'sænket', hqReload: 'Anvender kvalitetsindstillingen…',
             hqFellBackUhd: 'Denne pc kan ikke afspille 4K HDR, så 1080p bruges.', hqFellBackFhd: 'Denne pc kan ikke afspille høj kvalitet, så Disney+’ standardkvalitet bruges.',
             wideOn: 'Udfyld bredformat: til ({scale}×)', wideOnLater: 'Udfyld bredformat: til (anvendes ved afspilning)',
             wideOnNoZoom: 'Udfyld bredformat: til (dette vindue skal ikke zoomes)', wideOff: 'Udfyld bredformat: fra',
             settingsName: 'Indstillinger', styleName: 'Underteksters udseende',
             openHint: 'Åbn {settings} (⚙) nederst til højre i afspilleren under afspilning → {style}.',
             speed: 'Afspilningshastighed', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) nederst til højre i afspilleren\n{speed}: knappen ved siden af\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Fuld skærm    F5  Genindlæs    F1  Hjælp',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Fuld skærm    F5  Genindlæs    F1  Hjælp',
             tipNoPlayReady: 'Disney+ giver kun mere end standardkvaliteten (op til 720p) med hardware-DRM (PlayReady SL3000), som grafikken i denne pc ikke understøtter.',
             tipNoHdcp: 'Skærmforbindelsen rapporterer ikke HDCP, så Disney+ afspilles i standardkvalitet (op til 720p). Fjernskrivebord, capturekort, splittere og nogle docks er årsagen: tilslut skærmen direkte til pc’en.',
             tipNoHdcp22: '4K HDR kræver HDCP 2.2 på skærmforbindelsen, så 1080p bruges. Brug en skærm, et kabel og en port, der understøtter HDCP 2.2.',
             tipNoHevc: '4K HDR kræver hardwareafkodning af HEVC i 10 bit, som denne pc ikke rapporterer, så 1080p bruges. Opdater grafikdriveren, eller installer "HEVC-videoudvidelser" fra Microsoft Store.',
             tipHdrOff: 'Slå HDR til i Windows for at se 4K i HDR: Indstillinger → System → Skærm → Brug HDR.',
-            tipOutput: 'Grafikkortet bestod ikke Disney+’ outputbeskyttelse, så der afspilles i 720p. Det er et kendt problem med drivere til NVIDIA RTX 50-serien. Hvis processoren har integreret grafik, så tilslut skærmen til bundkortets videoudgang. Vælg "{quality}" igen efter en driveropdatering for at prøve igen.',
+            tipOutput: 'Grafikkortet bestod ikke Disney+’ outputbeskyttelse, så der afspilles i 720p. Det er et kendt problem med drivere til NVIDIA RTX 50-serien. Hvis processoren har integreret grafik, så tilslut skærmen til bundkortets videoudgang.',
+            tipUhdCrash: 'Grafikdriveren gik ned, da 4K HDR startede, så der afspilles i 1080p. Det er set med kort i NVIDIA RTX 50-serien. Hvis processoren har integreret grafik, så tilslut skærmen til bundkortets videoudgang.',
         },
         no: {
             ...LATIN_SIZES,
@@ -438,21 +427,20 @@
             'position.0': 'Lav', 'position.1': 'Midten', 'position.2': 'Høy',
             text: 'Tekst', background: 'Bakgrunn', position: 'Plassering', reset: 'Tilbakestill', bgOpacity: 'Bakgrunnens dekkevne',
             wide: 'Fyll bredformat', on: 'På', off: 'Av',
-            quality: 'Høy kvalitet', hqNoHdcp: 'ingen HDCP', hqNoPlayReady: 'ingen PlayReady', hqDowngraded: 'senket', hqReload: 'Bruker kvalitetsinnstillingen…',
             hqFellBackUhd: 'Denne PC-en kan ikke spille av 4K HDR, så 1080p brukes.', hqFellBackFhd: 'Denne PC-en kan ikke spille av høy kvalitet, så standardkvaliteten til Disney+ brukes.',
             wideOn: 'Fyll bredformat: på ({scale}×)', wideOnLater: 'Fyll bredformat: på (brukes ved avspilling)',
             wideOnNoZoom: 'Fyll bredformat: på (dette vinduet trenger ikke zoom)', wideOff: 'Fyll bredformat: av',
             settingsName: 'Innstillinger', styleName: 'Styling av undertekster',
             openHint: 'Åpne {settings} (⚙) nederst til høyre i avspilleren under avspilling → {style}.',
             speed: 'Avspillingshastighet', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) nederst til høyre i avspilleren\n{speed}: knappen ved siden av\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Fullskjerm    F5  Last inn på nytt    F1  Hjelp',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Fullskjerm    F5  Last inn på nytt    F1  Hjelp',
             tipNoPlayReady: 'Disney+ gir bare høyere enn standardkvalitet (opptil 720p) med maskinvare-DRM (PlayReady SL3000), som grafikken i denne PC-en ikke støtter.',
             tipNoHdcp: 'Skjermtilkoblingen rapporterer ikke HDCP, så Disney+ spilles av i standardkvalitet (opptil 720p). Eksternt skrivebord, opptakskort, splittere og enkelte dokker forårsaker dette: koble skjermen direkte til PC-en.',
             tipNoHdcp22: '4K HDR krever HDCP 2.2 på skjermtilkoblingen, så 1080p brukes. Bruk skjerm, kabel og port som støtter HDCP 2.2.',
             tipNoHevc: '4K HDR krever maskinvaredekoding av HEVC i 10 bit, som denne PC-en ikke rapporterer, så 1080p brukes. Oppdater grafikkdriveren eller installer «HEVC-videoutvidelser» fra Microsoft Store.',
             tipHdrOff: 'Slå på HDR i Windows for å se 4K i HDR: Innstillinger → System → Skjerm → Bruk HDR.',
-            tipOutput: 'Grafikkortet besto ikke utgangsbeskyttelsen til Disney+, så det spilles av i 720p. Dette er et kjent problem med drivere for NVIDIA RTX 50-serien. Hvis prosessoren har integrert grafikk, kobler du skjermen til hovedkortets videoutgang. Velg «{quality}» på nytt etter en driveroppdatering for å prøve igjen.',
+            tipOutput: 'Grafikkortet besto ikke utgangsbeskyttelsen til Disney+, så det spilles av i 720p. Dette er et kjent problem med drivere for NVIDIA RTX 50-serien. Hvis prosessoren har integrert grafikk, kobler du skjermen til hovedkortets videoutgang.',
+            tipUhdCrash: 'Grafikkdriveren krasjet da 4K HDR startet, så det spilles av i 1080p. Dette er sett med kort i NVIDIA RTX 50-serien. Hvis prosessoren har integrert grafikk, kobler du skjermen til hovedkortets videoutgang.',
         },
         fi: {
             ...LATIN_SIZES,
@@ -463,21 +451,20 @@
             'position.0': 'Alhaalla', 'position.1': 'Keskellä', 'position.2': 'Ylhäällä',
             text: 'Teksti', background: 'Tausta', position: 'Sijainti', reset: 'Palauta', bgOpacity: 'Taustan peittävyys',
             wide: 'Laajakuvan täyttö', on: 'Päällä', off: 'Pois',
-            quality: 'Korkea laatu', hqNoHdcp: 'ei HDCP:tä', hqNoPlayReady: 'ei PlayReadya', hqDowngraded: 'laskettu', hqReload: 'Otetaan laatuasetus käyttöön…',
             hqFellBackUhd: 'Tämä tietokone ei pysty toistamaan 4K HDR -kuvaa, joten käytetään 1080p:tä.', hqFellBackFhd: 'Tämä tietokone ei pysty toistamaan korkeaa laatua, joten käytetään Disney+:n oletuslaatua.',
             wideOn: 'Laajakuvan täyttö: päällä ({scale}×)', wideOnLater: 'Laajakuvan täyttö: päällä (otetaan käyttöön toiston aikana)',
             wideOnNoZoom: 'Laajakuvan täyttö: päällä (tätä ikkunaa ei tarvitse zoomata)', wideOff: 'Laajakuvan täyttö: pois',
             settingsName: 'Asetukset', styleName: 'Tekstityksen tyyli',
             openHint: 'Avaa toiston aikana soittimen oikeasta alakulmasta {settings} (⚙) → {style}.',
             speed: 'Toistonopeus', normal: '(Normaali)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) soittimen oikeassa alakulmassa\n{speed}: sen vieressä oleva painike\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Koko näyttö    F5  Lataa uudelleen    F1  Ohje',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Koko näyttö    F5  Lataa uudelleen    F1  Ohje',
             tipNoPlayReady: 'Disney+ tarjoaa oletuslaatua (enintään 720p) parempaa kuvaa vain laitteistopohjaisella DRM:llä (PlayReady SL3000), jota tämän tietokoneen näytönohjain ei tue.',
             tipNoHdcp: 'Näyttöliitäntä ei ilmoita HDCP:tä, joten Disney+ toistetaan oletuslaadulla (enintään 720p). Syynä ovat etätyöpöytä, kaappauskortit, jakimet ja jotkin telakat: liitä näyttö suoraan tietokoneeseen.',
             tipNoHdcp22: '4K HDR vaatii näyttöliitännältä HDCP 2.2:n, joten käytetään 1080p:tä. Käytä HDCP 2.2:ta tukevaa näyttöä, kaapelia ja liitäntää.',
             tipNoHevc: '4K HDR vaatii laitteistopohjaisen 10-bittisen HEVC-dekoodauksen, jota tämä tietokone ei ilmoita, joten käytetään 1080p:tä. Päivitä näytönohjaimen ajuri tai asenna Microsoft Storesta ”HEVC-videolaajennukset”.',
             tipHdrOff: 'Jos haluat nähdä 4K:n HDR-muodossa, ota HDR käyttöön Windowsissa: Asetukset → Järjestelmä → Näyttö → Käytä HDR:ää.',
-            tipOutput: 'Näytönohjain ei läpäissyt Disney+:n ulostulosuojausta, joten toisto tapahtuu 720p:nä. Tämä on NVIDIA RTX 50 -sarjan ajurien tunnettu ongelma. Jos suorittimessa on integroitu näytönohjain, liitä näyttö emolevyn videolähtöön. Valitse ajurin päivityksen jälkeen ”{quality}” uudelleen, niin yritetään uudestaan.',
+            tipOutput: 'Näytönohjain ei läpäissyt Disney+:n ulostulosuojausta, joten toisto tapahtuu 720p:nä. Tämä on NVIDIA RTX 50 -sarjan ajurien tunnettu ongelma. Jos suorittimessa on integroitu näytönohjain, liitä näyttö emolevyn videolähtöön.',
+            tipUhdCrash: 'Näytönohjaimen ajuri kaatui 4K HDR:n käynnistyessä, joten toisto tapahtuu 1080p:nä. Näin on käynyt NVIDIA RTX 50 -sarjan näytönohjaimilla. Jos suorittimessa on integroitu näytönohjain, liitä näyttö emolevyn videolähtöön.',
         },
         cs: {
             ...LATIN_SIZES,
@@ -488,21 +475,20 @@
             'position.0': 'Nízko', 'position.1': 'Uprostřed', 'position.2': 'Vysoko',
             text: 'Text', background: 'Pozadí', position: 'Umístění', reset: 'Resetovat', bgOpacity: 'Neprůhlednost pozadí',
             wide: 'Vyplnit širokoúhlý obraz', on: 'Zapnuto', off: 'Vypnuto',
-            quality: 'Vysoká kvalita', hqNoHdcp: 'bez HDCP', hqNoPlayReady: 'bez PlayReady', hqDowngraded: 'sníženo', hqReload: 'Používá se nastavení kvality…',
             hqFellBackUhd: 'Tento počítač nedokáže přehrát 4K HDR, proto se používá 1080p.', hqFellBackFhd: 'Tento počítač nedokáže přehrát vysokou kvalitu, proto se používá výchozí kvalita Disney+.',
             wideOn: 'Vyplnit širokoúhlý obraz: zapnuto ({scale}×)', wideOnLater: 'Vyplnit širokoúhlý obraz: zapnuto (použije se při přehrávání)',
             wideOnNoZoom: 'Vyplnit širokoúhlý obraz: zapnuto (toto okno zvětšení nepotřebuje)', wideOff: 'Vyplnit širokoúhlý obraz: vypnuto',
             settingsName: 'Nastavení', styleName: 'Styl titulků',
             openHint: 'Během přehrávání otevřete vpravo dole v přehrávači {settings} (⚙) → {style}.',
             speed: 'Rychlost přehrávání', normal: '(Normální)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) vpravo dole v přehrávači\n{speed}: tlačítko vedle\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Celá obrazovka    F5  Načíst znovu    F1  Nápověda',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Celá obrazovka    F5  Načíst znovu    F1  Nápověda',
             tipNoPlayReady: 'Disney+ nabízí vyšší než výchozí kvalitu (až 720p) jen s hardwarovým DRM (PlayReady SL3000), které grafika tohoto počítače nepodporuje.',
             tipNoHdcp: 'Připojení displeje nehlásí HDCP, takže Disney+ hraje ve výchozí kvalitě (až 720p). Způsobuje to vzdálená plocha, záznamové karty, rozbočovače a některé dokovací stanice: připojte monitor přímo k počítači.',
             tipNoHdcp22: '4K HDR vyžaduje HDCP 2.2 na připojení displeje, proto se používá 1080p. Použijte monitor, kabel a port s podporou HDCP 2.2.',
             tipNoHevc: '4K HDR vyžaduje hardwarové dekódování HEVC v 10 bitech, které tento počítač nehlásí, proto se používá 1080p. Aktualizujte grafický ovladač nebo nainstalujte „Rozšíření videa HEVC“ z Microsoft Storu.',
             tipHdrOff: 'Chcete-li vidět 4K v HDR, zapněte HDR ve Windows: Nastavení → Systém → Obrazovka → Použít HDR.',
-            tipOutput: 'Grafická karta neprošla ochranou výstupu Disney+, proto se přehrává v 720p. Jde o známý problém ovladačů NVIDIA RTX řady 50. Pokud má procesor integrovanou grafiku, připojte monitor k video výstupu základní desky. Po aktualizaci ovladače zvolte znovu „{quality}“ a zkuste to znovu.',
+            tipOutput: 'Grafická karta neprošla ochranou výstupu Disney+, proto se přehrává v 720p. Jde o známý problém ovladačů NVIDIA RTX řady 50. Pokud má procesor integrovanou grafiku, připojte monitor k video výstupu základní desky.',
+            tipUhdCrash: 'Při spuštění 4K HDR spadl ovladač grafiky, proto se přehrává v 1080p. Stalo se to u karet NVIDIA RTX řady 50. Pokud má procesor integrovanou grafiku, připojte monitor k video výstupu základní desky.',
         },
         sk: {
             ...LATIN_SIZES,
@@ -513,21 +499,20 @@
             'position.0': 'Nízko', 'position.1': 'V strede', 'position.2': 'Vysoko',
             text: 'Text', background: 'Pozadie', position: 'Umiestnenie', reset: 'Obnoviť', bgOpacity: 'Nepriehľadnosť pozadia',
             wide: 'Vyplniť širokouhlý obraz', on: 'Zapnuté', off: 'Vypnuté',
-            quality: 'Vysoká kvalita', hqNoHdcp: 'bez HDCP', hqNoPlayReady: 'bez PlayReady', hqDowngraded: 'znížené', hqReload: 'Používa sa nastavenie kvality…',
             hqFellBackUhd: 'Tento počítač nedokáže prehrať 4K HDR, preto sa používa 1080p.', hqFellBackFhd: 'Tento počítač nedokáže prehrať vysokú kvalitu, preto sa používa predvolená kvalita Disney+.',
             wideOn: 'Vyplniť širokouhlý obraz: zapnuté ({scale}×)', wideOnLater: 'Vyplniť širokouhlý obraz: zapnuté (použije sa pri prehrávaní)',
             wideOnNoZoom: 'Vyplniť širokouhlý obraz: zapnuté (toto okno nepotrebuje zväčšenie)', wideOff: 'Vyplniť širokouhlý obraz: vypnuté',
             settingsName: 'Nastavenia', styleName: 'Štýl titulkov',
             openHint: 'Počas prehrávania otvorte vpravo dole v prehrávači {settings} (⚙) → {style}.',
             speed: 'Rýchlosť prehrávania', normal: '(Normálna)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) vpravo dole v prehrávači\n{speed}: tlačidlo vedľa\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Celá obrazovka    F5  Znova načítať    F1  Pomocník',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Celá obrazovka    F5  Znova načítať    F1  Pomocník',
             tipNoPlayReady: 'Disney+ ponúka vyššiu ako predvolenú kvalitu (do 720p) len s hardvérovým DRM (PlayReady SL3000), ktoré grafika tohto počítača nepodporuje.',
             tipNoHdcp: 'Pripojenie displeja nehlási HDCP, preto Disney+ prehráva v predvolenej kvalite (do 720p). Spôsobuje to vzdialená pracovná plocha, záznamové karty, rozbočovače a niektoré doky: pripojte monitor priamo k počítaču.',
             tipNoHdcp22: '4K HDR vyžaduje HDCP 2.2 na pripojení displeja, preto sa používa 1080p. Použite monitor, kábel a port s podporou HDCP 2.2.',
             tipNoHevc: '4K HDR vyžaduje hardvérové dekódovanie HEVC v 10 bitoch, ktoré tento počítač nehlási, preto sa používa 1080p. Aktualizujte grafický ovládač alebo nainštalujte „Rozšírenia videa HEVC“ z Microsoft Store.',
             tipHdrOff: 'Ak chcete vidieť 4K v HDR, zapnite HDR vo Windowse: Nastavenia → Systém → Obrazovka → Použiť HDR.',
-            tipOutput: 'Grafická karta neprešla ochranou výstupu Disney+, preto sa prehráva v 720p. Ide o známy problém ovládačov NVIDIA RTX radu 50. Ak má procesor integrovanú grafiku, pripojte monitor k video výstupu základnej dosky. Po aktualizácii ovládača znova vyberte „{quality}“ a skúste to znova.',
+            tipOutput: 'Grafická karta neprešla ochranou výstupu Disney+, preto sa prehráva v 720p. Ide o známy problém ovládačov NVIDIA RTX radu 50. Ak má procesor integrovanú grafiku, pripojte monitor k video výstupu základnej dosky.',
+            tipUhdCrash: 'Pri spustení 4K HDR spadol ovládač grafiky, preto sa prehráva v 1080p. Stalo sa to pri kartách NVIDIA RTX radu 50. Ak má procesor integrovanú grafiku, pripojte monitor k video výstupu základnej dosky.',
         },
         hu: {
             ...LATIN_SIZES,
@@ -538,21 +523,20 @@
             'position.0': 'Lent', 'position.1': 'Középen', 'position.2': 'Fent',
             text: 'Szöveg', background: 'Háttér', position: 'Elhelyezés', reset: 'Visszaállítás', bgOpacity: 'Háttér átlátszatlansága',
             wide: 'Szélesvásznú kitöltés', on: 'Be', off: 'Ki',
-            quality: 'Magas minőség', hqNoHdcp: 'nincs HDCP', hqNoPlayReady: 'nincs PlayReady', hqDowngraded: 'csökkentve', hqReload: 'Minőségbeállítás alkalmazása…',
             hqFellBackUhd: 'Ez a számítógép nem tud 4K HDR-t lejátszani, ezért 1080p-t használ.', hqFellBackFhd: 'Ez a számítógép nem tud magas minőséget lejátszani, ezért a Disney+ alapértelmezett minőségét használja.',
             wideOn: 'Szélesvásznú kitöltés: be ({scale}×)', wideOnLater: 'Szélesvásznú kitöltés: be (lejátszáskor érvényes)',
             wideOnNoZoom: 'Szélesvásznú kitöltés: be (ennél az ablaknál nem kell nagyítás)', wideOff: 'Szélesvásznú kitöltés: ki',
             settingsName: 'Beállítások', styleName: 'Felirat stílusa',
             openHint: 'Lejátszás közben a lejátszó jobb alsó sarkában: {settings} (⚙) → {style}.',
             speed: 'Lejátszási sebesség', normal: '(Normál)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) a lejátszó jobb alsó sarkában\n{speed}: a mellette lévő gomb\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Teljes képernyő    F5  Újratöltés    F1  Súgó',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Teljes képernyő    F5  Újratöltés    F1  Súgó',
             tipNoPlayReady: 'A Disney+ csak hardveres DRM-mel (PlayReady SL3000) ad az alapértelmezettnél (legfeljebb 720p) jobb minőséget, ezt pedig a számítógép grafikus vezérlője nem támogatja.',
             tipNoHdcp: 'A kijelzőkapcsolat nem jelez HDCP-t, ezért a Disney+ alapértelmezett minőségben (legfeljebb 720p) játszik le. Ezt a távoli asztal, a rögzítőkártyák, az elosztók és egyes dokkolók okozzák: csatlakoztassa a monitort közvetlenül a számítógéphez.',
             tipNoHdcp22: 'A 4K HDR-hez HDCP 2.2 szükséges a kijelzőkapcsolaton, ezért 1080p-t használ. Használjon HDCP 2.2-t támogató monitort, kábelt és csatlakozót.',
             tipNoHevc: 'A 4K HDR-hez hardveres 10 bites HEVC-dekódolás kell, amelyet ez a számítógép nem jelez, ezért 1080p-t használ. Frissítse a grafikus illesztőprogramot, vagy telepítse a „HEVC-videobővítmények” csomagot a Microsoft Store-ból.',
             tipHdrOff: 'Ha HDR-ben szeretné látni a 4K-t, kapcsolja be a HDR-t a Windowsban: Beállítások → Rendszer → Kijelző → HDR használata.',
-            tipOutput: 'A grafikus kártya nem felelt meg a Disney+ kimenetvédelmének, ezért 720p-ben játszik le. Ez az NVIDIA RTX 50-es sorozat illesztőprogramjainak ismert hibája. Ha a processzornak van integrált grafikája, csatlakoztassa a monitort az alaplap videokimenetéhez. Az illesztőprogram frissítése után válassza újra ezt: „{quality}”.',
+            tipOutput: 'A grafikus kártya nem felelt meg a Disney+ kimenetvédelmének, ezért 720p-ben játszik le. Ez az NVIDIA RTX 50-es sorozat illesztőprogramjainak ismert hibája. Ha a processzornak van integrált grafikája, csatlakoztassa a monitort az alaplap videokimenetéhez.',
+            tipUhdCrash: 'A 4K HDR indításakor összeomlott a grafikus illesztőprogram, ezért 1080p-ben játszik le. Ez NVIDIA RTX 50-es sorozatú kártyákon fordult elő. Ha a processzornak van integrált grafikája, csatlakoztassa a monitort az alaplap videokimenetéhez.',
         },
         ro: {
             ...LATIN_SIZES,
@@ -563,21 +547,20 @@
             'position.0': 'Jos', 'position.1': 'Mijloc', 'position.2': 'Sus',
             text: 'Text', background: 'Fundal', position: 'Poziție', reset: 'Resetează', bgOpacity: 'Opacitatea fundalului',
             wide: 'Umplere ecran lat', on: 'Pornit', off: 'Oprit',
-            quality: 'Calitate înaltă', hqNoHdcp: 'fără HDCP', hqNoPlayReady: 'fără PlayReady', hqDowngraded: 'redusă', hqReload: 'Se aplică setarea de calitate…',
             hqFellBackUhd: 'Acest PC nu poate reda 4K HDR, așa că se folosește 1080p.', hqFellBackFhd: 'Acest PC nu poate reda la calitate înaltă, așa că se folosește calitatea implicită Disney+.',
             wideOn: 'Umplere ecran lat: pornit ({scale}×)', wideOnLater: 'Umplere ecran lat: pornit (se aplică la redare)',
             wideOnNoZoom: 'Umplere ecran lat: pornit (această fereastră nu necesită mărire)', wideOff: 'Umplere ecran lat: oprit',
             settingsName: 'Setări', styleName: 'Stilul subtitrării',
             openHint: 'În timpul redării, deschide {settings} (⚙) din dreapta jos a playerului → {style}.',
             speed: 'Viteză de redare', normal: '(Normală)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) în dreapta jos a playerului\n{speed}: butonul de alături\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Ecran complet    F5  Reîncarcă    F1  Ajutor',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Ecran complet    F5  Reîncarcă    F1  Ajutor',
             tipNoPlayReady: 'Disney+ oferă mai mult decât calitatea implicită (până la 720p) doar cu DRM hardware (PlayReady SL3000), pe care placa grafică a acestui PC nu îl acceptă.',
             tipNoHdcp: 'Conexiunea afișajului nu raportează HDCP, așa că Disney+ redă la calitatea implicită (până la 720p). Cauza sunt desktopul la distanță, plăcile de captură, splitterele și unele docuri: conectează monitorul direct la PC.',
             tipNoHdcp22: '4K HDR necesită HDCP 2.2 pe conexiunea afișajului, așa că se folosește 1080p. Folosește un monitor, un cablu și un port compatibile cu HDCP 2.2.',
             tipNoHevc: '4K HDR necesită decodare HEVC pe 10 biți prin hardware, pe care acest PC nu o raportează, așa că se folosește 1080p. Actualizează driverul plăcii grafice sau instalează „Extensii video HEVC” din Microsoft Store.',
             tipHdrOff: 'Pentru a vedea 4K în HDR, activează HDR în Windows: Setări → Sistem → Afișaj → Utilizați HDR.',
-            tipOutput: 'Placa grafică nu a trecut de protecția ieșirii Disney+, așa că redarea este la 720p. Este o problemă cunoscută a driverelor NVIDIA RTX seria 50. Dacă procesorul are grafică integrată, conectează monitorul la ieșirea video a plăcii de bază. După o actualizare a driverului, alege din nou „{quality}” pentru a reîncerca.',
+            tipOutput: 'Placa grafică nu a trecut de protecția ieșirii Disney+, așa că redarea este la 720p. Este o problemă cunoscută a driverelor NVIDIA RTX seria 50. Dacă procesorul are grafică integrată, conectează monitorul la ieșirea video a plăcii de bază.',
+            tipUhdCrash: 'Driverul plăcii grafice s-a blocat la pornirea 4K HDR, așa că redarea este la 1080p. S-a întâmplat cu plăci NVIDIA RTX seria 50. Dacă procesorul are grafică integrată, conectează monitorul la ieșirea video a plăcii de bază.',
         },
         hr: {
             ...LATIN_SIZES,
@@ -588,21 +571,20 @@
             'position.0': 'Nisko', 'position.1': 'Sredina', 'position.2': 'Visoko',
             text: 'Tekst', background: 'Pozadina', position: 'Položaj', reset: 'Ponovo postavi', bgOpacity: 'Neprozirnost pozadine',
             wide: 'Ispuna širokog zaslona', on: 'Uključeno', off: 'Isključeno',
-            quality: 'Visoka kvaliteta', hqNoHdcp: 'nema HDCP-a', hqNoPlayReady: 'nema PlayReadyja', hqDowngraded: 'smanjeno', hqReload: 'Primjena postavke kvalitete…',
             hqFellBackUhd: 'Ovo računalo ne može reproducirati 4K HDR pa se koristi 1080p.', hqFellBackFhd: 'Ovo računalo ne može reproducirati visoku kvalitetu pa se koristi zadana kvaliteta Disney+.',
             wideOn: 'Ispuna širokog zaslona: uključeno ({scale}×)', wideOnLater: 'Ispuna širokog zaslona: uključeno (primjenjuje se pri reprodukciji)',
             wideOnNoZoom: 'Ispuna širokog zaslona: uključeno (ovaj prozor ne treba povećanje)', wideOff: 'Ispuna širokog zaslona: isključeno',
             settingsName: 'Postavke', styleName: 'Stil titlova',
             openHint: 'Tijekom reprodukcije otvorite {settings} (⚙) dolje desno u playeru → {style}.',
             speed: 'Brzina reprodukcije', normal: '(Normalno)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) dolje desno u playeru\n{speed}: gumb pokraj\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Cijeli zaslon    F5  Ponovno učitaj    F1  Pomoć',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Cijeli zaslon    F5  Ponovno učitaj    F1  Pomoć',
             tipNoPlayReady: 'Disney+ daje kvalitetu iznad zadane (do 720p) samo uz hardverski DRM (PlayReady SL3000), a grafika ovog računala ga ne podržava.',
             tipNoHdcp: 'Veza sa zaslonom ne prijavljuje HDCP pa Disney+ reproducira u zadanoj kvaliteti (do 720p). Uzrok su udaljena radna površina, kartice za snimanje, razdjelnici i neke priključne stanice: spojite monitor izravno na računalo.',
             tipNoHdcp22: '4K HDR zahtijeva HDCP 2.2 na vezi sa zaslonom pa se koristi 1080p. Koristite monitor, kabel i priključak s podrškom za HDCP 2.2.',
             tipNoHevc: '4K HDR zahtijeva hardversko dekodiranje HEVC-a u 10 bita, koje ovo računalo ne prijavljuje, pa se koristi 1080p. Ažurirajte upravljački program grafike ili instalirajte „HEVC Video Extensions” iz trgovine Microsoft Store.',
             tipHdrOff: 'Da biste gledali 4K u HDR-u, uključite HDR u sustavu Windows: Postavke → Sustav → Zaslon → Koristi HDR.',
-            tipOutput: 'Grafička kartica nije prošla zaštitu izlaza Disney+ pa se reproducira u 720p. To je poznati problem upravljačkih programa za NVIDIA RTX seriju 50. Ako procesor ima integriranu grafiku, spojite monitor na video izlaz matične ploče. Nakon ažuriranja upravljačkog programa ponovno odaberite „{quality}” da biste pokušali opet.',
+            tipOutput: 'Grafička kartica nije prošla zaštitu izlaza Disney+ pa se reproducira u 720p. To je poznati problem upravljačkih programa za NVIDIA RTX seriju 50. Ako procesor ima integriranu grafiku, spojite monitor na video izlaz matične ploče.',
+            tipUhdCrash: 'Upravljački program grafike srušio se pri pokretanju 4K HDR-a pa se reproducira u 1080p. To se događalo s karticama NVIDIA RTX serije 50. Ako procesor ima integriranu grafiku, spojite monitor na video izlaz matične ploče.',
         },
         el: {
             ...LATIN_SIZES,
@@ -613,21 +595,20 @@
             'position.0': 'Χαμηλά', 'position.1': 'Μέση', 'position.2': 'Ψηλά',
             text: 'Κείμενο', background: 'Φόντο', position: 'Θέση', reset: 'Επαναφορά', bgOpacity: 'Αδιαφάνεια φόντου',
             wide: 'Γέμισμα ευρείας οθόνης', on: 'Ενεργό', off: 'Ανενεργό',
-            quality: 'Υψηλή ποιότητα', hqNoHdcp: 'χωρίς HDCP', hqNoPlayReady: 'χωρίς PlayReady', hqDowngraded: 'μειωμένη', hqReload: 'Εφαρμογή ρύθμισης ποιότητας…',
             hqFellBackUhd: 'Αυτός ο υπολογιστής δεν μπορεί να αναπαράγει 4K HDR, οπότε χρησιμοποιείται 1080p.', hqFellBackFhd: 'Αυτός ο υπολογιστής δεν μπορεί να αναπαράγει υψηλή ποιότητα, οπότε χρησιμοποιείται η προεπιλεγμένη ποιότητα του Disney+.',
             wideOn: 'Γέμισμα ευρείας οθόνης: ενεργό ({scale}×)', wideOnLater: 'Γέμισμα ευρείας οθόνης: ενεργό (εφαρμόζεται στην αναπαραγωγή)',
             wideOnNoZoom: 'Γέμισμα ευρείας οθόνης: ενεργό (αυτό το παράθυρο δεν χρειάζεται μεγέθυνση)', wideOff: 'Γέμισμα ευρείας οθόνης: ανενεργό',
             settingsName: 'Ρυθμίσεις', styleName: 'Στιλ υποτίτλων',
             openHint: 'Κατά την αναπαραγωγή, ανοίξτε {settings} (⚙) κάτω δεξιά στο πρόγραμμα αναπαραγωγής → {style}.',
             speed: 'Ταχύτητα αναπαραγωγής', normal: '(Κανονική)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) κάτω δεξιά στο πρόγραμμα αναπαραγωγής\n{speed}: το κουμπί δίπλα\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Πλήρης οθόνη    F5  Επαναφόρτωση    F1  Βοήθεια',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Πλήρης οθόνη    F5  Επαναφόρτωση    F1  Βοήθεια',
             tipNoPlayReady: 'Το Disney+ δίνει ποιότητα πάνω από την προεπιλεγμένη (έως 720p) μόνο με DRM υλικού (PlayReady SL3000), το οποίο δεν υποστηρίζουν τα γραφικά αυτού του υπολογιστή.',
             tipNoHdcp: 'Η σύνδεση της οθόνης δεν αναφέρει HDCP, οπότε το Disney+ αναπαράγεται στην προεπιλεγμένη ποιότητα (έως 720p). Αυτό προκαλείται από απομακρυσμένη επιφάνεια εργασίας, κάρτες λήψης, διαχωριστές και ορισμένους σταθμούς σύνδεσης: συνδέστε την οθόνη απευθείας στον υπολογιστή.',
             tipNoHdcp22: 'Το 4K HDR απαιτεί HDCP 2.2 στη σύνδεση της οθόνης, οπότε χρησιμοποιείται 1080p. Χρησιμοποιήστε οθόνη, καλώδιο και θύρα με υποστήριξη HDCP 2.2.',
             tipNoHevc: 'Το 4K HDR απαιτεί αποκωδικοποίηση HEVC 10 bit μέσω υλικού, την οποία αυτός ο υπολογιστής δεν αναφέρει, οπότε χρησιμοποιείται 1080p. Ενημερώστε το πρόγραμμα οδήγησης γραφικών ή εγκαταστήστε τις «Επεκτάσεις βίντεο HEVC» από το Microsoft Store.',
             tipHdrOff: 'Για να δείτε 4K σε HDR, ενεργοποιήστε το HDR στα Windows: Ρυθμίσεις → Σύστημα → Οθόνη → Χρήση HDR.',
-            tipOutput: 'Η κάρτα γραφικών δεν πέρασε την προστασία εξόδου του Disney+, οπότε η αναπαραγωγή γίνεται σε 720p. Είναι γνωστό πρόβλημα των προγραμμάτων οδήγησης της σειράς NVIDIA RTX 50. Αν ο επεξεργαστής έχει ενσωματωμένα γραφικά, συνδέστε την οθόνη στην έξοδο βίντεο της μητρικής κάρτας. Μετά από ενημέρωση του προγράμματος οδήγησης, επιλέξτε ξανά «{quality}» για νέα δοκιμή.',
+            tipOutput: 'Η κάρτα γραφικών δεν πέρασε την προστασία εξόδου του Disney+, οπότε η αναπαραγωγή γίνεται σε 720p. Είναι γνωστό πρόβλημα των προγραμμάτων οδήγησης της σειράς NVIDIA RTX 50. Αν ο επεξεργαστής έχει ενσωματωμένα γραφικά, συνδέστε την οθόνη στην έξοδο βίντεο της μητρικής κάρτας.',
+            tipUhdCrash: 'Το πρόγραμμα οδήγησης γραφικών κατέρρευσε κατά την έναρξη του 4K HDR, οπότε η αναπαραγωγή γίνεται σε 1080p. Έχει συμβεί με κάρτες της σειράς NVIDIA RTX 50. Αν ο επεξεργαστής έχει ενσωματωμένα γραφικά, συνδέστε την οθόνη στην έξοδο βίντεο της μητρικής κάρτας.',
         },
         th: {
             ...LATIN_SIZES,
@@ -638,21 +619,20 @@
             'position.0': 'ต่ำ', 'position.1': 'กลาง', 'position.2': 'สูง',
             text: 'ข้อความ', background: 'พื้นหลัง', position: 'ตำแหน่ง', reset: 'รีเซ็ต', bgOpacity: 'ความทึบของพื้นหลัง',
             wide: 'เติมเต็มจอกว้าง', on: 'เปิด', off: 'ปิด',
-            quality: 'คุณภาพสูง', hqNoHdcp: 'ไม่มี HDCP', hqNoPlayReady: 'ไม่มี PlayReady', hqDowngraded: 'ลดคุณภาพแล้ว', hqReload: 'กำลังใช้การตั้งค่าคุณภาพ…',
             hqFellBackUhd: 'พีซีเครื่องนี้เล่น 4K HDR ไม่ได้ จึงใช้ 1080p แทน', hqFellBackFhd: 'พีซีเครื่องนี้เล่นคุณภาพสูงไม่ได้ จึงใช้คุณภาพเริ่มต้นของ Disney+ แทน',
             wideOn: 'เติมเต็มจอกว้าง: เปิด ({scale}×)', wideOnLater: 'เติมเต็มจอกว้าง: เปิด (มีผลเมื่อเล่นวิดีโอ)',
             wideOnNoZoom: 'เติมเต็มจอกว้าง: เปิด (หน้าต่างนี้ไม่ต้องขยาย)', wideOff: 'เติมเต็มจอกว้าง: ปิด',
             settingsName: 'การตั้งค่า', styleName: 'การปรับแต่งคำบรรยาย',
             openHint: 'ระหว่างเล่นวิดีโอ ให้เปิด {settings} (⚙) ที่มุมขวาล่างของเครื่องเล่น → {style}',
             speed: 'ความเร็วในการเล่น', normal: '(ปกติ)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) ที่มุมขวาล่างของเครื่องเล่น\n{speed}: ปุ่มข้าง ๆ\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  เต็มจอ    F5  โหลดใหม่    F1  วิธีใช้',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  เต็มจอ    F5  โหลดใหม่    F1  วิธีใช้',
             tipNoPlayReady: 'Disney+ จะให้คุณภาพสูงกว่าค่าเริ่มต้น (สูงสุด 720p) เฉพาะเมื่อมี DRM แบบฮาร์ดแวร์ (PlayReady SL3000) ซึ่งกราฟิกของพีซีเครื่องนี้ไม่รองรับ',
             tipNoHdcp: 'การเชื่อมต่อจอภาพไม่รายงาน HDCP Disney+ จึงเล่นที่คุณภาพเริ่มต้น (สูงสุด 720p) สาเหตุมาจากรีโมตเดสก์ท็อป การ์ดจับภาพ ตัวแยกสัญญาณ และด็อกบางรุ่น โปรดต่อจอภาพเข้ากับพีซีโดยตรง',
             tipNoHdcp22: '4K HDR ต้องใช้ HDCP 2.2 ในการเชื่อมต่อจอภาพ จึงใช้ 1080p แทน โปรดใช้จอภาพ สาย และพอร์ตที่รองรับ HDCP 2.2',
             tipNoHevc: '4K HDR ต้องถอดรหัส HEVC 10 บิตด้วยฮาร์ดแวร์ ซึ่งพีซีเครื่องนี้ไม่ได้รายงานว่ารองรับ จึงใช้ 1080p แทน โปรดอัปเดตไดรเวอร์กราฟิก หรือติดตั้ง "HEVC Video Extensions" จาก Microsoft Store',
             tipHdrOff: 'หากต้องการดู 4K แบบ HDR ให้เปิด HDR ใน Windows: การตั้งค่า → ระบบ → จอแสดงผล → ใช้ HDR',
-            tipOutput: 'การ์ดจอไม่ผ่านการป้องกันสัญญาณขาออกของ Disney+ จึงเล่นที่ 720p นี่เป็นปัญหาที่ทราบกันของไดรเวอร์ NVIDIA RTX ซีรีส์ 50 หาก CPU มีกราฟิกในตัว ให้ต่อจอภาพเข้ากับช่องสัญญาณภาพของเมนบอร์ด หลังอัปเดตไดรเวอร์แล้ว ให้เลือก "{quality}" อีกครั้งเพื่อลองใหม่',
+            tipOutput: 'การ์ดจอไม่ผ่านการป้องกันสัญญาณขาออกของ Disney+ จึงเล่นที่ 720p นี่เป็นปัญหาที่ทราบกันของไดรเวอร์ NVIDIA RTX ซีรีส์ 50 หาก CPU มีกราฟิกในตัว ให้ต่อจอภาพเข้ากับช่องสัญญาณภาพของเมนบอร์ด',
+            tipUhdCrash: 'ไดรเวอร์การ์ดจอขัดข้องตอนเริ่มเล่น 4K HDR จึงเล่นที่ 1080p ปัญหานี้เคยเกิดกับการ์ด NVIDIA RTX ซีรีส์ 50 หาก CPU มีกราฟิกในตัว ให้ต่อจอภาพเข้ากับช่องสัญญาณภาพของเมนบอร์ด',
         },
         id: {
             ...LATIN_SIZES,
@@ -663,21 +643,20 @@
             'position.0': 'Rendah', 'position.1': 'Tengah', 'position.2': 'Tinggi',
             text: 'Teks', background: 'Latar Belakang', position: 'Posisi', reset: 'Reset', bgOpacity: 'Opasitas latar belakang',
             wide: 'Isi layar lebar', on: 'Aktif', off: 'Nonaktif',
-            quality: 'Kualitas tinggi', hqNoHdcp: 'tanpa HDCP', hqNoPlayReady: 'tanpa PlayReady', hqDowngraded: 'diturunkan', hqReload: 'Menerapkan pengaturan kualitas…',
             hqFellBackUhd: 'PC ini tidak dapat memutar 4K HDR, jadi 1080p digunakan.', hqFellBackFhd: 'PC ini tidak dapat memutar kualitas tinggi, jadi kualitas bawaan Disney+ digunakan.',
             wideOn: 'Isi layar lebar: aktif ({scale}×)', wideOnLater: 'Isi layar lebar: aktif (diterapkan saat diputar)',
             wideOnNoZoom: 'Isi layar lebar: aktif (jendela ini tidak perlu diperbesar)', wideOff: 'Isi layar lebar: nonaktif',
             settingsName: 'Pengaturan', styleName: 'Tampilan Takarir',
             openHint: 'Saat video diputar, buka {settings} (⚙) di kanan bawah pemutar → {style}.',
             speed: 'Kecepatan putar', normal: '(Normal)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) di kanan bawah pemutar\n{speed}: tombol di sebelahnya\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Layar penuh    F5  Muat ulang    F1  Bantuan',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Layar penuh    F5  Muat ulang    F1  Bantuan',
             tipNoPlayReady: 'Disney+ hanya memberi kualitas di atas bawaan (hingga 720p) dengan DRM perangkat keras (PlayReady SL3000), yang tidak didukung grafis PC ini.',
             tipNoHdcp: 'Sambungan layar tidak melaporkan HDCP, jadi Disney+ diputar dengan kualitas bawaan (hingga 720p). Penyebabnya desktop jarak jauh, kartu penangkap, splitter, dan beberapa dok: sambungkan monitor langsung ke PC.',
             tipNoHdcp22: '4K HDR memerlukan HDCP 2.2 pada sambungan layar, jadi 1080p digunakan. Gunakan monitor, kabel, dan port yang mendukung HDCP 2.2.',
             tipNoHevc: '4K HDR memerlukan dekode HEVC 10-bit dengan perangkat keras, yang tidak dilaporkan PC ini, jadi 1080p digunakan. Perbarui driver grafis atau instal "HEVC Video Extensions" dari Microsoft Store.',
             tipHdrOff: 'Untuk melihat 4K dalam HDR, aktifkan HDR di Windows: Pengaturan → Sistem → Layar → Gunakan HDR.',
-            tipOutput: 'Kartu grafis tidak lolos perlindungan output Disney+, jadi diputar dalam 720p. Ini masalah yang diketahui pada driver NVIDIA RTX seri 50. Jika CPU Anda memiliki grafis terintegrasi, sambungkan monitor ke output video motherboard. Setelah memperbarui driver, pilih "{quality}" lagi untuk mencoba ulang.',
+            tipOutput: 'Kartu grafis tidak lolos perlindungan output Disney+, jadi diputar dalam 720p. Ini masalah yang diketahui pada driver NVIDIA RTX seri 50. Jika CPU Anda memiliki grafis terintegrasi, sambungkan monitor ke output video motherboard.',
+            tipUhdCrash: 'Driver grafis mengalami crash saat memulai 4K HDR, jadi diputar dalam 1080p. Ini pernah terjadi pada kartu NVIDIA RTX seri 50. Jika CPU Anda memiliki grafis terintegrasi, sambungkan monitor ke output video motherboard.',
         },
         ms: {
             ...LATIN_SIZES,
@@ -688,21 +667,20 @@
             'position.0': 'Rendah', 'position.1': 'Tengah', 'position.2': 'Tinggi',
             text: 'Teks', background: 'Latar Belakang', position: 'Kedudukan', reset: 'Tetapkan Semula', bgOpacity: 'Kelegapan latar belakang',
             wide: 'Isi skrin lebar', on: 'Hidup', off: 'Mati',
-            quality: 'Kualiti tinggi', hqNoHdcp: 'tiada HDCP', hqNoPlayReady: 'tiada PlayReady', hqDowngraded: 'diturunkan', hqReload: 'Menggunakan tetapan kualiti…',
             hqFellBackUhd: 'PC ini tidak dapat memainkan 4K HDR, jadi 1080p digunakan.', hqFellBackFhd: 'PC ini tidak dapat memainkan kualiti tinggi, jadi kualiti lalai Disney+ digunakan.',
             wideOn: 'Isi skrin lebar: hidup ({scale}×)', wideOnLater: 'Isi skrin lebar: hidup (digunakan semasa dimainkan)',
             wideOnNoZoom: 'Isi skrin lebar: hidup (tetingkap ini tidak perlu dizum)', wideOff: 'Isi skrin lebar: mati',
             settingsName: 'Tetapan', styleName: 'Penggayaan Sari Kata',
             openHint: 'Semasa video dimainkan, buka {settings} (⚙) di kanan bawah pemain → {style}.',
             speed: 'Kelajuan main balik', normal: '(Biasa)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) di kanan bawah pemain\n{speed}: butang di sebelahnya\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Skrin penuh    F5  Muat semula    F1  Bantuan',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Skrin penuh    F5  Muat semula    F1  Bantuan',
             tipNoPlayReady: 'Disney+ hanya memberikan kualiti melebihi lalai (sehingga 720p) dengan DRM perkakasan (PlayReady SL3000), yang tidak disokong oleh grafik PC ini.',
             tipNoHdcp: 'Sambungan paparan tidak melaporkan HDCP, jadi Disney+ dimainkan pada kualiti lalai (sehingga 720p). Puncanya desktop jauh, kad tangkap, pemisah dan sesetengah dok: sambungkan monitor terus ke PC.',
             tipNoHdcp22: '4K HDR memerlukan HDCP 2.2 pada sambungan paparan, jadi 1080p digunakan. Gunakan monitor, kabel dan port yang menyokong HDCP 2.2.',
             tipNoHevc: '4K HDR memerlukan penyahkodan HEVC 10-bit perkakasan, yang tidak dilaporkan oleh PC ini, jadi 1080p digunakan. Kemas kini pemacu grafik atau pasang "HEVC Video Extensions" dari Microsoft Store.',
             tipHdrOff: 'Untuk menonton 4K dalam HDR, hidupkan HDR dalam Windows: Tetapan → Sistem → Paparan → Gunakan HDR.',
-            tipOutput: 'Kad grafik tidak melepasi perlindungan output Disney+, jadi main balik dalam 720p. Ini masalah yang diketahui pada pemacu NVIDIA RTX siri 50. Jika CPU anda mempunyai grafik bersepadu, sambungkan monitor ke output video papan induk. Selepas mengemas kini pemacu, pilih "{quality}" sekali lagi untuk mencuba semula.',
+            tipOutput: 'Kad grafik tidak melepasi perlindungan output Disney+, jadi main balik dalam 720p. Ini masalah yang diketahui pada pemacu NVIDIA RTX siri 50. Jika CPU anda mempunyai grafik bersepadu, sambungkan monitor ke output video papan induk.',
+            tipUhdCrash: 'Pemacu grafik ranap semasa memulakan 4K HDR, jadi main balik dalam 1080p. Ini pernah berlaku pada kad NVIDIA RTX siri 50. Jika CPU anda mempunyai grafik bersepadu, sambungkan monitor ke output video papan induk.',
         },
         ar: {
             ...LATIN_SIZES,
@@ -713,21 +691,20 @@
             'position.0': 'منخفض', 'position.1': 'متوسط', 'position.2': 'مرتفع',
             text: 'النص', background: 'الخلفية', position: 'الموضع', reset: 'إعادة تعيين', bgOpacity: 'عتامة الخلفية',
             wide: 'ملء الشاشة العريضة', on: 'تشغيل', off: 'إيقاف',
-            quality: 'جودة عالية', hqNoHdcp: 'بدون HDCP', hqNoPlayReady: 'بدون PlayReady', hqDowngraded: 'تم الخفض', hqReload: 'جارٍ تطبيق إعداد الجودة…',
             hqFellBackUhd: 'لا يمكن لهذا الكمبيوتر تشغيل 4K HDR، لذا تُستخدم دقة 1080p.', hqFellBackFhd: 'لا يمكن لهذا الكمبيوتر تشغيل الجودة العالية، لذا تُستخدم الجودة الافتراضية لـ Disney+.',
             wideOn: 'ملء الشاشة العريضة: تشغيل ({scale}×)', wideOnLater: 'ملء الشاشة العريضة: تشغيل (يُطبَّق عند التشغيل)',
             wideOnNoZoom: 'ملء الشاشة العريضة: تشغيل (لا تحتاج هذه النافذة إلى تكبير)', wideOff: 'ملء الشاشة العريضة: إيقاف',
             settingsName: 'الإعدادات', styleName: 'نمط الترجمة',
             openHint: 'أثناء تشغيل الفيديو، افتح {settings} (⚙) أسفل المشغّل ← {style}.',
             speed: 'سرعة التشغيل', normal: '(عادية)',
-            help: 'Disney+ Desktop\n{style}، {wide}، {quality}: {settings} (⚙) أسفل المشغّل\n{speed}: الزر المجاور له\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  ملء الشاشة    F5  إعادة التحميل    F1  المساعدة',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  ملء الشاشة    F5  إعادة التحميل    F1  المساعدة',
             tipNoPlayReady: 'لا يقدّم Disney+ جودة أعلى من الجودة الافتراضية (حتى 720p) إلا مع إدارة الحقوق الرقمية عبر العتاد (PlayReady SL3000)، ورسومات هذا الكمبيوتر لا تدعمها.',
             tipNoHdcp: 'لا يُبلغ اتصال الشاشة عن HDCP، لذا يُشغَّل Disney+ بالجودة الافتراضية (حتى 720p). يحدث هذا بسبب سطح المكتب البعيد وبطاقات الالتقاط والموزّعات وبعض محطات الإرساء: صِل الشاشة بالكمبيوتر مباشرةً.',
             tipNoHdcp22: 'تتطلب دقة 4K HDR وجود HDCP 2.2 في اتصال الشاشة، لذا تُستخدم دقة 1080p. استخدم شاشة وكابلاً ومنفذاً تدعم HDCP 2.2.',
             tipNoHevc: 'تتطلب دقة 4K HDR فك ترميز HEVC بعمق 10 بت عبر العتاد، ولا يُبلغ هذا الكمبيوتر عن دعمه، لذا تُستخدم دقة 1080p. حدّث برنامج تشغيل الرسومات أو ثبّت "HEVC Video Extensions" من Microsoft Store.',
             tipHdrOff: 'لمشاهدة 4K بتقنية HDR، فعّل HDR في Windows: الإعدادات ← النظام ← الشاشة ← استخدام HDR.',
-            tipOutput: 'لم تجتز بطاقة الرسومات حماية الإخراج في Disney+، لذا يجري التشغيل بدقة 720p. هذه مشكلة معروفة في برامج تشغيل NVIDIA RTX من الفئة 50. إذا كان المعالج يحتوي على رسومات مدمجة، فصِل الشاشة بمخرج الفيديو في اللوحة الأم. بعد تحديث برنامج التشغيل، اختر "{quality}" مرة أخرى لإعادة المحاولة.',
+            tipOutput: 'لم تجتز بطاقة الرسومات حماية الإخراج في Disney+، لذا يجري التشغيل بدقة 720p. هذه مشكلة معروفة في برامج تشغيل NVIDIA RTX من الفئة 50. إذا كان المعالج يحتوي على رسومات مدمجة، فصِل الشاشة بمخرج الفيديو في اللوحة الأم.',
+            tipUhdCrash: 'تعطّل برنامج تشغيل الرسومات عند بدء 4K HDR، لذا يجري التشغيل بدقة 1080p. حدث هذا مع بطاقات NVIDIA RTX من الفئة 50. إذا كان المعالج يحتوي على رسومات مدمجة، فصِل الشاشة بمخرج الفيديو في اللوحة الأم.',
         },
         he: {
             ...LATIN_SIZES,
@@ -738,28 +715,650 @@
             'position.0': 'נמוך', 'position.1': 'אמצע', 'position.2': 'גבוה',
             text: 'טקסט', background: 'רקע', position: 'מיקום', reset: 'איפוס', bgOpacity: 'אטימות הרקע',
             wide: 'מילוי מסך רחב', on: 'פעיל', off: 'כבוי',
-            quality: 'איכות גבוהה', hqNoHdcp: 'ללא HDCP', hqNoPlayReady: 'ללא PlayReady', hqDowngraded: 'הונמך', hqReload: 'מחיל את הגדרת האיכות…',
             hqFellBackUhd: 'המחשב הזה לא יכול להפעיל 4K HDR, לכן נעשה שימוש ב-1080p.', hqFellBackFhd: 'המחשב הזה לא יכול להפעיל איכות גבוהה, לכן נעשה שימוש באיכות ברירת המחדל של Disney+.',
             wideOn: 'מילוי מסך רחב: פעיל ({scale}×)', wideOnLater: 'מילוי מסך רחב: פעיל (יוחל בזמן ההפעלה)',
             wideOnNoZoom: 'מילוי מסך רחב: פעיל (החלון הזה לא צריך הגדלה)', wideOff: 'מילוי מסך רחב: כבוי',
             settingsName: 'הגדרות', styleName: 'תצוגת הכתוביות',
             openHint: 'בזמן הפעלת סרטון, פתחו את {settings} (⚙) בתחתית הנגן ← {style}.',
             speed: 'מהירות הפעלה', normal: '(רגילה)',
-            help: 'Disney+ Desktop\n{style}, {wide}, {quality}: {settings} (⚙) בתחתית הנגן\n{speed}: הכפתור שלידו\n' +
-                'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  מסך מלא    F5  טעינה מחדש    F1  עזרה',
+            helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  מסך מלא    F5  טעינה מחדש    F1  עזרה',
             tipNoPlayReady: 'Disney+ מספק איכות גבוהה מברירת המחדל (עד 720p) רק עם DRM בחומרה (PlayReady SL3000), והגרפיקה של המחשב הזה לא תומכת בו.',
             tipNoHdcp: 'חיבור המסך לא מדווח על HDCP, לכן Disney+ מופעל באיכות ברירת המחדל (עד 720p). הגורמים לכך הם שולחן עבודה מרוחק, כרטיסי לכידה, מפצלים וחלק מתחנות העגינה: חברו את המסך ישירות למחשב.',
             tipNoHdcp22: '4K HDR דורש HDCP 2.2 בחיבור המסך, לכן נעשה שימוש ב-1080p. השתמשו במסך, בכבל וביציאה שתומכים ב-HDCP 2.2.',
             tipNoHevc: '4K HDR דורש פענוח HEVC של 10 ביט בחומרה, והמחשב הזה לא מדווח עליו, לכן נעשה שימוש ב-1080p. עדכנו את מנהל ההתקן של הגרפיקה או התקינו את "HEVC Video Extensions" מ-Microsoft Store.',
             tipHdrOff: 'כדי לראות 4K ב-HDR, הפעילו HDR ב-Windows: הגדרות ← מערכת ← תצוגה ← השתמש ב-HDR.',
-            tipOutput: 'כרטיס המסך לא עבר את הגנת הפלט של Disney+, לכן ההפעלה היא ב-720p. זו בעיה ידועה במנהלי ההתקן של NVIDIA RTX מסדרה 50. אם במעבד יש גרפיקה משולבת, חברו את המסך ליציאת הווידאו של לוח האם. לאחר עדכון מנהל ההתקן, בחרו שוב "{quality}" כדי לנסות שוב.',
+            tipOutput: 'כרטיס המסך לא עבר את הגנת הפלט של Disney+, לכן ההפעלה היא ב-720p. זו בעיה ידועה במנהלי ההתקן של NVIDIA RTX מסדרה 50. אם במעבד יש גרפיקה משולבת, חברו את המסך ליציאת הווידאו של לוח האם.',
+            tipUhdCrash: 'מנהל ההתקן של הגרפיקה קרס בהפעלת 4K HDR, לכן ההפעלה היא ב-1080p. זה קרה בכרטיסי NVIDIA RTX מסדרה 50. אם במעבד יש גרפיקה משולבת, חברו את המסך ליציאת הווידאו של לוח האם.',
         },
     }
 
+    // Our sections on Disney+'s Settings page (profile icon → Settings), and the hints that point there.
+    // usageName is Disney+'s official name of its "Data Usage" setting on that page, which also decides our quality.
+    // {level} {res} {sec} are filled in by the caller; {recheck} {usage} are envRecheck / usageName (see t()).
+    const I18N_PAGE = {
+        en: {
+            pageQuality: 'Playback quality', pageEnv: 'Environment check',
+            qOff: 'Disney+ default', usageName: 'Data Usage',
+            usageAuto: 'On this PC: {level} (see the environment check below)',
+            usageOther: 'With this choice, Disney+ chooses the quality (up to 720p in a browser).',
+            qNote: 'Changes apply from the next video you start. A video that is playing keeps its quality.',
+            envGpu: 'Graphics', envDrm: 'Hardware DRM (PlayReady SL3000)', envHdcp: 'Output protection (HDCP)',
+            envHevc: 'HEVC 10-bit decoding (4K HDR)', envHdr: 'HDR display',
+            envYes: 'Supported', envNo: 'Not supported', envNone: 'Not reported', envChecking: 'Checking…',
+            envResult: 'Highest quality on this PC: {level}',
+            envFailed: '{level} failed during playback. This PC uses a lower quality until you check again.',
+            envRecheck: 'Check again', envLast: 'Last video: {res}, picture after {sec} s',
+            wideDesc: 'Zooms films wider than the window (up to 2.39:1) so they fill a 21:9 screen',
+            shortcuts: 'Keyboard shortcuts',
+            helpWhere: '{style}, {wide}: {settings} (⚙) at the bottom right of the player\n{speed}: the button next to it\nAll settings, including “{usage}”: profile icon → {settings}',
+            qualityInPlayer: 'The quality follows “{usage}” on the {settings} page (profile icon → {settings}) and changes from the next video.',
+            tipRetry: 'After updating the graphics driver, choose “{recheck}” on the {settings} page.',
+            checkUpdates: 'Check for updates', autoUpdate: 'Check for updates automatically',
+            'usage.auto': 'Automatic', 'usage.moderate': 'Moderate', 'usage.saveData': 'Save Data',
+            hqGpuCrash: 'The graphics process crashed, so Disney+’s default quality is used. Restart the app to get high quality back.',
+        },
+        'zh-Hant': {
+            pageQuality: '播放畫質', pageEnv: '環境偵測',
+            qOff: 'Disney+ 預設', usageName: '數據用量',
+            usageAuto: '這台電腦：{level}（見下方的環境偵測）',
+            usageOther: '選擇這個選項時，由 Disney+ 決定畫質（瀏覽器最高 720p）。',
+            qNote: '變更從下一部開始播放的影片套用，正在播放的影片維持原本的畫質。',
+            envGpu: '顯示卡', envDrm: '硬體 DRM（PlayReady SL3000）', envHdcp: '輸出保護（HDCP）',
+            envHevc: 'HEVC 10 位元解碼（4K HDR）', envHdr: 'HDR 顯示',
+            envYes: '支援', envNo: '不支援', envNone: '未回報', envChecking: '偵測中…',
+            envResult: '這台電腦的最高畫質：{level}',
+            envFailed: '{level} 在播放時失敗，重新偵測之前這台電腦會使用較低的畫質。',
+            envRecheck: '重新偵測', envLast: '上一部影片：{res}，{sec} 秒後出現畫面',
+            wideDesc: '放大比視窗更寬的電影（最多 2.39:1），讓畫面填滿 21:9 螢幕',
+            shortcuts: '快捷鍵',
+            helpWhere: '{style}、{wide}：播放器右下角「{settings}」\n{speed}：「{settings}」旁的按鈕\n所有設定（包括「{usage}」）：個人頭像 →「{settings}」',
+            qualityInPlayer: '畫質依「{settings}」頁面的「{usage}」決定（個人頭像 →「{settings}」），從下一部影片開始套用。',
+            tipRetry: '更新顯示卡驅動程式後，到「{settings}」頁面按「{recheck}」。',
+            checkUpdates: '檢查更新', autoUpdate: '自動檢查更新',
+            'usage.auto': '自動', 'usage.moderate': '中等', 'usage.saveData': '節省數據',
+            hqGpuCrash: '顯示卡程序剛才當機，已改用 Disney+ 預設畫質。重新開啟程式即可恢復高畫質。',
+        },
+        'zh-Hans': {
+            pageQuality: '播放画质', pageEnv: '环境检测',
+            qOff: 'Disney+ 默认', usageName: '数据使用',
+            usageAuto: '这台电脑：{level}（见下方的环境检测）',
+            usageOther: '选择这个选项时，由 Disney+ 决定画质（浏览器最高 720p）。',
+            qNote: '更改从下一部开始播放的视频生效，正在播放的视频保持原来的画质。',
+            envGpu: '显卡', envDrm: '硬件 DRM（PlayReady SL3000）', envHdcp: '输出保护（HDCP）',
+            envHevc: 'HEVC 10 位解码（4K HDR）', envHdr: 'HDR 显示',
+            envYes: '支持', envNo: '不支持', envNone: '未报告', envChecking: '检测中…',
+            envResult: '这台电脑的最高画质：{level}',
+            envFailed: '{level} 在播放时失败，重新检测之前这台电脑会使用较低的画质。',
+            envRecheck: '重新检测', envLast: '上一部视频：{res}，{sec} 秒后出现画面',
+            wideDesc: '放大比窗口更宽的电影（最多 2.39:1），让画面填满 21:9 屏幕',
+            shortcuts: '快捷键',
+            helpWhere: '{style}、{wide}：播放器右下角“{settings}”\n{speed}：“{settings}”旁边的按钮\n所有设置（包括“{usage}”）：个人头像 →“{settings}”',
+            qualityInPlayer: '画质依“{settings}”页面的“{usage}”决定（个人头像 →“{settings}”），从下一部视频开始生效。',
+            tipRetry: '更新显卡驱动程序后，到“{settings}”页面点击“{recheck}”。',
+            checkUpdates: '检查更新', autoUpdate: '自动检查更新',
+            'usage.auto': '自动', 'usage.moderate': '中等', 'usage.saveData': '节省数据',
+            hqGpuCrash: '显卡进程刚才崩溃，已改用 Disney+ 默认画质。重新打开程序即可恢复高画质。',
+        },
+        ja: {
+            pageQuality: '再生画質', pageEnv: '環境チェック',
+            qOff: 'Disney+ の標準', usageName: 'データ使用量',
+            usageAuto: 'この PC：{level}（下の環境チェックを参照）',
+            usageOther: 'この設定では画質を Disney+ が選択します（ブラウザーでは最大 720p）。',
+            qNote: '変更は次に再生を始める動画から適用されます。再生中の動画の画質は変わりません。',
+            envGpu: 'グラフィックス', envDrm: 'ハードウェア DRM（PlayReady SL3000）', envHdcp: '出力保護（HDCP）',
+            envHevc: 'HEVC 10 ビット デコード（4K HDR）', envHdr: 'HDR ディスプレイ',
+            envYes: '対応', envNo: '非対応', envNone: '報告なし', envChecking: 'チェック中…',
+            envResult: 'この PC の最高画質：{level}',
+            envFailed: '再生中に {level} が失敗したため、再チェックするまでこの PC では低い画質を使用します。',
+            envRecheck: '再チェック', envLast: '前回の動画：{res}、{sec} 秒で映像表示',
+            wideDesc: 'ウィンドウより横長の映画（最大 2.39:1）を拡大して 21:9 の画面いっぱいに表示',
+            shortcuts: 'キーボード ショートカット',
+            helpWhere: '{style}、{wide}：プレーヤー右下の{settings}（⚙）\n{speed}：その隣のボタン\nすべての設定（「{usage}」を含む）：プロフィール アイコン → {settings}',
+            qualityInPlayer: '画質は{settings}ページ（プロフィール アイコン → {settings}）の「{usage}」で決まり、次の動画から変わります。',
+            tipRetry: 'グラフィックス ドライバーを更新したら、{settings}ページで「{recheck}」を選んでください。',
+            checkUpdates: '更新を確認', autoUpdate: '更新を自動的に確認',
+            'usage.auto': '自動', 'usage.moderate': '適度なデータ使用量を維持', 'usage.saveData': 'データ使用量を節約',
+            hqGpuCrash: 'グラフィックス プロセスがクラッシュしたため、Disney+ の標準画質に切り替えました。アプリを再起動すると高画質に戻ります。',
+        },
+        ko: {
+            pageQuality: '재생 화질', pageEnv: '환경 확인',
+            qOff: 'Disney+ 기본값', usageName: '데이터 사용량',
+            usageAuto: '이 PC: {level}(아래 환경 확인 참조)',
+            usageOther: '이 설정에서는 Disney+가 화질을 선택합니다(브라우저에서 최대 720p).',
+            qNote: '변경 사항은 다음에 재생을 시작하는 동영상부터 적용됩니다. 재생 중인 동영상의 화질은 그대로 유지됩니다.',
+            envGpu: '그래픽', envDrm: '하드웨어 DRM(PlayReady SL3000)', envHdcp: '출력 보호(HDCP)',
+            envHevc: 'HEVC 10비트 디코딩(4K HDR)', envHdr: 'HDR 디스플레이',
+            envYes: '지원', envNo: '지원 안 함', envNone: '보고 없음', envChecking: '확인 중…',
+            envResult: '이 PC의 최고 화질: {level}',
+            envFailed: '재생 중 {level}이(가) 실패하여 다시 확인할 때까지 이 PC는 더 낮은 화질을 사용합니다.',
+            envRecheck: '다시 확인', envLast: '마지막 동영상: {res}, {sec}초 후 화면 표시',
+            wideDesc: '창보다 넓은 영화(최대 2.39:1)를 확대해 21:9 화면을 채웁니다',
+            shortcuts: '바로 가기 키',
+            helpWhere: '{style}, {wide}: 플레이어 오른쪽 아래 {settings}(⚙)\n{speed}: 그 옆의 버튼\n모든 설정(‘{usage}’ 포함): 프로필 아이콘 → {settings}',
+            qualityInPlayer: '화질은 {settings} 페이지(프로필 아이콘 → {settings})의 ‘{usage}’에 따라 정해지며 다음 동영상부터 바뀝니다.',
+            tipRetry: '그래픽 드라이버를 업데이트한 후 {settings} 페이지에서 ‘{recheck}’을(를) 선택하세요.',
+            checkUpdates: '업데이트 확인', autoUpdate: '업데이트 자동 확인',
+            'usage.auto': '자동', 'usage.moderate': '중간', 'usage.saveData': '데이터 절약',
+            hqGpuCrash: '그래픽 프로세스가 중단되어 Disney+ 기본 화질로 전환했습니다. 앱을 다시 시작하면 고화질로 돌아갑니다.',
+        },
+        es: {
+            pageQuality: 'Calidad de reproducción', pageEnv: 'Comprobación del equipo',
+            qOff: 'Predeterminada de Disney+', usageName: 'Uso de datos',
+            usageAuto: 'En este PC: {level} (consulta la comprobación de abajo)',
+            usageOther: 'Con esta opción, Disney+ elige la calidad (hasta 720p en un navegador).',
+            qNote: 'Los cambios se aplican desde el siguiente vídeo que empieces. El vídeo en reproducción mantiene su calidad.',
+            envGpu: 'Gráficos', envDrm: 'DRM por hardware (PlayReady SL3000)', envHdcp: 'Protección de salida (HDCP)',
+            envHevc: 'Decodificación HEVC de 10 bits (4K HDR)', envHdr: 'Pantalla HDR',
+            envYes: 'Compatible', envNo: 'No compatible', envNone: 'No informado', envChecking: 'Comprobando…',
+            envResult: 'Calidad máxima en este PC: {level}',
+            envFailed: '{level} falló durante la reproducción. Este PC usará una calidad menor hasta que vuelvas a comprobarlo.',
+            envRecheck: 'Volver a comprobar', envLast: 'Último vídeo: {res}, imagen en {sec} s',
+            wideDesc: 'Amplía las películas más anchas que la ventana (hasta 2,39:1) para llenar una pantalla 21:9',
+            shortcuts: 'Atajos de teclado',
+            helpWhere: '{style}, {wide}: {settings} (⚙) abajo a la derecha del reproductor\n{speed}: el botón de al lado\nTodos los ajustes, incluido «{usage}»: icono del perfil → {settings}',
+            qualityInPlayer: 'La calidad depende de «{usage}» en la página {settings} (icono del perfil → {settings}) y cambia desde el siguiente vídeo.',
+            tipRetry: 'Después de actualizar el controlador de gráficos, elige «{recheck}» en la página {settings}.',
+            checkUpdates: 'Buscar actualizaciones', autoUpdate: 'Buscar actualizaciones automáticamente',
+            'usage.auto': 'Automático', 'usage.moderate': 'Moderado', 'usage.saveData': 'Ahorrar datos',
+            hqGpuCrash: 'El proceso gráfico se bloqueó; se usa la calidad predeterminada de Disney+. Reinicia la aplicación para recuperar la alta calidad.',
+        },
+        fr: {
+            pageQuality: 'Qualité de lecture', pageEnv: 'Vérification du PC',
+            qOff: 'Par défaut de Disney+', usageName: 'Gestion des données',
+            usageAuto: 'Sur ce PC : {level} (voir la vérification ci-dessous)',
+            usageOther: 'Avec ce choix, Disney+ choisit la qualité (jusqu’à 720p dans un navigateur).',
+            qNote: 'Les modifications s’appliquent à la prochaine vidéo lancée. La vidéo en cours garde sa qualité.',
+            envGpu: 'Carte graphique', envDrm: 'DRM matériel (PlayReady SL3000)', envHdcp: 'Protection de sortie (HDCP)',
+            envHevc: 'Décodage HEVC 10 bits (4K HDR)', envHdr: 'Affichage HDR',
+            envYes: 'Pris en charge', envNo: 'Non pris en charge', envNone: 'Non signalée', envChecking: 'Vérification…',
+            envResult: 'Qualité maximale sur ce PC : {level}',
+            envFailed: 'La {level} a échoué pendant la lecture. Ce PC utilise une qualité inférieure jusqu’à la prochaine vérification.',
+            envRecheck: 'Vérifier à nouveau', envLast: 'Dernière vidéo : {res}, image après {sec} s',
+            wideDesc: 'Agrandit les films plus larges que la fenêtre (jusqu’à 2,39:1) pour remplir un écran 21:9',
+            shortcuts: 'Raccourcis clavier',
+            helpWhere: '{style}, {wide} : {settings} (⚙) en bas à droite du lecteur\n{speed} : le bouton à côté\nTous les réglages, dont « {usage} » : icône du profil → {settings}',
+            qualityInPlayer: 'La qualité suit « {usage} » dans la page {settings} (icône du profil → {settings}) et change à partir de la vidéo suivante.',
+            tipRetry: 'Après la mise à jour du pilote graphique, choisissez « {recheck} » dans la page {settings}.',
+            checkUpdates: 'Rechercher des mises à jour', autoUpdate: 'Rechercher automatiquement les mises à jour',
+            'usage.auto': 'Automatique', 'usage.moderate': 'Moyenne', 'usage.saveData': 'Économie des données',
+            hqGpuCrash: 'Le processus graphique a planté ; la qualité par défaut de Disney+ est utilisée. Redémarrez l’application pour retrouver la haute qualité.',
+        },
+        de: {
+            pageQuality: 'Wiedergabequalität', pageEnv: 'Systemprüfung',
+            qOff: 'Disney+-Standard', usageName: 'Datennutzung',
+            usageAuto: 'Auf diesem PC: {level} (siehe Systemprüfung unten)',
+            usageOther: 'Bei dieser Auswahl wählt Disney+ die Qualität (im Browser bis 720p).',
+            qNote: 'Änderungen gelten ab dem nächsten Video, das du startest. Ein laufendes Video behält seine Qualität.',
+            envGpu: 'Grafik', envDrm: 'Hardware-DRM (PlayReady SL3000)', envHdcp: 'Ausgabeschutz (HDCP)',
+            envHevc: 'HEVC-10-Bit-Decodierung (4K HDR)', envHdr: 'HDR-Anzeige',
+            envYes: 'Unterstützt', envNo: 'Nicht unterstützt', envNone: 'Nicht gemeldet', envChecking: 'Wird geprüft…',
+            envResult: 'Höchste Qualität auf diesem PC: {level}',
+            envFailed: '{level} ist bei der Wiedergabe fehlgeschlagen. Bis zur nächsten Prüfung nutzt dieser PC eine niedrigere Qualität.',
+            envRecheck: 'Erneut prüfen', envLast: 'Letztes Video: {res}, Bild nach {sec} s',
+            wideDesc: 'Vergrößert Filme, die breiter als das Fenster sind (bis 2,39:1), sodass sie einen 21:9-Bildschirm füllen',
+            shortcuts: 'Tastenkombinationen',
+            helpWhere: '{style}, {wide}: {settings} (⚙) unten rechts im Player\n{speed}: die Schaltfläche daneben\nAlle Einstellungen inkl. „{usage}“: Profilsymbol → {settings}',
+            qualityInPlayer: 'Die Qualität richtet sich nach „{usage}“ auf der Seite {settings} (Profilsymbol → {settings}) und ändert sich ab dem nächsten Video.',
+            tipRetry: 'Wähle nach dem Update des Grafiktreibers auf der Seite {settings} „{recheck}“.',
+            checkUpdates: 'Nach Updates suchen', autoUpdate: 'Automatisch nach Updates suchen',
+            'usage.auto': 'Automatisch', 'usage.moderate': 'Mittel', 'usage.saveData': 'Weniger Datenverbrauch',
+            hqGpuCrash: 'Der Grafikprozess ist abgestürzt, daher wird die Standardqualität von Disney+ verwendet. Starte die App neu, um wieder hohe Qualität zu erhalten.',
+        },
+        it: {
+            pageQuality: 'Qualità di riproduzione', pageEnv: 'Verifica del PC',
+            qOff: 'Predefinita di Disney+', usageName: 'Utilizzo dati',
+            usageAuto: 'Su questo PC: {level} (vedi la verifica qui sotto)',
+            usageOther: 'Con questa scelta, la qualità la sceglie Disney+ (fino a 720p in un browser).',
+            qNote: 'Le modifiche valgono dal prossimo video avviato. Il video in riproduzione mantiene la sua qualità.',
+            envGpu: 'Scheda grafica', envDrm: 'DRM hardware (PlayReady SL3000)', envHdcp: 'Protezione dell’uscita (HDCP)',
+            envHevc: 'Decodifica HEVC a 10 bit (4K HDR)', envHdr: 'Display HDR',
+            envYes: 'Supportato', envNo: 'Non supportato', envNone: 'Non segnalata', envChecking: 'Verifica in corso…',
+            envResult: 'Qualità massima su questo PC: {level}',
+            envFailed: '{level} non ha funzionato durante la riproduzione. Questo PC userà una qualità inferiore fino alla prossima verifica.',
+            envRecheck: 'Verifica di nuovo', envLast: 'Ultimo video: {res}, immagine dopo {sec} s',
+            wideDesc: 'Ingrandisce i film più larghi della finestra (fino a 2,39:1) per riempire uno schermo 21:9',
+            shortcuts: 'Scorciatoie da tastiera',
+            helpWhere: '{style}, {wide}: {settings} (⚙) in basso a destra nel player\n{speed}: il pulsante accanto\nTutte le impostazioni, compreso “{usage}”: icona del profilo → {settings}',
+            qualityInPlayer: 'La qualità segue “{usage}” nella pagina {settings} (icona del profilo → {settings}) e cambia dal video successivo.',
+            tipRetry: 'Dopo aver aggiornato il driver grafico, scegli “{recheck}” nella pagina {settings}.',
+            checkUpdates: 'Controlla aggiornamenti', autoUpdate: 'Controlla automaticamente gli aggiornamenti',
+            'usage.auto': 'Automatico', 'usage.moderate': 'Medio', 'usage.saveData': 'Risparmia dati',
+            hqGpuCrash: 'Il processo grafico si è arrestato, quindi viene usata la qualità predefinita di Disney+. Riavvia l’app per riavere l’alta qualità.',
+        },
+        'pt-BR': {
+            pageQuality: 'Qualidade de reprodução', pageEnv: 'Verificação do PC',
+            qOff: 'Padrão do Disney+', usageName: 'Uso de dados',
+            usageAuto: 'Neste PC: {level} (veja a verificação abaixo)',
+            usageOther: 'Com esta opção, o Disney+ escolhe a qualidade (até 720p em um navegador).',
+            qNote: 'As alterações valem a partir do próximo vídeo que você iniciar. O vídeo em reprodução mantém a qualidade.',
+            envGpu: 'Placa de vídeo', envDrm: 'DRM por hardware (PlayReady SL3000)', envHdcp: 'Proteção de saída (HDCP)',
+            envHevc: 'Decodificação HEVC de 10 bits (4K HDR)', envHdr: 'Tela HDR',
+            envYes: 'Compatível', envNo: 'Não compatível', envNone: 'Não informado', envChecking: 'Verificando…',
+            envResult: 'Qualidade máxima neste PC: {level}',
+            envFailed: '{level} falhou durante a reprodução. Este PC usará uma qualidade menor até você verificar novamente.',
+            envRecheck: 'Verificar novamente', envLast: 'Último vídeo: {res}, imagem em {sec} s',
+            wideDesc: 'Amplia filmes mais largos que a janela (até 2,39:1) para preencher uma tela 21:9',
+            shortcuts: 'Atalhos de teclado',
+            helpWhere: '{style}, {wide}: {settings} (⚙) no canto inferior direito do player\n{speed}: o botão ao lado\nTodas as configurações, incluindo “{usage}”: ícone do perfil → {settings}',
+            qualityInPlayer: 'A qualidade segue “{usage}” na página {settings} (ícone do perfil → {settings}) e muda a partir do próximo vídeo.',
+            tipRetry: 'Depois de atualizar o driver de vídeo, escolha “{recheck}” na página {settings}.',
+            checkUpdates: 'Verificar atualizações', autoUpdate: 'Verificar atualizações automaticamente',
+            'usage.auto': 'Automático', 'usage.moderate': 'Moderado', 'usage.saveData': 'Economia de dados',
+            hqGpuCrash: 'O processo gráfico travou, então é usada a qualidade padrão do Disney+. Reinicie o aplicativo para voltar à alta qualidade.',
+        },
+        'pt-PT': {
+            pageQuality: 'Qualidade de reprodução', pageEnv: 'Verificação do PC',
+            qOff: 'Predefinição do Disney+', usageName: 'Utilização de dados',
+            usageAuto: 'Neste PC: {level} (consulte a verificação abaixo)',
+            usageOther: 'Com esta opção, o Disney+ escolhe a qualidade (até 720p num browser).',
+            qNote: 'As alterações aplicam-se a partir do próximo vídeo que iniciar. O vídeo em reprodução mantém a qualidade.',
+            envGpu: 'Placa gráfica', envDrm: 'DRM por hardware (PlayReady SL3000)', envHdcp: 'Proteção de saída (HDCP)',
+            envHevc: 'Descodificação HEVC de 10 bits (4K HDR)', envHdr: 'Ecrã HDR',
+            envYes: 'Suportado', envNo: 'Não suportado', envNone: 'Não indicado', envChecking: 'A verificar…',
+            envResult: 'Qualidade máxima neste PC: {level}',
+            envFailed: '{level} falhou durante a reprodução. Este PC usa uma qualidade inferior até voltar a verificar.',
+            envRecheck: 'Verificar novamente', envLast: 'Último vídeo: {res}, imagem após {sec} s',
+            wideDesc: 'Amplia filmes mais largos do que a janela (até 2,39:1) para preencher um ecrã 21:9',
+            shortcuts: 'Atalhos de teclado',
+            helpWhere: '{style}, {wide}: {settings} (⚙) no canto inferior direito do leitor\n{speed}: o botão ao lado\nTodas as definições, incluindo “{usage}”: ícone do perfil → {settings}',
+            qualityInPlayer: 'A qualidade segue “{usage}” na página {settings} (ícone do perfil → {settings}) e muda a partir do próximo vídeo.',
+            tipRetry: 'Depois de atualizar o controlador gráfico, escolha “{recheck}” na página {settings}.',
+            checkUpdates: 'Procurar atualizações', autoUpdate: 'Procurar atualizações automaticamente',
+            'usage.auto': 'Automática', 'usage.moderate': 'Moderada', 'usage.saveData': 'Poupar dados',
+            hqGpuCrash: 'O processo gráfico falhou, por isso é usada a qualidade predefinida do Disney+. Reinicie a aplicação para voltar à alta qualidade.',
+        },
+        nl: {
+            pageQuality: 'Afspeelkwaliteit', pageEnv: 'Systeemcontrole',
+            qOff: 'Standaard van Disney+', usageName: 'Dataverbruik',
+            usageAuto: 'Op deze pc: {level} (zie de systeemcontrole hieronder)',
+            usageOther: 'Bij deze keuze kiest Disney+ de kwaliteit (tot 720p in een browser).',
+            qNote: 'Wijzigingen gelden vanaf de volgende video die je start. Een video die speelt, houdt zijn kwaliteit.',
+            envGpu: 'Videokaart', envDrm: 'Hardware-DRM (PlayReady SL3000)', envHdcp: 'Uitvoerbeveiliging (HDCP)',
+            envHevc: 'HEVC 10-bit-decodering (4K HDR)', envHdr: 'HDR-scherm',
+            envYes: 'Ondersteund', envNo: 'Niet ondersteund', envNone: 'Niet gemeld', envChecking: 'Controleren…',
+            envResult: 'Hoogste kwaliteit op deze pc: {level}',
+            envFailed: '{level} is mislukt tijdens het afspelen. Deze pc gebruikt een lagere kwaliteit tot je opnieuw controleert.',
+            envRecheck: 'Opnieuw controleren', envLast: 'Laatste video: {res}, beeld na {sec} s',
+            wideDesc: 'Vergroot films die breder zijn dan het venster (tot 2,39:1) zodat ze een 21:9-scherm vullen',
+            shortcuts: 'Sneltoetsen',
+            helpWhere: '{style}, {wide}: {settings} (⚙) rechtsonder in de speler\n{speed}: de knop ernaast\nAlle instellingen, ook ‘{usage}’: profielicoon → {settings}',
+            qualityInPlayer: 'De kwaliteit volgt ‘{usage}’ op de pagina {settings} (profielicoon → {settings}) en verandert vanaf de volgende video.',
+            tipRetry: 'Kies na het bijwerken van het grafische stuurprogramma ‘{recheck}’ op de pagina {settings}.',
+            checkUpdates: 'Controleren op updates', autoUpdate: 'Automatisch controleren op updates',
+            'usage.auto': 'Automatisch', 'usage.moderate': 'Gemiddeld', 'usage.saveData': 'Data besparen',
+            hqGpuCrash: 'Het grafische proces is vastgelopen, dus de standaardkwaliteit van Disney+ wordt gebruikt. Start de app opnieuw om hoge kwaliteit terug te krijgen.',
+        },
+        pl: {
+            pageQuality: 'Jakość odtwarzania', pageEnv: 'Sprawdzanie komputera',
+            qOff: 'Domyślna Disney+', usageName: 'Zużycie danych',
+            usageAuto: 'Na tym komputerze: {level} (zobacz sprawdzanie poniżej)',
+            usageOther: 'Przy tym wyborze jakość wybiera Disney+ (do 720p w przeglądarce).',
+            qNote: 'Zmiany obowiązują od następnego uruchomionego filmu. Odtwarzany film zachowuje swoją jakość.',
+            envGpu: 'Grafika', envDrm: 'Sprzętowy DRM (PlayReady SL3000)', envHdcp: 'Ochrona wyjścia (HDCP)',
+            envHevc: 'Dekodowanie HEVC 10-bit (4K HDR)', envHdr: 'Wyświetlacz HDR',
+            envYes: 'Obsługiwane', envNo: 'Nieobsługiwane', envNone: 'Brak informacji', envChecking: 'Sprawdzanie…',
+            envResult: 'Najwyższa jakość na tym komputerze: {level}',
+            envFailed: '{level} nie działa podczas odtwarzania. Do ponownego sprawdzenia ten komputer używa niższej jakości.',
+            envRecheck: 'Sprawdź ponownie', envLast: 'Ostatni film: {res}, obraz po {sec} s',
+            wideDesc: 'Powiększa filmy szersze niż okno (do 2,39:1), aby wypełniały ekran 21:9',
+            shortcuts: 'Skróty klawiszowe',
+            helpWhere: '{style}, {wide}: {settings} (⚙) w prawym dolnym rogu odtwarzacza\n{speed}: przycisk obok\nWszystkie ustawienia, w tym „{usage}”: ikona profilu → {settings}',
+            qualityInPlayer: 'Jakość zależy od ustawienia „{usage}” na stronie {settings} (ikona profilu → {settings}) i zmienia się od następnego filmu.',
+            tipRetry: 'Po aktualizacji sterownika grafiki wybierz „{recheck}” na stronie {settings}.',
+            checkUpdates: 'Sprawdź aktualizacje', autoUpdate: 'Automatycznie sprawdzaj aktualizacje',
+            'usage.auto': 'Automatyczne', 'usage.moderate': 'Średnie', 'usage.saveData': 'Oszczędzaj dane',
+            hqGpuCrash: 'Proces graficzny uległ awarii, więc używana jest domyślna jakość Disney+. Uruchom aplikację ponownie, aby przywrócić wysoką jakość.',
+        },
+        tr: {
+            pageQuality: 'Oynatma kalitesi', pageEnv: 'Sistem denetimi',
+            qOff: 'Disney+ varsayılanı', usageName: 'Veri Kullanımı',
+            usageAuto: 'Bu bilgisayarda: {level} (aşağıdaki sistem denetimine bakın)',
+            usageOther: 'Bu seçenekte kaliteyi Disney+ seçer (tarayıcıda en fazla 720p).',
+            qNote: 'Değişiklikler başlattığınız bir sonraki videodan itibaren geçerli olur. Oynatılan video kalitesini korur.',
+            envGpu: 'Grafik', envDrm: 'Donanım DRM’i (PlayReady SL3000)', envHdcp: 'Çıkış koruması (HDCP)',
+            envHevc: 'HEVC 10 bit kod çözme (4K HDR)', envHdr: 'HDR ekran',
+            envYes: 'Destekleniyor', envNo: 'Desteklenmiyor', envNone: 'Bildirilmedi', envChecking: 'Denetleniyor…',
+            envResult: 'Bu bilgisayardaki en yüksek kalite: {level}',
+            envFailed: '{level} oynatma sırasında başarısız oldu. Yeniden denetleyene kadar bu bilgisayar daha düşük bir kalite kullanır.',
+            envRecheck: 'Yeniden denetle', envLast: 'Son video: {res}, görüntü {sec} sn sonra',
+            wideDesc: 'Pencereden geniş filmleri (en fazla 2,39:1) 21:9 ekranı dolduracak şekilde büyütür',
+            shortcuts: 'Klavye kısayolları',
+            helpWhere: '{style}, {wide}: oynatıcının sağ altındaki {settings} (⚙)\n{speed}: yanındaki düğme\n“{usage}” dahil tüm ayarlar: profil simgesi → {settings}',
+            qualityInPlayer: 'Kalite, {settings} sayfasındaki “{usage}” ayarına göre belirlenir (profil simgesi → {settings}) ve bir sonraki videodan itibaren değişir.',
+            tipRetry: 'Grafik sürücüsünü güncelledikten sonra {settings} sayfasında “{recheck}” seçeneğini seçin.',
+            checkUpdates: 'Güncellemeleri denetle', autoUpdate: 'Güncellemeleri otomatik denetle',
+            'usage.auto': 'Otomatik', 'usage.moderate': 'Orta', 'usage.saveData': 'Veri Tasarrufu',
+            hqGpuCrash: 'Grafik işlemi çöktü, bu yüzden Disney+ varsayılan kalitesi kullanılıyor. Yüksek kaliteye dönmek için uygulamayı yeniden başlatın.',
+        },
+        sv: {
+            pageQuality: 'Uppspelningskvalitet', pageEnv: 'Systemkontroll',
+            qOff: 'Disney+ standard', usageName: 'Dataanvändning',
+            usageAuto: 'På den här datorn: {level} (se systemkontrollen nedan)',
+            usageOther: 'Med det här valet väljer Disney+ kvaliteten (upp till 720p i en webbläsare).',
+            qNote: 'Ändringar gäller från nästa video du startar. En video som spelas behåller sin kvalitet.',
+            envGpu: 'Grafik', envDrm: 'Hårdvaru-DRM (PlayReady SL3000)', envHdcp: 'Utgångsskydd (HDCP)',
+            envHevc: 'HEVC 10-bitars avkodning (4K HDR)', envHdr: 'HDR-skärm',
+            envYes: 'Stöds', envNo: 'Stöds inte', envNone: 'Rapporteras inte', envChecking: 'Kontrollerar…',
+            envResult: 'Högsta kvalitet på den här datorn: {level}',
+            envFailed: '{level} misslyckades under uppspelningen. Datorn använder en lägre kvalitet tills du kontrollerar igen.',
+            envRecheck: 'Kontrollera igen', envLast: 'Senaste video: {res}, bild efter {sec} s',
+            wideDesc: 'Förstorar filmer som är bredare än fönstret (upp till 2,39:1) så att de fyller en 21:9-skärm',
+            shortcuts: 'Kortkommandon',
+            helpWhere: '{style}, {wide}: {settings} (⚙) nere till höger i spelaren\n{speed}: knappen bredvid\nAlla inställningar, även ”{usage}”: profilikonen → {settings}',
+            qualityInPlayer: 'Kvaliteten följer ”{usage}” på sidan {settings} (profilikonen → {settings}) och ändras från nästa video.',
+            tipRetry: 'Välj ”{recheck}” på sidan {settings} när du har uppdaterat grafikdrivrutinen.',
+            checkUpdates: 'Sök efter uppdateringar', autoUpdate: 'Sök efter uppdateringar automatiskt',
+            'usage.auto': 'Automatisk', 'usage.moderate': 'Måttlig', 'usage.saveData': 'Spara data',
+            hqGpuCrash: 'Grafikprocessen kraschade, så Disney+ standardkvalitet används. Starta om appen för att få tillbaka hög kvalitet.',
+        },
+        da: {
+            pageQuality: 'Afspilningskvalitet', pageEnv: 'Systemkontrol',
+            qOff: 'Disney+ standard', usageName: 'Dataforbrug',
+            usageAuto: 'På denne pc: {level} (se systemkontrollen nedenfor)',
+            usageOther: 'Med dette valg vælger Disney+ kvaliteten (op til 720p i en browser).',
+            qNote: 'Ændringer gælder fra den næste video, du starter. En video, der afspilles, beholder sin kvalitet.',
+            envGpu: 'Grafik', envDrm: 'Hardware-DRM (PlayReady SL3000)', envHdcp: 'Outputbeskyttelse (HDCP)',
+            envHevc: 'HEVC 10-bit-afkodning (4K HDR)', envHdr: 'HDR-skærm',
+            envYes: 'Understøttet', envNo: 'Ikke understøttet', envNone: 'Ikke rapporteret', envChecking: 'Kontrollerer…',
+            envResult: 'Højeste kvalitet på denne pc: {level}',
+            envFailed: '{level} mislykkedes under afspilningen. Denne pc bruger en lavere kvalitet, indtil du kontrollerer igen.',
+            envRecheck: 'Kontrollér igen', envLast: 'Seneste video: {res}, billede efter {sec} s',
+            wideDesc: 'Forstørrer film, der er bredere end vinduet (op til 2,39:1), så de fylder en 21:9-skærm',
+            shortcuts: 'Tastaturgenveje',
+            helpWhere: '{style}, {wide}: {settings} (⚙) nederst til højre i afspilleren\n{speed}: knappen ved siden af\nAlle indstillinger, også "{usage}": profilikonet → {settings}',
+            qualityInPlayer: 'Kvaliteten følger "{usage}" på siden {settings} (profilikonet → {settings}) og ændres fra næste video.',
+            tipRetry: 'Vælg "{recheck}" på siden {settings}, når du har opdateret grafikdriveren.',
+            checkUpdates: 'Søg efter opdateringer', autoUpdate: 'Søg automatisk efter opdateringer',
+            'usage.auto': 'Automatisk', 'usage.moderate': 'Moderat', 'usage.saveData': 'Spar data',
+            hqGpuCrash: 'Grafikprocessen gik ned, så Disney+ standardkvalitet bruges. Genstart appen for at få høj kvalitet tilbage.',
+        },
+        no: {
+            pageQuality: 'Avspillingskvalitet', pageEnv: 'Systemsjekk',
+            qOff: 'Disney+ standard', usageName: 'Databruk',
+            usageAuto: 'På denne PC-en: {level} (se systemsjekken nedenfor)',
+            usageOther: 'Med dette valget velger Disney+ kvaliteten (opptil 720p i en nettleser).',
+            qNote: 'Endringer gjelder fra neste video du starter. En video som spilles av, beholder kvaliteten.',
+            envGpu: 'Grafikk', envDrm: 'Maskinvare-DRM (PlayReady SL3000)', envHdcp: 'Utgangsbeskyttelse (HDCP)',
+            envHevc: 'HEVC 10-biters dekoding (4K HDR)', envHdr: 'HDR-skjerm',
+            envYes: 'Støttes', envNo: 'Støttes ikke', envNone: 'Ikke rapportert', envChecking: 'Sjekker…',
+            envResult: 'Høyeste kvalitet på denne PC-en: {level}',
+            envFailed: '{level} mislyktes under avspillingen. PC-en bruker lavere kvalitet til du sjekker på nytt.',
+            envRecheck: 'Sjekk på nytt', envLast: 'Siste video: {res}, bilde etter {sec} s',
+            wideDesc: 'Forstørrer filmer som er bredere enn vinduet (opptil 2,39:1), slik at de fyller en 21:9-skjerm',
+            shortcuts: 'Hurtigtaster',
+            helpWhere: '{style}, {wide}: {settings} (⚙) nederst til høyre i avspilleren\n{speed}: knappen ved siden av\nAlle innstillinger, også «{usage}»: profilikonet → {settings}',
+            qualityInPlayer: 'Kvaliteten følger «{usage}» på siden {settings} (profilikonet → {settings}) og endres fra neste video.',
+            tipRetry: 'Velg «{recheck}» på siden {settings} når du har oppdatert grafikkdriveren.',
+            checkUpdates: 'Se etter oppdateringer', autoUpdate: 'Se etter oppdateringer automatisk',
+            'usage.auto': 'Automatisk', 'usage.moderate': 'Moderat', 'usage.saveData': 'Spar data',
+            hqGpuCrash: 'Grafikkprosessen krasjet, så Disney+ standardkvalitet brukes. Start appen på nytt for å få tilbake høy kvalitet.',
+        },
+        fi: {
+            pageQuality: 'Toistolaatu', pageEnv: 'Järjestelmän tarkistus',
+            qOff: 'Disney+:n oletus', usageName: 'Tiedonsiirto',
+            usageAuto: 'Tällä tietokoneella: {level} (katso tarkistus alta)',
+            usageOther: 'Tällä valinnalla Disney+ valitsee laadun (selaimessa enintään 720p).',
+            qNote: 'Muutokset koskevat seuraavaa aloittamaasi videota. Toistettavan videon laatu ei muutu.',
+            envGpu: 'Näytönohjain', envDrm: 'Laitteisto-DRM (PlayReady SL3000)', envHdcp: 'Lähdön suojaus (HDCP)',
+            envHevc: 'HEVC 10-bittinen purku (4K HDR)', envHdr: 'HDR-näyttö',
+            envYes: 'Tuettu', envNo: 'Ei tuettu', envNone: 'Ei ilmoitettu', envChecking: 'Tarkistetaan…',
+            envResult: 'Tämän tietokoneen paras laatu: {level}',
+            envFailed: '{level} epäonnistui toiston aikana. Tietokone käyttää heikompaa laatua, kunnes tarkistat uudelleen.',
+            envRecheck: 'Tarkista uudelleen', envLast: 'Edellinen video: {res}, kuva {sec} s:n kuluttua',
+            wideDesc: 'Suurentaa ikkunaa leveämmät elokuvat (enintään 2,39:1) täyttämään 21:9-näytön',
+            shortcuts: 'Pikanäppäimet',
+            helpWhere: '{style}, {wide}: {settings} (⚙) soittimen oikeassa alakulmassa\n{speed}: sen vieressä oleva painike\nKaikki asetukset, myös ”{usage}”: profiilikuvake → {settings}',
+            qualityInPlayer: 'Laatu määräytyy {settings}-sivun asetuksesta ”{usage}” (profiilikuvake → {settings}) ja muuttuu seuraavasta videosta alkaen.',
+            tipRetry: 'Kun olet päivittänyt näytönohjaimen ajurin, valitse {settings}-sivulla ”{recheck}”.',
+            checkUpdates: 'Tarkista päivitykset', autoUpdate: 'Tarkista päivitykset automaattisesti',
+            'usage.auto': 'Automaattinen', 'usage.moderate': 'Kohtalainen', 'usage.saveData': 'Datansäästö',
+            hqGpuCrash: 'Grafiikkaprosessi kaatui, joten käytetään Disney+:n oletuslaatua. Käynnistä sovellus uudelleen palataksesi korkeaan laatuun.',
+        },
+        cs: {
+            pageQuality: 'Kvalita přehrávání', pageEnv: 'Kontrola počítače',
+            qOff: 'Výchozí Disney+', usageName: 'Využití dat',
+            usageAuto: 'Na tomto počítači: {level} (viz kontrola níže)',
+            usageOther: 'Při této volbě kvalitu volí Disney+ (v prohlížeči až 720p).',
+            qNote: 'Změny platí od dalšího videa, které spustíte. Přehrávané video si kvalitu ponechá.',
+            envGpu: 'Grafika', envDrm: 'Hardwarové DRM (PlayReady SL3000)', envHdcp: 'Ochrana výstupu (HDCP)',
+            envHevc: '10bitové dekódování HEVC (4K HDR)', envHdr: 'Displej HDR',
+            envYes: 'Podporováno', envNo: 'Nepodporováno', envNone: 'Nehlášeno', envChecking: 'Probíhá kontrola…',
+            envResult: 'Nejvyšší kvalita na tomto počítači: {level}',
+            envFailed: '{level} při přehrávání selhalo. Do další kontroly používá tento počítač nižší kvalitu.',
+            envRecheck: 'Zkontrolovat znovu', envLast: 'Poslední video: {res}, obraz za {sec} s',
+            wideDesc: 'Zvětší filmy širší než okno (až 2,39:1), aby vyplnily obrazovku 21:9',
+            shortcuts: 'Klávesové zkratky',
+            helpWhere: '{style}, {wide}: {settings} (⚙) vpravo dole v přehrávači\n{speed}: tlačítko vedle\nVšechna nastavení včetně „{usage}“: ikona profilu → {settings}',
+            qualityInPlayer: 'Kvalita se řídí nastavením „{usage}“ na stránce {settings} (ikona profilu → {settings}) a mění se od dalšího videa.',
+            tipRetry: 'Po aktualizaci grafického ovladače zvolte na stránce {settings} „{recheck}“.',
+            checkUpdates: 'Vyhledat aktualizace', autoUpdate: 'Automaticky vyhledávat aktualizace',
+            'usage.auto': 'Automaticky', 'usage.moderate': 'Střední', 'usage.saveData': 'Šetřit data',
+            hqGpuCrash: 'Grafický proces selhal, proto se používá výchozí kvalita Disney+. Pro obnovení vysoké kvality restartujte aplikaci.',
+        },
+        sk: {
+            pageQuality: 'Kvalita prehrávania', pageEnv: 'Kontrola počítača',
+            qOff: 'Predvolené Disney+', usageName: 'Využívanie dát',
+            usageAuto: 'Na tomto počítači: {level} (pozri kontrolu nižšie)',
+            usageOther: 'Pri tejto voľbe kvalitu volí Disney+ (v prehliadači až 720p).',
+            qNote: 'Zmeny platia od ďalšieho videa, ktoré spustíte. Prehrávané video si kvalitu ponechá.',
+            envGpu: 'Grafika', envDrm: 'Hardvérové DRM (PlayReady SL3000)', envHdcp: 'Ochrana výstupu (HDCP)',
+            envHevc: '10-bitové dekódovanie HEVC (4K HDR)', envHdr: 'Displej HDR',
+            envYes: 'Podporované', envNo: 'Nepodporované', envNone: 'Nehlásené', envChecking: 'Prebieha kontrola…',
+            envResult: 'Najvyššia kvalita na tomto počítači: {level}',
+            envFailed: '{level} pri prehrávaní zlyhalo. Do ďalšej kontroly používa tento počítač nižšiu kvalitu.',
+            envRecheck: 'Skontrolovať znova', envLast: 'Posledné video: {res}, obraz za {sec} s',
+            wideDesc: 'Zväčší filmy širšie ako okno (až 2,39:1), aby vyplnili obrazovku 21:9',
+            shortcuts: 'Klávesové skratky',
+            helpWhere: '{style}, {wide}: {settings} (⚙) vpravo dole v prehrávači\n{speed}: tlačidlo vedľa\nVšetky nastavenia vrátane „{usage}“: ikona profilu → {settings}',
+            qualityInPlayer: 'Kvalita sa riadi nastavením „{usage}“ na stránke {settings} (ikona profilu → {settings}) a mení sa od ďalšieho videa.',
+            tipRetry: 'Po aktualizácii grafického ovládača zvoľte na stránke {settings} „{recheck}“.',
+            checkUpdates: 'Vyhľadať aktualizácie', autoUpdate: 'Automaticky vyhľadávať aktualizácie',
+            'usage.auto': 'Automaticky', 'usage.moderate': 'Obmedzené', 'usage.saveData': 'Šetriť dáta',
+            hqGpuCrash: 'Grafický proces zlyhal, preto sa používa predvolená kvalita Disney+. Na obnovenie vysokej kvality reštartujte aplikáciu.',
+        },
+        hu: {
+            pageQuality: 'Lejátszási minőség', pageEnv: 'Rendszerellenőrzés',
+            qOff: 'Disney+ alapértelmezés', usageName: 'Adathasználat',
+            usageAuto: 'Ezen a számítógépen: {level} (lásd lent a rendszerellenőrzést)',
+            usageOther: 'Ennél a beállításnál a minőséget a Disney+ választja (böngészőben legfeljebb 720p).',
+            qNote: 'A módosítások a következő elindított videótól érvényesek. A lejátszás alatt álló videó megtartja a minőségét.',
+            envGpu: 'Grafika', envDrm: 'Hardveres DRM (PlayReady SL3000)', envHdcp: 'Kimenetvédelem (HDCP)',
+            envHevc: 'HEVC 10 bites dekódolás (4K HDR)', envHdr: 'HDR-kijelző',
+            envYes: 'Támogatott', envNo: 'Nem támogatott', envNone: 'Nincs adat', envChecking: 'Ellenőrzés…',
+            envResult: 'A legjobb minőség ezen a számítógépen: {level}',
+            envFailed: 'A(z) {level} lejátszás közben sikertelen volt. Az újbóli ellenőrzésig ez a számítógép alacsonyabb minőséget használ.',
+            envRecheck: 'Újbóli ellenőrzés', envLast: 'Legutóbbi videó: {res}, kép {sec} mp után',
+            wideDesc: 'Felnagyítja az ablaknál szélesebb filmeket (legfeljebb 2,39:1), hogy kitöltsék a 21:9-es képernyőt',
+            shortcuts: 'Billentyűparancsok',
+            helpWhere: '{style}, {wide}: {settings} (⚙) a lejátszó jobb alsó sarkában\n{speed}: a mellette lévő gomb\nMinden beállítás, az „{usage}” is: profilikon → {settings}',
+            qualityInPlayer: 'A minőség a(z) {settings} oldal „{usage}” beállításától függ (profilikon → {settings}), és a következő videótól változik.',
+            tipRetry: 'A grafikus illesztőprogram frissítése után válassza az „{recheck}” lehetőséget a(z) {settings} oldalon.',
+            checkUpdates: 'Frissítések keresése', autoUpdate: 'Frissítések automatikus keresése',
+            'usage.auto': 'Automatikus', 'usage.moderate': 'Mérsékelt', 'usage.saveData': 'Adattakarékos',
+            hqGpuCrash: 'A grafikus folyamat összeomlott, ezért a Disney+ alapértelmezett minősége van használatban. A jó minőséghez indítsa újra az alkalmazást.',
+        },
+        ro: {
+            pageQuality: 'Calitatea redării', pageEnv: 'Verificarea sistemului',
+            qOff: 'Implicit Disney+', usageName: 'Trafic de date',
+            usageAuto: 'Pe acest PC: {level} (vezi verificarea de mai jos)',
+            usageOther: 'Cu această opțiune, Disney+ alege calitatea (până la 720p într-un browser).',
+            qNote: 'Modificările se aplică de la următorul videoclip pe care îl pornești. Videoclipul redat își păstrează calitatea.',
+            envGpu: 'Placă video', envDrm: 'DRM hardware (PlayReady SL3000)', envHdcp: 'Protecția ieșirii (HDCP)',
+            envHevc: 'Decodare HEVC pe 10 biți (4K HDR)', envHdr: 'Afișaj HDR',
+            envYes: 'Acceptat', envNo: 'Neacceptat', envNone: 'Neraportat', envChecking: 'Se verifică…',
+            envResult: 'Cea mai bună calitate pe acest PC: {level}',
+            envFailed: '{level} a eșuat în timpul redării. Până la o nouă verificare, acest PC folosește o calitate mai mică.',
+            envRecheck: 'Verifică din nou', envLast: 'Ultimul videoclip: {res}, imagine după {sec} s',
+            wideDesc: 'Mărește filmele mai late decât fereastra (până la 2,39:1) ca să umple un ecran 21:9',
+            shortcuts: 'Comenzi rapide de la tastatură',
+            helpWhere: '{style}, {wide}: {settings} (⚙) în dreapta jos a playerului\n{speed}: butonul de alături\nToate setările, inclusiv „{usage}”: pictograma profilului → {settings}',
+            qualityInPlayer: 'Calitatea urmează setarea „{usage}” din pagina {settings} (pictograma profilului → {settings}) și se schimbă de la următorul videoclip.',
+            tipRetry: 'După ce actualizezi driverul plăcii video, alege „{recheck}” în pagina {settings}.',
+            checkUpdates: 'Caută actualizări', autoUpdate: 'Caută automat actualizări',
+            'usage.auto': 'Automat', 'usage.moderate': 'Mediu', 'usage.saveData': 'Economisește date',
+            hqGpuCrash: 'Procesul grafic s-a blocat, așa că se folosește calitatea implicită Disney+. Repornește aplicația pentru a reveni la calitate înaltă.',
+        },
+        hr: {
+            pageQuality: 'Kvaliteta reprodukcije', pageEnv: 'Provjera sustava',
+            qOff: 'Zadano za Disney+', usageName: 'Korištenje podataka',
+            usageAuto: 'Na ovom računalu: {level} (pogledajte provjeru u nastavku)',
+            usageOther: 'Uz ovaj odabir kvalitetu bira Disney+ (do 720p u pregledniku).',
+            qNote: 'Promjene vrijede od sljedećeg videozapisa koji pokrenete. Videozapis koji se reproducira zadržava kvalitetu.',
+            envGpu: 'Grafika', envDrm: 'Hardverski DRM (PlayReady SL3000)', envHdcp: 'Zaštita izlaza (HDCP)',
+            envHevc: '10-bitno dekodiranje HEVC (4K HDR)', envHdr: 'HDR zaslon',
+            envYes: 'Podržano', envNo: 'Nije podržano', envNone: 'Nije prijavljeno', envChecking: 'Provjera…',
+            envResult: 'Najviša kvaliteta na ovom računalu: {level}',
+            envFailed: '{level} nije uspio tijekom reprodukcije. Do ponovne provjere ovo računalo koristi nižu kvalitetu.',
+            envRecheck: 'Provjeri ponovno', envLast: 'Posljednji videozapis: {res}, slika nakon {sec} s',
+            wideDesc: 'Povećava filmove šire od prozora (do 2,39:1) da ispune zaslon 21:9',
+            shortcuts: 'Tipkovni prečaci',
+            helpWhere: '{style}, {wide}: {settings} (⚙) dolje desno u playeru\n{speed}: gumb pokraj njega\nSve postavke, uključujući „{usage}”: ikona profila → {settings}',
+            qualityInPlayer: 'Kvaliteta prati postavku „{usage}” na stranici {settings} (ikona profila → {settings}) i mijenja se od sljedećeg videozapisa.',
+            tipRetry: 'Nakon ažuriranja upravljačkog programa grafike odaberite „{recheck}” na stranici {settings}.',
+            checkUpdates: 'Provjeri ažuriranja', autoUpdate: 'Automatski provjeravaj ažuriranja',
+            'usage.auto': 'Automatski', 'usage.moderate': 'Umjereno', 'usage.saveData': 'Uštedi podatke',
+            hqGpuCrash: 'Grafički proces se srušio pa se koristi zadana kvaliteta Disney+. Ponovno pokrenite aplikaciju za povratak visoke kvalitete.',
+        },
+        el: {
+            pageQuality: 'Ποιότητα αναπαραγωγής', pageEnv: 'Έλεγχος συστήματος',
+            qOff: 'Προεπιλογή του Disney+', usageName: 'Χρήση δεδομένων',
+            usageAuto: 'Σε αυτόν τον υπολογιστή: {level} (δείτε τον έλεγχο παρακάτω)',
+            usageOther: 'Με αυτή την επιλογή, την ποιότητα την επιλέγει το Disney+ (έως 720p σε πρόγραμμα περιήγησης).',
+            qNote: 'Οι αλλαγές ισχύουν από το επόμενο βίντεο που θα ξεκινήσετε. Το βίντεο που παίζει διατηρεί την ποιότητά του.',
+            envGpu: 'Γραφικά', envDrm: 'DRM υλικού (PlayReady SL3000)', envHdcp: 'Προστασία εξόδου (HDCP)',
+            envHevc: 'Αποκωδικοποίηση HEVC 10 bit (4K HDR)', envHdr: 'Οθόνη HDR',
+            envYes: 'Υποστηρίζεται', envNo: 'Δεν υποστηρίζεται', envNone: 'Δεν αναφέρεται', envChecking: 'Γίνεται έλεγχος…',
+            envResult: 'Υψηλότερη ποιότητα σε αυτόν τον υπολογιστή: {level}',
+            envFailed: 'Το {level} απέτυχε κατά την αναπαραγωγή. Μέχρι τον επόμενο έλεγχο, ο υπολογιστής χρησιμοποιεί χαμηλότερη ποιότητα.',
+            envRecheck: 'Νέος έλεγχος', envLast: 'Τελευταίο βίντεο: {res}, εικόνα σε {sec} δ.',
+            wideDesc: 'Μεγεθύνει ταινίες πιο φαρδιές από το παράθυρο (έως 2,39:1) ώστε να γεμίζουν οθόνη 21:9',
+            shortcuts: 'Συντομεύσεις πληκτρολογίου',
+            helpWhere: '{style}, {wide}: {settings} (⚙) κάτω δεξιά στο πρόγραμμα αναπαραγωγής\n{speed}: το κουμπί δίπλα του\nΌλες οι ρυθμίσεις, μαζί με τη «{usage}»: εικονίδιο προφίλ → {settings}',
+            qualityInPlayer: 'Η ποιότητα ακολουθεί τη ρύθμιση «{usage}» στη σελίδα {settings} (εικονίδιο προφίλ → {settings}) και αλλάζει από το επόμενο βίντεο.',
+            tipRetry: 'Αφού ενημερώσετε το πρόγραμμα οδήγησης γραφικών, επιλέξτε «{recheck}» στη σελίδα {settings}.',
+            checkUpdates: 'Έλεγχος για ενημερώσεις', autoUpdate: 'Αυτόματος έλεγχος για ενημερώσεις',
+            'usage.auto': 'Αυτόματη', 'usage.moderate': 'Μέτρια', 'usage.saveData': 'Εξοικονόμηση δεδομένων',
+            hqGpuCrash: 'Η διεργασία γραφικών κατέρρευσε, οπότε χρησιμοποιείται η προεπιλεγμένη ποιότητα του Disney+. Επανεκκινήστε την εφαρμογή για να επιστρέψει η υψηλή ποιότητα.',
+        },
+        th: {
+            pageQuality: 'คุณภาพการเล่น', pageEnv: 'การตรวจสอบระบบ',
+            qOff: 'ค่าเริ่มต้นของ Disney+', usageName: 'การใช้งานข้อมูล',
+            usageAuto: 'พีซีเครื่องนี้: {level} (ดูการตรวจสอบระบบด้านล่าง)',
+            usageOther: 'เมื่อเลือกตัวเลือกนี้ Disney+ จะเป็นผู้เลือกคุณภาพ (สูงสุด 720p ในเบราว์เซอร์)',
+            qNote: 'การเปลี่ยนแปลงจะมีผลกับวิดีโอถัดไปที่คุณเริ่มเล่น วิดีโอที่กำลังเล่นจะคงคุณภาพเดิม',
+            envGpu: 'กราฟิก', envDrm: 'DRM ระดับฮาร์ดแวร์ (PlayReady SL3000)', envHdcp: 'การป้องกันเอาต์พุต (HDCP)',
+            envHevc: 'การถอดรหัส HEVC 10 บิต (4K HDR)', envHdr: 'จอแสดงผล HDR',
+            envYes: 'รองรับ', envNo: 'ไม่รองรับ', envNone: 'ไม่มีรายงาน', envChecking: 'กำลังตรวจสอบ…',
+            envResult: 'คุณภาพสูงสุดบนพีซีเครื่องนี้: {level}',
+            envFailed: '{level} ล้มเหลวระหว่างการเล่น พีซีเครื่องนี้จะใช้คุณภาพที่ต่ำกว่าจนกว่าคุณจะตรวจสอบอีกครั้ง',
+            envRecheck: 'ตรวจสอบอีกครั้ง', envLast: 'วิดีโอล่าสุด: {res} ภาพขึ้นใน {sec} วินาที',
+            wideDesc: 'ขยายภาพยนตร์ที่กว้างกว่าหน้าต่าง (สูงสุด 2.39:1) ให้เต็มจอ 21:9',
+            shortcuts: 'แป้นพิมพ์ลัด',
+            helpWhere: '{style}, {wide}: {settings} (⚙) ที่มุมขวาล่างของเครื่องเล่น\n{speed}: ปุ่มที่อยู่ข้างกัน\nการตั้งค่าทั้งหมด รวมถึง “{usage}”: ไอคอนโปรไฟล์ → {settings}',
+            qualityInPlayer: 'คุณภาพจะเป็นไปตาม “{usage}” ในหน้า{settings} (ไอคอนโปรไฟล์ → {settings}) และจะเปลี่ยนตั้งแต่วิดีโอถัดไป',
+            tipRetry: 'หลังจากอัปเดตไดรเวอร์กราฟิกแล้ว ให้เลือก “{recheck}” ในหน้า{settings}',
+            checkUpdates: 'ตรวจหาการอัปเดต', autoUpdate: 'ตรวจหาการอัปเดตโดยอัตโนมัติ',
+            'usage.auto': 'อัตโนมัติ', 'usage.moderate': 'ปานกลาง', 'usage.saveData': 'ประหยัดข้อมูล',
+            hqGpuCrash: 'กระบวนการกราฟิกขัดข้อง จึงใช้คุณภาพเริ่มต้นของ Disney+ รีสตาร์ทแอปเพื่อกลับไปใช้คุณภาพสูง',
+        },
+        id: {
+            pageQuality: 'Kualitas pemutaran', pageEnv: 'Pemeriksaan sistem',
+            qOff: 'Bawaan Disney+', usageName: 'Penggunaan Data',
+            usageAuto: 'Di PC ini: {level} (lihat pemeriksaan sistem di bawah)',
+            usageOther: 'Dengan pilihan ini, Disney+ yang memilih kualitas (hingga 720p di browser).',
+            qNote: 'Perubahan berlaku mulai video berikutnya yang Anda putar. Video yang sedang diputar tetap dengan kualitasnya.',
+            envGpu: 'Grafis', envDrm: 'DRM perangkat keras (PlayReady SL3000)', envHdcp: 'Perlindungan output (HDCP)',
+            envHevc: 'Dekode HEVC 10-bit (4K HDR)', envHdr: 'Layar HDR',
+            envYes: 'Didukung', envNo: 'Tidak didukung', envNone: 'Tidak dilaporkan', envChecking: 'Memeriksa…',
+            envResult: 'Kualitas tertinggi di PC ini: {level}',
+            envFailed: '{level} gagal saat pemutaran. PC ini memakai kualitas lebih rendah sampai Anda memeriksa lagi.',
+            envRecheck: 'Periksa lagi', envLast: 'Video terakhir: {res}, gambar muncul dalam {sec} dtk',
+            wideDesc: 'Memperbesar film yang lebih lebar dari jendela (hingga 2,39:1) agar memenuhi layar 21:9',
+            shortcuts: 'Pintasan keyboard',
+            helpWhere: '{style}, {wide}: {settings} (⚙) di kanan bawah pemutar\n{speed}: tombol di sebelahnya\nSemua setelan, termasuk “{usage}”: ikon profil → {settings}',
+            qualityInPlayer: 'Kualitas mengikuti “{usage}” di halaman {settings} (ikon profil → {settings}) dan berubah mulai video berikutnya.',
+            tipRetry: 'Setelah memperbarui driver grafis, pilih “{recheck}” di halaman {settings}.',
+            checkUpdates: 'Periksa pembaruan', autoUpdate: 'Periksa pembaruan secara otomatis',
+            'usage.auto': 'Otomatis', 'usage.moderate': 'Medium', 'usage.saveData': 'Hemat Data',
+            hqGpuCrash: 'Proses grafis mogok, jadi kualitas bawaan Disney+ digunakan. Mulai ulang aplikasi untuk mengembalikan kualitas tinggi.',
+        },
+        ms: {
+            pageQuality: 'Kualiti main balik', pageEnv: 'Semakan sistem',
+            qOff: 'Lalai Disney+', usageName: 'Penggunaan Data',
+            usageAuto: 'Pada PC ini: {level} (lihat semakan sistem di bawah)',
+            usageOther: 'Dengan pilihan ini, Disney+ yang memilih kualiti (sehingga 720p dalam pelayar).',
+            qNote: 'Perubahan berkuat kuasa mulai video seterusnya yang anda mainkan. Video yang sedang dimainkan mengekalkan kualitinya.',
+            envGpu: 'Grafik', envDrm: 'DRM perkakasan (PlayReady SL3000)', envHdcp: 'Perlindungan output (HDCP)',
+            envHevc: 'Penyahkodan HEVC 10-bit (4K HDR)', envHdr: 'Paparan HDR',
+            envYes: 'Disokong', envNo: 'Tidak disokong', envNone: 'Tidak dilaporkan', envChecking: 'Menyemak…',
+            envResult: 'Kualiti tertinggi pada PC ini: {level}',
+            envFailed: '{level} gagal semasa main balik. PC ini menggunakan kualiti yang lebih rendah sehingga anda menyemak semula.',
+            envRecheck: 'Semak semula', envLast: 'Video terakhir: {res}, gambar dalam {sec} saat',
+            wideDesc: 'Membesarkan filem yang lebih lebar daripada tetingkap (sehingga 2.39:1) untuk memenuhi skrin 21:9',
+            shortcuts: 'Pintasan papan kekunci',
+            helpWhere: '{style}, {wide}: {settings} (⚙) di kanan bawah pemain\n{speed}: butang di sebelahnya\nSemua tetapan, termasuk “{usage}”: ikon profil → {settings}',
+            qualityInPlayer: 'Kualiti mengikut “{usage}” di halaman {settings} (ikon profil → {settings}) dan berubah mulai video seterusnya.',
+            tipRetry: 'Selepas mengemas kini pemacu grafik, pilih “{recheck}” di halaman {settings}.',
+            checkUpdates: 'Semak kemas kini', autoUpdate: 'Semak kemas kini secara automatik',
+            'usage.auto': 'Automatik', 'usage.moderate': 'Sederhana', 'usage.saveData': 'Jimatkan Data',
+            hqGpuCrash: 'Proses grafik ranap, jadi kualiti lalai Disney+ digunakan. Mulakan semula aplikasi untuk mendapatkan semula kualiti tinggi.',
+        },
+        ar: {
+            pageQuality: 'جودة التشغيل', pageEnv: 'فحص النظام',
+            qOff: 'الإعداد الافتراضي لـ Disney+', usageName: 'استخدام البيانات',
+            usageAuto: 'على هذا الكمبيوتر: {level} (راجع فحص النظام أدناه)',
+            usageOther: 'مع هذا الخيار، يختار Disney+ الجودة (حتى 720p في المتصفح).',
+            qNote: 'تسري التغييرات بدءاً من الفيديو التالي الذي تشغّله، ويحتفظ الفيديو الجاري تشغيله بجودته.',
+            envGpu: 'الرسومات', envDrm: 'إدارة الحقوق الرقمية عبر العتاد (PlayReady SL3000)', envHdcp: 'حماية الإخراج (HDCP)',
+            envHevc: 'فك ترميز HEVC بعمق 10 بت (4K HDR)', envHdr: 'شاشة HDR',
+            envYes: 'مدعوم', envNo: 'غير مدعوم', envNone: 'غير مُبلَّغ عنه', envChecking: 'جارٍ الفحص…',
+            envResult: 'أعلى جودة على هذا الكمبيوتر: {level}',
+            envFailed: 'فشلت {level} أثناء التشغيل، لذا يستخدم هذا الكمبيوتر جودة أقل حتى تعيد الفحص.',
+            envRecheck: 'إعادة الفحص', envLast: 'آخر فيديو: {res}، ظهرت الصورة بعد {sec} ث',
+            wideDesc: 'يكبّر الأفلام الأعرض من النافذة (حتى 2.39:1) لتملأ شاشة 21:9',
+            shortcuts: 'اختصارات لوحة المفاتيح',
+            helpWhere: '{style}، {wide}: {settings} (⚙) أسفل المشغّل\n{speed}: الزر المجاور له\nكل الإعدادات، ومنها "{usage}": أيقونة الملف الشخصي ← {settings}',
+            qualityInPlayer: 'تتبع الجودة إعداد "{usage}" في صفحة {settings} (أيقونة الملف الشخصي ← {settings}) وتتغير بدءاً من الفيديو التالي.',
+            tipRetry: 'بعد تحديث برنامج تشغيل الرسومات، اختر "{recheck}" في صفحة {settings}.',
+            checkUpdates: 'التحقق من وجود تحديثات', autoUpdate: 'التحقق من التحديثات تلقائياً',
+            'usage.auto': 'تلقائي', 'usage.moderate': 'متوسط', 'usage.saveData': 'تقليل استخدام البيانات',
+            hqGpuCrash: 'تعطلت عملية الرسومات، لذا تُستخدم الجودة الافتراضية لـ Disney+. أعد تشغيل التطبيق لاستعادة الجودة العالية.',
+        },
+        he: {
+            pageQuality: 'איכות הפעלה', pageEnv: 'בדיקת מערכת',
+            qOff: 'ברירת המחדל של Disney+', usageName: 'שימוש בנתונים',
+            usageAuto: 'במחשב הזה: {level} (ראו את בדיקת המערכת למטה)',
+            usageOther: 'בבחירה הזו Disney+ בוחר את האיכות (עד 720p בדפדפן).',
+            qNote: 'השינויים חלים מהסרטון הבא שתפעילו. סרטון שמופעל כעת שומר על האיכות שלו.',
+            envGpu: 'גרפיקה', envDrm: 'DRM בחומרה (PlayReady SL3000)', envHdcp: 'הגנת פלט (HDCP)',
+            envHevc: 'פענוח HEVC של 10 ביט (4K HDR)', envHdr: 'תצוגת HDR',
+            envYes: 'נתמך', envNo: 'לא נתמך', envNone: 'לא מדווח', envChecking: 'בודק…',
+            envResult: 'האיכות הגבוהה ביותר במחשב הזה: {level}',
+            envFailed: '{level} נכשל במהלך ההפעלה. עד הבדיקה הבאה המחשב הזה ישתמש באיכות נמוכה יותר.',
+            envRecheck: 'בדיקה חוזרת', envLast: 'הסרטון האחרון: {res}, תמונה אחרי {sec} שנ׳',
+            wideDesc: 'מגדיל סרטים רחבים מהחלון (עד 2.39:1) כדי שימלאו מסך 21:9',
+            shortcuts: 'מקשי קיצור',
+            helpWhere: '{style}, {wide}: {settings} (⚙) בתחתית הנגן\n{speed}: הכפתור שלידו\nכל ההגדרות, כולל "{usage}": סמל הפרופיל ← {settings}',
+            qualityInPlayer: 'האיכות נקבעת לפי "{usage}" בדף {settings} (סמל הפרופיל ← {settings}) ומשתנה מהסרטון הבא.',
+            tipRetry: 'לאחר עדכון מנהל ההתקן של הגרפיקה, בחרו "{recheck}" בדף {settings}.',
+            checkUpdates: 'בדיקת עדכונים', autoUpdate: 'בדיקת עדכונים אוטומטית',
+            'usage.auto': 'אוטומטי', 'usage.moderate': 'בינוני', 'usage.saveData': 'חיסכון בנתונים',
+            hqGpuCrash: 'תהליך הגרפיקה קרס, לכן נעשה שימוש באיכות ברירת המחדל של Disney+. הפעילו מחדש את האפליקציה כדי להחזיר את האיכות הגבוהה.',
+        },
+    }
+    for (const [code, table] of Object.entries(I18N_PAGE)) Object.assign(I18N[code], table)
+
     // Disney+'s own names where a region words them differently from the main language.
     const REGIONAL = {
-        'es-419': { settingsName: 'Ajustes', styleName: 'Estilo de subtítulos', tipHdrOff: 'Para ver 4K en HDR, activa HDR en Windows: Configuración → Sistema → Pantalla → Usar HDR.' },
-        'en-gb': { styleName: 'Subtitle styling' },
+        'es-419': {
+            settingsName: 'Ajustes', styleName: 'Estilo de subtítulos', tipHdrOff: 'Para ver 4K en HDR, activa HDR en Windows: Configuración → Sistema → Pantalla → Usar HDR.',
+            qNote: 'Los cambios se aplican desde el siguiente video que inicies. El video en reproducción mantiene su calidad.',
+            envLast: 'Último video: {res}, imagen en {sec} s', 'usage.saveData': 'Ahorro de datos',
+            qualityInPlayer: 'La calidad depende de «{usage}» en la página {settings} (ícono del perfil → {settings}) y cambia desde el siguiente video.',
+            helpWhere: '{style}, {wide}: {settings} (⚙) abajo a la derecha del reproductor\n{speed}: el botón de al lado\nTodos los ajustes, incluido «{usage}»: ícono del perfil → {settings}',
+        },
+        'en-gb': { styleName: 'Subtitle styling', usageName: 'Data usage', 'usage.saveData': 'Save data' },
+        'fr-ca': { usageName: 'Utilisation de données', 'usage.moderate': 'Modéré', 'usage.saveData': 'Économiser les données' },
         'zh-hk': { reset: '重設' },
     }
 
@@ -795,7 +1394,7 @@
         let s = lookup(key)
         const names = {
             settings: lookup('settingsName'), style: lookup('styleName'), wide: lookup('wide'),
-            speed: lookup('speed'), quality: lookup('quality'), ...vars,
+            speed: lookup('speed'), quality: lookup('pageQuality'), recheck: lookup('envRecheck'), usage: lookup('usageName'), ...vars,
         }
         for (const [k, v] of Object.entries(names)) s = s.split(`{${k}}`).join(v)
         return s
@@ -892,17 +1491,15 @@
     const optionLabel = (key, o) => t(`${key}.${o.value}`)
 
     // Netflix-like defaults: medium white text, soft shadow, no box.
-    // quality: 'fhd' (1080p) | 'uhd' (4K HDR) | 'off' (Disney+'s own choice); used only when the PC supports it.
+    // (The playback quality has no setting of its own: it follows Disney+'s Data Usage, see hqPlan.)
     const DEFAULTS = Object.freeze({
-        size: 2, font: 'sans', color: 'white', edge: 'soft', background: 'none', position: 0, wide: false, quality: 'fhd',
+        size: 2, font: 'sans', color: 'white', edge: 'soft', background: 'none', position: 0, wide: false,
     })
-    const QUALITIES = ['fhd', 'uhd', 'off']
 
     function sanitize(raw) {
         const s = { ...DEFAULTS }
         if (raw && typeof raw === 'object') {
             if (typeof raw.wide === 'boolean') s.wide = raw.wide
-            if (QUALITIES.includes(raw.quality)) s.quality = raw.quality
             for (const key of Object.keys(OPTIONS)) {
                 if (OPTIONS[key].some((o) => o.value === raw[key])) s[key] = raw[key]
             }
@@ -1041,12 +1638,13 @@ video::cue { ${text} background-color: ${box} !important; }`
         return inPlayer() || (v.offsetWidth >= innerWidth * 0.9 && v.offsetHeight >= innerHeight * 0.9)
     }
 
-    // Zoom so the picture fills the window width, but never past a 2.39:1 crop.
+    // Zoom so the picture fills the window width, but never past a 2.39:1 crop. Only while the video fills the
+    // window: when Disney+ shrinks it (e.g. next to an "up next" card), a zoom would spill over its own UI.
     function wideScale(v) {
         const aspect = v.videoWidth > 0 && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : 16 / 9
         const w = v.offsetWidth
         const h = v.offsetHeight
-        if (!w || !h) return 1
+        if (!w || !h || (w < innerWidth * 0.9 && h < innerHeight * 0.9)) return 1
         const pictureWidth = Math.min(w, h * aspect)
         const s = Math.min(innerWidth / pictureWidth, CINEMASCOPE / aspect)
         return s > 1.005 ? s : 1
@@ -1082,7 +1680,7 @@ video::cue { ${text} background-color: ${box} !important; }`
                 // Centred in the window, like a dialog; it closes by itself.
                 'position:fixed', 'inset:auto', 'top:50%', 'left:50%', 'transform:translate(-50%,-50%)',
                 'margin:0', 'border:1px solid rgba(255,255,255,.16)', 'border-radius:10px',
-                'padding:12px 20px', 'max-width:min(560px,90vw)', 'max-height:90vh', 'overflow:hidden', 'background:rgba(20,20,20,.92)',
+                'padding:12px 20px', 'width:max-content', 'max-width:min(560px,90vw)', 'box-sizing:border-box', 'max-height:90vh', 'overflow:hidden', 'background:rgba(20,20,20,.92)',
                 'color:#fff', 'font-size:15px', 'font-weight:500', 'line-height:1.6',
                 'white-space:pre-wrap', 'box-shadow:0 8px 28px rgba(0,0,0,.45)',
                 'opacity:0', 'transition:opacity .2s ease', 'pointer-events:none',
@@ -1091,10 +1689,16 @@ video::cue { ${text} background-color: ${box} !important; }`
         }
         toastEl.style.fontFamily = uiFont()
         toastEl.dir = uiDir()
-        toastEl.textContent = String(text)
+        toastEl.replaceChildren(...String(text).split('\n').map((line) => {
+            const el = document.createElement('div')
+            el.style.cssText = 'min-height:1.6em;max-width:100%;box-sizing:border-box'
+            el.textContent = line
+            return el
+        }))
         clearTimeout(toastTimer)
         clearTimeout(toastHideTimer)
         bringToTop(toastEl)
+        for (const el of toastEl.children) evenLines(el)
         requestAnimationFrame(() => { toastEl.style.opacity = '1' })
         toastTimer = setTimeout(() => {
             toastEl.style.opacity = '0'
@@ -1102,13 +1706,27 @@ video::cue { ${text} background-color: ${box} !important; }`
         }, ms)
     }
 
-    // Shortcuts, plus why this PC gets less than the chosen quality (and what helps) when that applies.
+    // A text that wraps gets lines of about the same length, instead of a last line of only a word or two: it is made
+    // just wide enough to keep its number of lines.
+    function evenLines(el) {
+        const height = el.offsetHeight
+        let wide = el.offsetWidth
+        if (height <= parseFloat(getComputedStyle(el).lineHeight) * 1.5) return
+        for (let narrow = Math.floor(wide / 3); wide - narrow > 1;) {
+            const middle = Math.floor((narrow + wide) / 2)
+            el.style.width = `${middle}px`
+            if (el.offsetHeight > height || el.scrollWidth > middle) narrow = middle
+            else wide = middle
+        }
+        el.style.width = `${wide}px`
+    }
+
+    // Where everything is and the shortcuts, plus why this PC gets less than the chosen quality (and what helps).
     function showHelp(ms = 7000) {
         let tip = null
         try { tip = qualityTip() } catch (_) { }
-        // The first line names the app; add its version.
-        const help = t('help').replace(/^Disney\+ Desktop/, `Disney+ Desktop ${APP_VERSION}`)
-        toast(tip ? `${help}\n\n${t(tip)}` : help, tip ? Math.max(ms, 14000) : ms)
+        const help = `Disney+ Desktop ${APP_VERSION}\n${t('helpWhere')}\n${t('helpKeys')}`
+        toast(tip ? `${help}\n\n${tipText(tip)}` : help, tip ? Math.max(ms, 14000) : ms)
     }
 
     // Re-opening a popover puts it on top of the top layer (above fullscreen video and modal dialogs).
@@ -1301,7 +1919,7 @@ video::cue { ${text} background-color: ${box} !important; }`
         reset.className = 'caption-settings-reset locale-metadata-heavy'
         reset.textContent = textOf('.caption-settings-reset', t('reset'))
         reset.addEventListener('click', () => {
-            settings = { ...DEFAULTS, wide: settings.wide, quality: settings.quality }
+            settings = { ...DEFAULTS, wide: settings.wide }
             commit()
         })
         form.append(reset)
@@ -1377,8 +1995,10 @@ video::cue { ${text} background-color: ${box} !important; }`
     function enhanceMainMenu(view) {
         const menu = view.shadowRoot && view.shadowRoot.querySelector('.settings-main-menu')
         if (!menu) return
-        const quality = menuItem(menu, 'dpd-quality-item', 'menuitem', cycleQuality)
-        setMenuText(quality, t('quality'), qualityLabel())
+        // Quality only shows what this video plays at: switching mid-video is what used to go wrong, so it is
+        // chosen on Disney+'s Settings page and applies from the next video.
+        const quality = menuItem(menu, 'dpd-quality-item', 'menuitem', () => toast(t('qualityInPlayer'), 5000))
+        setMenuText(quality, t('pageQuality'), qualityLabel())
         const wide = menuItem(menu, 'dpd-wide-item', 'menuitemcheckbox', toggleWide)
         setMenuText(wide, t('wide'), wideLabel())
         wide.setAttribute('aria-checked', String(settings.wide))
@@ -1521,15 +2141,70 @@ video::cue { ${text} background-color: ${box} !important; }`
                 const m = getComputedStyle(ctl).marginInlineEnd
                 if (btn.style.marginInlineEnd !== m) { btn.style.marginInlineEnd = m; moved = true }
             }
-            registerPointerHole(btn, 'dpd-speed-btn')
-            if (moved) pointerGeometryChanged(btn)
+            // The layer only remembers what registers while it is there; if it was created (or re-created) later,
+            // our registration is lost. When the layer still lies over the button, register again.
+            const covered = pointerLayerCovers(btn)
+            registerPointerHole(btn, 'dpd-speed-btn', covered)
+            if (moved || covered) pointerGeometryChanged(btn)
         }
+    }
+
+    // What lies at a point, through shadow roots.
+    function deepElementFromPoint(x, y) {
+        let el = document.elementFromPoint(x, y)
+        while (el && el.shadowRoot) {
+            const inner = el.shadowRoot.elementFromPoint(x, y)
+            if (!inner || inner === el) break
+            el = inner
+        }
+        return el
+    }
+
+    const buttonShown = (btn) => {
+        const r = btn.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 && btn.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+    }
+
+    // Is Disney+'s click-to-pause layer what a click on this button would hit?
+    function pointerLayerCovers(btn) {
+        if (!buttonShown(btn)) return false
+        const r = btn.getBoundingClientRect()
+        for (let node = deepElementFromPoint(r.left + r.width / 2, r.top + r.height / 2); node;) {
+            if (node === btn) return false
+            if (node.localName === POINTER_LAYER) return true
+            const root = node.getRootNode && node.getRootNode()
+            node = node.parentNode instanceof ShadowRoot ? node.parentNode.host : node.parentNode || (root && root.host)
+        }
+        return false
+    }
+
+    // Until the hole is there (it takes a tick), a click at the button must never reach the layer: it would pause
+    // the video. The layer's click handler runs after ours, so take the click for the button instead.
+    const pressedOnButton = (e) => {
+        for (const btn of pointerHoles.keys()) {
+            if (!btn.isConnected || !buttonShown(btn)) continue
+            const r = btn.getBoundingClientRect()
+            if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return btn
+        }
+        return null
+    }
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick']) {
+        addEventListener(type, (e) => {
+            const path = e.composedPath()
+            if (!path.some((n) => n instanceof Element && n.localName === POINTER_LAYER)) return
+            const btn = pressedOnButton(e)
+            if (!btn || path.includes(btn)) return
+            e.preventDefault()
+            e.stopImmediatePropagation()
+            if (type === 'click') safely(toggleSpeedPanel, btn)
+        }, true)
     }
 
     // Disney+'s player lays a transparent click-to-pause layer (<pointer-actions>) over itself, with holes only
     // where its own controls are. Its controls register with the layer by sending "ui-ptr-exclude-register"
     // (detail: the element) to their scope element (the nearest ancestor with data-ui-ptr-scope); without that,
     // a click on our button lands on the layer and pauses the video instead.
+    const POINTER_LAYER = 'pointer-actions' // Disney+'s click-to-pause layer
     const PTR_SCOPE_ATTR = 'data-ui-ptr-scope'
     const PTR_SCOPE_ROOT = Symbol.for('ui.ptr.scope.root')
     const pointerHoles = new Map() // our element → the scope it is registered with
@@ -1543,9 +2218,9 @@ video::cue { ${text} background-color: ${box} !important; }`
         return null
     }
 
-    function registerPointerHole(el, component) {
+    function registerPointerHole(el, component, again = false) {
         const scope = pointerScope(el)
-        if (!scope || pointerHoles.get(el) === scope) return
+        if (!scope || (!again && pointerHoles.get(el) === scope)) return
         pointerHoles.set(el, scope)
         scope.dispatchEvent(new CustomEvent('ui-ptr-exclude-register', { detail: { el, component } }))
     }
@@ -1736,45 +2411,65 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
 
     // `restricted`: the player has capped this session's quality itself (see hqTrouble), so requests stay as it makes them.
     const hq = {
-        checked: false, playReady: false, hdcp: {},
-        active: null, restricted: false, askedHeight: 0, since: 0, height: 0, timer: 0, licences: 0, failing: false, diag: null,
+        checked: false, checking: null, playReady: false, hdcp: {},
+        active: null, restricted: false, askedHeight: 0, since: 0, height: 0, timer: 0, licences: [], keyAsked: 0, keyUsable: false, failing: false, diag: null,
     }
     const HQ_FAILURES_KEY = 'dpd.hq.failures' // sessionStorage: why each level stepped down, by level
 
-    async function checkHqSupport() {
-        try {
-            const access = await nativeRequestMediaKeySystemAccess('com.microsoft.playready.recommendation', [{
-                initDataTypes: ['cenc'], distinctiveIdentifier: 'not-allowed',
-                videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.640028"', robustness: '3000' }],
-            }])
-            const keys = await access.createMediaKeys()
-            hq.playReady = true
-            if (typeof keys.getStatusForPolicy === 'function') {
-                for (const version of ['1.4', '2.2']) {
-                    try { hq.hdcp[version] = (await keys.getStatusForPolicy({ minHdcpVersion: version })) === 'usable' }
-                    catch (_) { hq.hdcp[version] = false }
+    // The environment check: hardware PlayReady (SL3000) and which HDCP versions the display output can do.
+    // It runs once per page; "Check again" on the Settings page runs it again.
+    function checkHqSupport() {
+        hq.checking = (async () => {
+            const hdcp = {}
+            let playReady = false
+            try {
+                const access = await nativeRequestMediaKeySystemAccess('com.microsoft.playready.recommendation', [{
+                    initDataTypes: ['cenc'], distinctiveIdentifier: 'not-allowed',
+                    videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.640028"', robustness: '3000' }],
+                }])
+                const keys = await access.createMediaKeys()
+                playReady = true
+                if (typeof keys.getStatusForPolicy === 'function') {
+                    for (const version of ['1.4', '2.2']) {
+                        try { hdcp[version] = (await keys.getStatusForPolicy({ minHdcpVersion: version })) === 'usable' }
+                        catch (_) { hdcp[version] = false }
+                    }
                 }
-            }
-        } catch (_) {
-            hq.playReady = false
-        }
-        hq.checked = true
+            } catch (_) { }
+            hq.playReady = playReady
+            hq.hdcp = hdcp
+            hq.checked = true
+            hq.checking = null
+            safely(renderSettingsPage)
+        })()
+        return hq.checking
     }
 
-    // A PC whose hardware DRM output fails (e.g. the NVIDIA RTX 50 driver issue behind 0x8004CD22) fails the
-    // same way every time, so remember it for a week instead of retrying on every launch. Choosing the quality
-    // setting again (e.g. after a driver update) retries right away.
-    const HQ_BLOCKED_KEY = 'dpd.hq.blocked' // localStorage: { gpu, since, reason }
+    // Failures caused by this PC's setup (the display output failing Disney+'s protection, e.g. the NVIDIA RTX 50
+    // driver issue behind 0x8004CD22, or 4K HDR that the graphics can't decode) happen every time, so they are
+    // remembered for this graphics card for a week instead of being retried (and reloading the player) on every
+    // launch. "Check again" on the Settings page, e.g. after a driver update, forgets them.
+    // level 'fhd': hardware DRM fails at all (so 4K HDR too); level 'uhd': only 4K HDR fails.
+    // cause 'output' (hardware DRM output protection error), 'keys' (licence keys output-restricted) or 'decode'.
+    const HQ_BLOCKED_KEY = 'dpd.hq.blocked' // localStorage: { gpu, since, reason, level, cause }
     const HQ_BLOCK_MS = 7 * 24 * 3600 * 1000
     let gpu
     const gpuOnce = () => (gpu === undefined ? (gpu = gpuName()) : gpu)
     function hqBlocked() {
         try {
             const block = JSON.parse(localStorage.getItem(HQ_BLOCKED_KEY) || 'null')
-            return block && block.gpu === gpuOnce() && Date.now() - block.since < HQ_BLOCK_MS ? block : null
+            if (!block || block.gpu !== gpuOnce() || Date.now() - block.since >= HQ_BLOCK_MS) return null
+            // Entries from 1.0.x had neither: they were hardware output failures at 1080p.
+            return { ...block, level: block.level === 'uhd' ? 'uhd' : 'fhd', cause: block.cause || 'output' }
         } catch (_) {
             return null
         }
+    }
+
+    function blockHq(level, reason, cause) {
+        const current = hqBlocked()
+        if (current && current.level === 'fhd') return // already the wider block
+        try { localStorage.setItem(HQ_BLOCKED_KEY, JSON.stringify({ gpu: gpuOnce(), since: Date.now(), reason, level, cause })) } catch (_) { }
     }
 
     const hqForced = () => { try { return localStorage.getItem(HQ_FORCE_KEY) === '1' } catch (_) { return false } }
@@ -1786,16 +2481,33 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
     const hdcpAtLeast = (min) => Object.entries(hq.hdcp).some(([version, usable]) => usable && parseFloat(version) >= parseFloat(min))
     const hqSupported = (level) => hqForced() || (hq.playReady && hdcpAtLeast(HQ_PROFILES[level].minHdcp))
 
-    // The level to use for the next playback session, or null for Disney+'s default.
-    function hqPlan() {
-        if (settings.quality === 'off' || !hq.checked || (!hqForced() && hqBlocked())) return null
+    // Disney+'s own "Data Usage" setting (Settings page) is the quality setting: Automatic ("stream in the highest
+    // quality available up to 4K") gets the best level this PC passes; Moderate and Save Data are left to Disney+.
+    const dataUsage = () => { try { return localStorage.getItem('data-usage') || 'auto' } catch (_) { return 'auto' } }
+    const dataSaving = () => dataUsage() !== 'auto'
+
+    // A level that failed on this PC: in this app session (sessionStorage, by order) or remembered (hqBlocked).
+    function hqLevelFailed(level) {
         const failed = hqFailed()
-        const from = failed ? HQ_ORDER.indexOf(failed) + 1 : settings.quality === 'uhd' ? 0 : 1
-        for (const level of HQ_ORDER.slice(from)) {
-            if (level === 'uhd' && (settings.quality !== 'uhd' || !hevcHdrDecodable())) continue
-            if (hqSupported(level)) return level
+        if (failed && HQ_ORDER.indexOf(level) <= HQ_ORDER.indexOf(failed)) return true
+        const block = !hqForced() && hqBlocked()
+        return !!block && (block.level === 'fhd' || level === 'uhd')
+    }
+
+    // The best level the environment check allows, ignoring the quality setting (for the Settings page).
+    function hqCapability() {
+        if (!hq.checked) return undefined
+        for (const level of HQ_ORDER) {
+            if (level === 'uhd' && !hevcHdrDecodable()) continue
+            if (hqSupported(level) && !hqLevelFailed(level)) return level
         }
         return null
+    }
+
+    // The level for the next playback session, or null for Disney+'s default.
+    function hqPlan() {
+        if (!hq.checked || dataSaving()) return null
+        return hqCapability()
     }
 
     function hqOverrides(level) {
@@ -1863,8 +2575,12 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         Object.defineProperty(proto, '__dpdHq', { value: true })
         // createPlaybackSession is async in the SDK, so waiting for our (fast) support check is safe.
         proto.createPlaybackSession = async function (options, ...rest) {
-            if (!hq.checked) await Promise.race([hqCheck, new Promise((resolve) => setTimeout(resolve, 2000))])
+            if (hq.checking) await Promise.race([hq.checking, new Promise((resolve) => setTimeout(resolve, 2000))])
+            safely(reportSdkProblem) // a problem or scripts found before the player opened
+            safely(sendSdkScripts)
+            // The level is decided here, once per video, and never changed while it plays (see hqTrouble).
             const level = hqPlan()
+            safely(startSessionLog, level)
             safely(() => showTip(qualityTip(), 4000))
             safely(applyHqCapabilities, this, level)
             if (level && options && typeof options === 'object') {
@@ -1884,6 +2600,66 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
             }
             return create.call(this, options, ...rest)
         }
+    }
+
+    // ------------------------------------------------------------------ player SDK: high quality first
+    // The host app gives the page a newer Disney+ web player SDK only when its background check found that one able to
+    // play high quality (PlayerSdk.cs). This is the safety net for when it turns out unable to after all: when this PC
+    // would play high quality (hqPlan) and the playback SDK this player brought can't take the app's settings, the host
+    // reloads the page with an older player. Nothing is remembered. Two checks: the host reads each playback SDK script
+    // this page has loaded (this page itself may not: Disney+'s policy blocks it) and looks for the interfaces the high
+    // quality feature needs; and at the first licence request, the app's hook must have run and the licence must come
+    // from PlayReady.
+    let sdkProblem = null // why this player can't play high quality (reported once)
+    let sdkReported = false
+    let licenceChecked = false
+    const sdkScripts = [] // playback SDK scripts this page loaded: { url, sent }
+
+    function sdkCannotPlayHq(reason) {
+        if (!sdkProblem) sdkProblem = reason
+        reportSdkProblem()
+    }
+
+    // Only in the player, and only when this PC would play high quality: otherwise the newest player is kept.
+    function reportSdkProblem() {
+        if (!sdkProblem || sdkReported || !inPlayer()) return
+        Promise.resolve(hq.checking).then(() => {
+            if (sdkReported || !inPlayer() || !hqPlan()) return
+            sdkReported = true
+            console.warn('[Disney+ Desktop] this player SDK cannot play high quality, asking for an older one:', sdkProblem)
+            post({ playerSdk: 'noHq', reason: sdkProblem })
+        })
+    }
+
+    function seeSdkScript(url) {
+        if (!/\/artifacts\/hive\/(playback-service|playback-session)\//.test(url) || sdkScripts.some((s) => s.url === url)) return
+        sdkScripts.push({ url, sent: false })
+        sendSdkScripts()
+    }
+
+    // Once this PC is known to play high quality here, the host checks the scripts (also those seen before the player).
+    function sendSdkScripts() {
+        if (!inPlayer() || !sdkScripts.some((s) => !s.sent)) return
+        Promise.resolve(hq.checking).then(() => {
+            if (!inPlayer() || !hqPlan()) return
+            for (const s of sdkScripts) {
+                if (s.sent) continue
+                s.sent = true
+                post({ playerSdkScript: s.url })
+            }
+        })
+    }
+
+    try {
+        new PerformanceObserver((list) => { for (const e of list.getEntries()) safely(seeSdkScript, e.name) })
+            .observe({ type: 'resource', buffered: true })
+    } catch (_) { }
+
+    function licenceSdkCheck(url) {
+        if (licenceChecked || !inPlayer()) return
+        licenceChecked = true
+        if (hq.active && /widevine/i.test(url)) sdkCannotPlayHq('licence requested from Widevine, not PlayReady')
+        else if (!hq.active && !hq.since) sdkCannotPlayHq('the playback SDK never reached the app\'s hook')
     }
 
     function trapGlobal(name, onValue) {
@@ -2039,6 +2815,7 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
             safely(relabelXhr, this)
         }
         const post = String(method).toUpperCase() === 'POST'
+        if (post && !licenceChecked && LICENCE_URL.test(String(url))) safely(licenceSdkCheck, String(url))
         this.__dpdPlayback = rewriting() && post && PLAYBACK_URL.test(String(url))
         // Registered before the player's own handlers, so the reaction comes before its retry.
         if (hq.active && post && !this.__dpdLicence && LICENCE_URL.test(String(url))) {
@@ -2053,6 +2830,13 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
 
     const nativeFetch = window.fetch
     window.fetch = async function (input, init) {
+        if (!licenceChecked) {
+            try {
+                const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input && input.url) || ''
+                const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase()
+                if (method === 'POST' && LICENCE_URL.test(url)) safely(licenceSdkCheck, url)
+            } catch (_) { }
+        }
         let licence = false
         if (hq.active) {
             try {
@@ -2107,19 +2891,23 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
     function hqMediaError(error) {
         const text = `media error ${error.code} ${error.message || ''}`.trim()
         if (hq.diag && hq.diag.mediaErrors.length < 4 && !hq.diag.mediaErrors.includes(text)) hq.diag.mediaErrors.push(text)
-        if (HARDWARE_DRM_ERRORS.test(error.message || '')) hqTrouble(`hardware DRM output protection failed: ${text}`, true)
+        if (HARDWARE_DRM_ERRORS.test(error.message || '')) hqTrouble(`hardware DRM output protection failed: ${text}`, 'output')
     }
 
     // Watch the session. It works once the picture actually advances (or is decoded and paused by the user).
     // Trouble the player handles itself is in hqTrouble. The session has failed on a media error that lasts 8 s,
-    // on no progress within 40 s, or when the player keeps renewing licences in a loop.
+    // when no picture comes after 45 s of actually trying to play, or when the player renews licences in a loop.
+    // Waiting that isn't a failure doesn't count: a paused player, an "up next" card, a "still watching?"
+    // prompt, or a minimised window (failing there used to reload the player and drop the quality by mistake).
     function hqStart(level) {
         clearInterval(hq.timer)
         hq.active = level
         hq.restricted = false
         hq.askedHeight = 0
         hq.height = 0
-        hq.licences = 0
+        hq.licences = []
+        hq.keyAsked = 0
+        hq.keyUsable = false
         hq.failing = false
         hq.since = Date.now()
         hq.diag = level ? { level, started: Date.now(), sourceBuffers: [], keyStatuses: [], mediaErrors: [] } : null
@@ -2127,32 +2915,44 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         let firstTime = null
         let pausedSince = 0
         let errorSince = 0
+        let waited = 0
+        let last = Date.now()
         hq.timer = setInterval(() => {
             if (!inPlayer()) { clearInterval(hq.timer); return }
+            const now = Date.now()
+            const step = now - last
+            last = now
             const v = lastVideo
             const error = v && v.error
             if (error) {
                 const text = `media error ${error.code} ${error.message || ''}`.trim()
                 if (!errorSince) {
-                    errorSince = Date.now()
+                    errorSince = now
                     if (hq.diag.mediaErrors.length < 4 && !hq.diag.mediaErrors.includes(text)) hq.diag.mediaErrors.push(text)
                 }
-                if (Date.now() - errorSince > 8000) hqFail(level, text)
+                // 4K HDR that the graphics can't decode (or isn't allowed to) fails the same way every time.
+                if (now - errorSince > 8000) hqFail(level, text, level === 'uhd' && (error.code === 3 || error.code === 4) ? 'decode' : null)
                 return
             }
             errorSince = 0
             if (v && v.readyState >= 2 && v.videoHeight > 0) {
                 if (firstTime === null) firstTime = v.currentTime
-                pausedSince = v.paused ? pausedSince || Date.now() : 0
-                if (v.currentTime - firstTime >= 2 || (pausedSince && Date.now() - pausedSince > 5000)) {
+                pausedSince = v.paused ? pausedSince || now : 0
+                if (v.currentTime - firstTime >= 2 || (pausedSince && now - pausedSince > 5000)) {
                     hq.height = v.videoHeight
                     clearInterval(hq.timer)
                     return
                 }
             }
-            if (Date.now() - hq.since > 40000) {
-                hqFail(level, v ? `no progress in 40 s (readyState ${v.readyState}, ${v.videoWidth}x${v.videoHeight}, t=${Math.round(v.currentTime)})`
-                    : 'no video element in 40 s')
+            // A key session that never gets a usable key can't play, and the player then stays paused (so it isn't
+            // counted below). Seen after the graphics process crashed: hardware DRM no longer answers.
+            if (hq.keyAsked && !hq.keyUsable && now - hq.keyAsked > KEY_WAIT_MS) {
+                hqFail(level, `no usable licence key ${Math.round((now - hq.keyAsked) / 1000)} s after asking`, gpuCrashed() ? 'crash' : null)
+                return
+            }
+            if (v && !v.paused && !v.ended && document.visibilityState === 'visible') waited += step
+            if (waited > 45000) {
+                hqFail(level, `no picture after 45 s of playback (readyState ${v.readyState}, ${v.videoWidth}x${v.videoHeight}, t=${Math.round(v.currentTime)})`)
             }
         }, 1000)
     }
@@ -2160,19 +2960,18 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
     // A DRM problem at this level while the player is still running (hardware DRM failure, refused keys or
     // licence). 4K HDR reloads straight into 1080p. At 1080p, Disney+'s player recovers by itself at 720p with
     // software DRM, so let it: stop shaping its requests (forcing 1080p again gets the licence refused and
-    // ends in error 83) and keep watching that it plays. Later sessions in this tab use Disney+'s default.
-    function hqTrouble(reason, hardwareOutput = false) {
+    // ends in error 83) and keep watching that it plays. Later sessions in this app session use the next level.
+    // `cause` 'output' / 'keys': this PC's display output failed the level's protection, which is remembered
+    // (see blockHq); other trouble (e.g. a refused licence request) only counts for this app session.
+    function hqTrouble(reason, cause = null) {
         const level = hq.active
         if (!level || hq.restricted || hq.failing) return
         hq.restricted = true
+        if (cause) blockHq(level, reason, cause)
         if (level === 'uhd') { hqFail(level, reason); return }
         recordHqFailure(level, reason)
-        if (hardwareOutput) {
-            try { localStorage.setItem(HQ_BLOCKED_KEY, JSON.stringify({ gpu: gpuOnce(), since: Date.now(), reason })) } catch (_) { }
-            safely(showTip, 'tipOutput')
-        } else {
-            safely(toast, t('hqFellBackFhd'), 4500)
-        }
+        if (cause === 'output') safely(showTip, 'tipOutput')
+        else safely(toast, t('hqFellBackFhd'), 4500)
         hq.since = Date.now()
     }
 
@@ -2184,28 +2983,38 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
     }
 
     const REFUSED_KEY_STATUSES = new Set(['output-restricted', 'output-downscaled', 'internal-error'])
+    const OUTPUT_KEY_STATUSES = new Set(['output-restricted', 'output-downscaled'])
+    const KEY_WAIT_MS = 25000 // a key session with no usable key by then is stuck
+    const LICENCE_LOOP = { count: 8, ms: 60000 } // more key sessions than this within the window is a loop
     const nativeGenerateRequest = MediaKeySession.prototype.generateRequest
     MediaKeySession.prototype.generateRequest = function (...args) {
         const level = hq.active
         if (level) {
-            if (++hq.licences > 8) hqFail(level, `licence loop (${hq.licences} key sessions)`)
+            // Counted in a sliding window, not per session: a long movie (key rotation) or the next episodes
+            // played in the same session must not add up to a "loop".
+            const now = Date.now()
+            hq.licences = hq.licences.filter((at) => now - at < LICENCE_LOOP.ms)
+            hq.licences.push(now)
+            if (hq.licences.length > LICENCE_LOOP.count) hqFail(level, `licence loop (${hq.licences.length} key sessions in 60 s)`)
+            if (!hq.keyAsked) hq.keyAsked = now
             this.addEventListener('keystatuseschange', () => {
                 if (hq.active !== level) return
                 const statuses = []
                 this.keyStatuses.forEach((status) => statuses.push(status))
+                if (statuses.includes('usable')) hq.keyUsable = true
                 if (hq.diag && hq.diag.keyStatuses.length < 24) hq.diag.keyStatuses.push(statuses.join('/') || '(none)')
                 if (statuses.length && statuses.every((s) => REFUSED_KEY_STATUSES.has(s)))
-                    hqTrouble(`licence keys refused: ${[...new Set(statuses)].join(', ')}`)
+                    hqTrouble(`licence keys refused: ${[...new Set(statuses)].join(', ')}`, statuses.every((s) => OUTPUT_KEY_STATUSES.has(s)) ? 'keys' : null)
             })
         }
         return nativeGenerateRequest.apply(this, args)
     }
 
-    // Remember why a level failed (per level, for __dpd.qualityInfo) and skip it for the rest of this tab.
+    // Remember why a level failed (per level, for __dpd.qualityInfo) and skip it for the rest of this app session.
     function recordHqFailure(level, reason) {
         const failure = {
             reason, afterSeconds: hq.diag ? Math.round((Date.now() - hq.diag.started) / 1000) : null,
-            licenceSessions: hq.licences, sourceBuffers: hq.diag ? hq.diag.sourceBuffers : [],
+            licenceSessions: hq.licences.length, sourceBuffers: hq.diag ? hq.diag.sourceBuffers : [],
             keyStatuses: hq.diag ? hq.diag.keyStatuses : [], mediaErrors: hq.diag ? hq.diag.mediaErrors : [],
         }
         if (hq.diag) hq.diag.reason = reason
@@ -2216,11 +3025,16 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         console.warn('[Disney+ Desktop] high quality did not hold; stepping down from', level, failure)
     }
 
-    // Give up on this level and reload into the next one.
-    function hqFail(level, reason) {
+    // Give up on this level and reload into the next one (once: the failure is recorded, so the reloaded player
+    // and the next episodes start at the lower level straight away). `cause`: see hqTrouble.
+    function hqFail(level, reason, cause = null) {
         if (hq.failing) return
         hq.failing = true
         clearInterval(hq.timer)
+        // After a graphics crash hardware DRM is gone for every level until the app restarts, so skip straight to
+        // Disney+'s default; it isn't a fault of this PC's setup, so it isn't remembered beyond this app session.
+        if (cause === 'crash') { level = 'fhd'; cause = null }
+        if (cause) blockHq(level, reason, cause)
         // After hqTrouble at 1080p the step down is already recorded and announced; keep its first cause.
         const told = hq.restricted && level !== 'uhd'
         const first = told && hq.diag && hq.diag.reason
@@ -2228,7 +3042,8 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         try {
             // Tell the user only when the picture quality actually drops: 4K → 1080p, or 1080p → default.
             const next = hqPlan()
-            const notice = !next ? 'fhd' : level === 'uhd' ? 'uhd' : ''
+            // ("Restart to get it back" only fits a crash that isn't remembered for this graphics card.)
+            const notice = !next ? (gpuCrashed() && cause !== 'gpu' ? 'crash' : 'fhd') : level === 'uhd' ? 'uhd' : ''
             if (notice && !told) sessionStorage.setItem(HQ_NOTICE_KEY, notice)
         } catch (_) { }
         location.reload()
@@ -2251,20 +3066,36 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
     // ------------------------------------------------------------------ quality tips
     // Why this PC gets less than the chosen quality, and what helps (e.g. moving the monitor to the integrated
     // graphics when an NVIDIA RTX 50 driver fails Disney+'s output protection). Shown once per app session.
-    const hardwareOutputFailed = () =>
-        !!hqBlocked() || Object.values(hqFailures()).some((f) => /^hardware DRM output/.test((f && f.reason) || ''))
+    const hardwareOutputFailed = () => {
+        const block = hqBlocked()
+        return (!!block && block.cause === 'output') ||
+            Object.values(hqFailures()).some((f) => /^hardware DRM output/.test((f && f.reason) || ''))
+    }
+
+    // 4K HDR stepped down because the graphics process crashed as it started (an RTX 5070 Ti on driver 621.47: the
+    // NVIDIA driver resets the GPU on protected HDR10 video, while 1080p plays). 'crash' entries come from 1.0.2 builds
+    // before this was told apart.
+    const uhdCrashed = () => {
+        const block = hqBlocked()
+        return (!!block && block.level === 'uhd' && (block.cause === 'gpu' || block.cause === 'crash')) ||
+            /^graphics process crashed/.test(((hqFailures().uhd || {}).reason) || '')
+    }
 
     function qualityTip() {
-        if (settings.quality === 'off' || !hq.checked || hqForced()) return null
+        if (!hq.checked || hqForced() || dataSaving()) return null
         if (hardwareOutputFailed()) return 'tipOutput'
+        if (uhdCrashed()) return 'tipUhdCrash'
         if (!hq.playReady) return 'tipNoPlayReady'
         if (!hdcpAtLeast('1.4')) return 'tipNoHdcp'
-        if (settings.quality !== 'uhd') return null
         if (!hevcHdrDecodable()) return 'tipNoHevc'
         if (!hdcpAtLeast('2.2')) return 'tipNoHdcp22'
         if (hqPlan() === 'uhd' && !matchMedia('(dynamic-range: high)').matches) return 'tipHdrOff'
         return null
     }
+
+    // The graphics driver tips end with how to retry after a driver update (from the Settings page).
+    const DRIVER_TIPS = new Set(['tipOutput', 'tipUhdCrash'])
+    const tipText = (tip) => (DRIVER_TIPS.has(tip) ? `${t(tip)}${/^(zh|ja)/.test(lang()) ? '' : ' '}${t('tipRetry')}` : t(tip))
 
     function showTip(tip, delay = 0) {
         if (!tip) return
@@ -2273,41 +3104,352 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
             if (sessionStorage.getItem(key)) return
             sessionStorage.setItem(key, '1')
         } catch (_) { }
-        setTimeout(() => toast(t(tip), 12000), delay)
+        setTimeout(() => toast(tipText(tip), 12000), delay)
     }
 
     function showHqNotice() {
         let notice = null
         try { notice = sessionStorage.getItem(HQ_NOTICE_KEY); sessionStorage.removeItem(HQ_NOTICE_KEY) } catch (_) { }
-        if (notice) setTimeout(() => toast(t(notice === 'uhd' ? 'hqFellBackUhd' : 'hqFellBackFhd'), 4500), 2500)
+        const text = { uhd: 'hqFellBackUhd', fhd: 'hqFellBackFhd', crash: 'hqGpuCrash' }[notice]
+        if (text) setTimeout(() => toast(t(text), notice === 'crash' ? 8000 : 4500), 2500)
     }
 
-    // Settings-menu text, e.g. "4K HDR · 2160p", "1080p · no HDCP · 480p", "Off".
+    // The host app reports that the graphics process crashed (Chromium restarts it, hardware DRM doesn't recover).
+    const GPU_CRASH_KEY = 'dpd.gpu.crashed' // sessionStorage: until the app closes
+    const gpuCrashed = () => { try { return sessionStorage.getItem(GPU_CRASH_KEY) === '1' } catch (_) { return false } }
+    const reportGpuCrash = () => {
+        try { sessionStorage.setItem(GPU_CRASH_KEY, '1') } catch (_) { }
+        // Crashed while a high quality session was starting or playing: it is lost, so step down one level at once
+        // (the player would try again, crash the graphics process again and end in error 83). Before any picture it
+        // is most likely the protected video itself that does it every time (an RTX 5070 Ti: the NVIDIA driver
+        // resets the GPU as Disney+'s 4K HDR starts), so the level is remembered for this graphics card.
+        const level = hq.active
+        if (!level || hq.failing || !inPlayer()) return
+        hqFail(level, `graphics process crashed ${hq.height ? 'during' : 'while starting'} playback`, hq.height ? null : 'gpu')
+    }
+
+    const levelLabel = (level) => (level ? HQ_PROFILES[level].label : `${t('qOff')} (720p)`)
+
+    // Player settings-menu text: the Data Usage choice as the Settings page words it, then the resolution that is
+    // really playing, e.g. "Automatic · 2160p". (A title without a 4K version also plays as Automatic.)
     function qualityLabel() {
-        if (settings.quality === 'off') return t('off')
-        const parts = [HQ_PROFILES[settings.quality].label]
-        if (hq.checked && !hq.playReady && !hqForced()) parts.push(t('hqNoPlayReady'))
-        else if (hq.checked && !hqSupported('fhd')) parts.push(t('hqNoHdcp'))
-        else if (hqFailed() || hqBlocked()) parts.push(t('hqDowngraded'))
+        const usage = dataUsage()
+        const label = ['auto', 'moderate', 'saveData'].includes(usage) ? t(`usage.${usage}`) : t('qOff')
         const height = lastVideo && lastVideo.videoHeight
-        if (height) parts.push(`${height}p`)
-        return parts.join(' · ')
+        return height ? `${label} · ${height}p` : label
     }
 
-    function cycleQuality() {
-        settings.quality = QUALITIES[(QUALITIES.indexOf(settings.quality) + 1) % QUALITIES.length]
-        try { sessionStorage.removeItem(HQ_FAILED_KEY); localStorage.removeItem(HQ_BLOCKED_KEY) } catch (_) { }
-        commit()
-        // The SDK reads its profile when a playback session starts, so restart the current one.
-        if (inPlayer()) {
-            toast(t('hqReload'))
-            setTimeout(() => location.reload(), 800)
+    // "Check again" on the Settings page: forget remembered failures and run the environment check again
+    // (e.g. after a driver update or moving the monitor to another output).
+    async function recheckEnvironment() {
+        try {
+            for (const key of [HQ_FAILED_KEY, HQ_FAILURES_KEY, HQ_NOTICE_KEY]) sessionStorage.removeItem(key)
+            for (const key of Object.keys(sessionStorage)) if (key.startsWith('dpd.tip.')) sessionStorage.removeItem(key)
+            localStorage.removeItem(HQ_BLOCKED_KEY)
+        } catch (_) { }
+        gpu = undefined
+        hq.checked = false
+        safely(renderSettingsPage)
+        await checkHqSupport()
+    }
+
+    // ------------------------------------------------------------------ playback start times
+    // How long each video took from the player asking for it to the first picture, and the highest resolution
+    // it reached (shown on the Settings page and in __dpd.qualityInfo, e.g. to compare next-episode starts).
+    const SESSIONS_KEY = 'dpd.sessions' // sessionStorage: the last few playback starts
+    let sessionLog = null
+    let sessionPoll = 0
+
+    function playbackStarts() {
+        try { return JSON.parse(sessionStorage.getItem(SESSIONS_KEY) || '[]') } catch (_) { return [] }
+    }
+
+    // Polled briefly (100 ms) until the first picture, then on every tick for the resolution it reaches.
+    function startSessionLog(level) {
+        const v = lastVideo
+        sessionLog = { level, at: Date.now(), start: performance.now(), src: v ? v.src : null, reset: false, picture: null, height: 0 }
+        clearInterval(sessionPoll)
+        sessionPoll = setInterval(() => {
+            safely(() => { const m = mainVideo(collectRoots()); if (m && isPlayerVideo(m)) lastVideo = m })
+            safely(watchSessionLog)
+            const s = sessionLog
+            if (!s || s.picture !== null || performance.now() - s.start > 60000) clearInterval(sessionPoll)
+        }, 100)
+    }
+
+    function watchSessionLog() {
+        const s = sessionLog
+        const v = lastVideo
+        if (!s || !inPlayer()) { sessionLog = null; return }
+        // The previous episode may still be on screen when the next session starts: count only a new picture.
+        if (!v || v.src !== s.src || !(v.readyState >= 2 && v.videoHeight > 0)) s.reset = true
+        if (!v || !s.reset || !(v.readyState >= 2 && v.videoHeight > 0)) return
+        let changed = false
+        if (s.picture === null && !v.paused) { s.picture = Math.round(performance.now() - s.start); changed = true }
+        if (v.videoHeight > s.height) { s.height = v.videoHeight; changed = true }
+        if (!changed || s.picture === null) return
+        const list = playbackStarts().filter((e) => e.at !== s.at)
+        list.unshift({ at: s.at, level: s.level, seconds: Math.round(s.picture / 100) / 10, height: s.height })
+        try { sessionStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(0, 5))) } catch (_) { }
+    }
+
+    checkHqSupport()
+    trapGlobal('playback-service', patchPlaybackService)
+    showHqNotice()
+
+    // ------------------------------------------------------------------ Disney+'s Settings page
+    //
+    // Disney+'s own Settings page (profile icon → Settings, /app-settings). Its "Data Usage" is the quality setting:
+    // right under it a note says what Automatic plays on this PC. Below Disney+'s Save button come our sections:
+    // the environment check that decides the quality, Subtitle Styling, Widescreen fill and the app's own settings.
+    // They live in shadow roots styled like Disney+'s page and apply immediately (Save is for Data Usage only).
+
+    const onSettingsPage = () => /\/app-settings\/?$/.test(location.pathname)
+    const PENDING_SECTION_KEY = 'dpd.settings.section' // sessionStorage: section to scroll to once the page is shown
+    let pageHost = null
+    let pageRoot = null
+    let pageSignature = ''
+    let usageHost = null
+    let usageRoot = null
+
+    function localePrefix() {
+        const segment = location.pathname.split('/')[1] || ''
+        return /^[a-z]{2}(-[a-z0-9]{2,4})?$/i.test(segment) ? `/${segment}` : ''
+    }
+
+    // The column that holds Disney+'s heading, its "Data usage" options and Save button.
+    function settingsPageColumn() {
+        const page = document.querySelector('[data-testid="app-settings"]')
+        const h1 = page && page.querySelector('h1')
+        return h1 ? h1.parentElement : null
+    }
+
+    // Open the Settings page (optionally at one of our sections), the way Disney+'s profile menu does.
+    function openSettingsPage(section) {
+        try { if (section) sessionStorage.setItem(PENDING_SECTION_KEY, JSON.stringify({ section, since: Date.now() })) } catch (_) { }
+        if (onSettingsPage()) { scrollToPendingSection(); return }
+        const path = `${localePrefix()}/app-settings`
+        // The player handles a history change as "leave the player" (it goes to the title's page), so from
+        // there load the page directly.
+        if (inPlayer()) { location.assign(path); return }
+        // Elsewhere Disney+'s web app routes with the History API, so a popstate after pushState switches pages
+        // without a reload. If it didn't end up there, load the page.
+        history.pushState(null, '', path)
+        dispatchEvent(new PopStateEvent('popstate', { state: null }))
+        setTimeout(() => { if (!onSettingsPage() || !settingsPageColumn()) location.assign(path) }, 3000)
+    }
+
+    // Disney+ fills its page in steps, which moves our sections down; keep the section in place for a moment
+    // (re-checked on every tick) instead of scrolling once.
+    function scrollToPendingSection() {
+        let pending = null
+        try { pending = JSON.parse(sessionStorage.getItem(PENDING_SECTION_KEY) || 'null') } catch (_) { }
+        if (!pending) return
+        if (Date.now() - pending.since > 4000) { try { sessionStorage.removeItem(PENDING_SECTION_KEY) } catch (_) { } return }
+        const target = pageRoot && pageHost.isConnected && pageRoot.querySelector(`[data-section="${pending.section}"]`)
+        if (!target) return
+        const top = target.getBoundingClientRect().top
+        if (top < 0 || top > 160) target.scrollIntoView({ block: 'start' })
+        if (!pending.focused) {
+            const first = target.querySelector('button')
+            if (first) first.focus({ preventScroll: true })
+            try { sessionStorage.setItem(PENDING_SECTION_KEY, JSON.stringify({ ...pending, focused: true })) } catch (_) { }
         }
     }
 
-    const hqCheck = checkHqSupport()
-    trapGlobal('playback-service', patchPlaybackService)
-    showHqNotice()
+    const PAGE_CSS = `
+:host { display: block; margin-top: 64px; color: #f9f9f9; }
+* { box-sizing: border-box; }
+section { margin: 0 0 52px; scroll-margin-top: 96px; }
+.legend { margin: 0; padding: 0 0 8px; font-size: 13px; font-weight: 400; line-height: 19px; color: #cacaca;
+  border-bottom: 1px solid rgba(255,255,255,.3); }
+.row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 16px; width: 100%; padding: 15px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.3); cursor: pointer; }
+.row:hover { background: rgba(255,255,255,.06); }
+.row:focus-visible, .pill:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.text { flex: 1; min-width: 0; }
+.title { display: block; font-size: 15px; font-weight: 700; line-height: 26px; }
+.desc { display: block; padding: 8px 0 4px; font-size: 14px; line-height: 21px; color: #cacaca; }
+.check { flex: none; width: 28px; height: 28px; visibility: hidden; }
+[aria-checked="true"] > .check { visibility: visible; }
+.note { margin: 14px 12px 0; font-size: 14px; line-height: 21px; color: #cacaca; white-space: pre-wrap; }
+.warn { color: #ffd479; }
+.fact { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.15); font-size: 14px; line-height: 21px; }
+.fact .name { color: #cacaca; }
+.fact .value { font-weight: 700; text-align: end; overflow-wrap: anywhere; }
+.value.ok::before { content: '\\2713\\00a0'; }
+.value.bad { color: #ffd479; }
+.value.bad::before { content: '\\2715\\00a0'; }
+.result { margin: 16px 12px 0; font-size: 15px; font-weight: 700; line-height: 24px; }
+.pill { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+  margin: 20px 12px 0 0; padding: 0 24px; border: 1px solid rgba(255,255,255,.6); border-radius: 9999px;
+  font-size: 15px; font-weight: 700; cursor: pointer; }
+.pill:hover { background: rgba(255,255,255,.1); }
+.pill[aria-disabled="true"] { opacity: .5; cursor: default; }
+.keys { margin: 14px 12px 0; font-size: 14px; line-height: 24px; color: #cacaca; white-space: pre-wrap; }`
+
+    const CHECK_ICON = '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" ' +
+        'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    const html = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+    // "ANGLE (Intel, Intel(R) UHD Graphics 770 (0x00004680) Direct3D11 vs_5_0 ps_5_0, D3D11)" → "Intel(R) UHD Graphics 770"
+    function gpuLabel() {
+        const raw = gpuOnce() || ''
+        const m = /^ANGLE \([^,]*, (.+?)(?: \(0x[0-9a-f]+\))?(?: Direct3D.*)?(?:, D3D\d+)?\)$/i.exec(raw)
+        return (m ? m[1] : raw) || '—'
+    }
+
+    function buildSettingsPage() {
+        pageHost = document.createElement('div')
+        pageHost.className = 'dpd-settings'
+        pageRoot = pageHost.attachShadow({ mode: 'open' })
+        pageRoot.addEventListener('click', (e) => {
+            const el = e.target.closest('[data-wide], [data-action]')
+            if (!el || el.getAttribute('aria-disabled') === 'true') return
+            if (el.dataset.wide) { settings.wide = el.dataset.wide === 'on'; commit(); return }
+            switch (el.dataset.action) {
+                case 'recheck': recheckEnvironment(); break
+                case 'autoUpdate':
+                    appState = { ...(appState || {}), autoUpdate: !(appState && appState.autoUpdate) }
+                    post({ app: { autoUpdate: appState.autoUpdate } })
+                    renderSettingsPage()
+                    break
+                case 'checkUpdates': post({ cmd: 'checkUpdates' }); break
+            }
+        })
+    }
+
+    // Everything the page shows, so it is redrawn only when something changed.
+    function settingsPageState() {
+        const last = playbackStarts()[0]
+        return JSON.stringify([lang(), settings, hq.checked, hq.playReady, hq.hdcp, selectedUsage(), hqBlocked(), hqFailed(),
+            appState, last && last.at, last && last.height, matchMedia('(dynamic-range: high)').matches])
+    }
+
+    // Disney+'s Data Usage choice as shown on the page (before Save too), else the saved one.
+    function selectedUsage() {
+        const column = settingsPageColumn()
+        const input = column && column.querySelector('fieldset input[type="radio"]:checked')
+        return input ? input.value : dataUsage()
+    }
+
+    // The note under Disney+'s Data Usage options: what Automatic plays on this PC, or that Disney+ decides.
+    function renderUsageNote() {
+        if (!usageRoot) return
+        usageHost.dir = uiDir()
+        const level = hq.checked ? levelLabel(hqCapability()) : t('envChecking')
+        const line = selectedUsage() === 'auto' ? t('usageAuto', { level }) : t('usageOther')
+        usageRoot.innerHTML = `<style>:host { display: block; margin: 0 0 28px; } p { margin: 12px 12px 0; font-size: 14px; line-height: 21px; color: #cacaca; }` +
+            ` .main { color: #f9f9f9; font-weight: 700; }</style><p class="main">${html(line)}</p><p>${html(t('qNote'))}</p>`
+    }
+
+    const radioRow = (attr, value, checked, title, desc) =>
+        `<button type="button" class="row" role="radio" aria-checked="${checked}" ${attr}="${value}" data-focus="${attr}-${value}">` +
+        `<span class="text"><span class="title">${html(title)}</span>${desc ? `<span class="desc">${html(desc)}</span>` : ''}</span>${CHECK_ICON}</button>`
+    const fact = (name, value, mood = '') => `<div class="fact"><span class="name">${html(name)}</span><span class="value ${mood}">${html(value)}</span></div>`
+
+    function environmentSection() {
+        let body
+        if (!hq.checked) {
+            body = `<p class="result">${html(t('envChecking'))}</p>`
+        } else {
+            const hdcp = hdcpAtLeast('2.2') ? '2.2' : hdcpAtLeast('1.4') ? '1.4' : t('envNone')
+            const hdr = matchMedia('(dynamic-range: high)').matches
+            body = fact(t('envGpu'), gpuLabel()) +
+                fact(t('envDrm'), hq.playReady ? t('envYes') : t('envNo'), hq.playReady ? 'ok' : 'bad') +
+                fact(t('envHdcp'), hdcp, hdcpAtLeast('1.4') ? 'ok' : 'bad') +
+                fact(t('envHevc'), hevcHdrDecodable() ? t('envYes') : t('envNo'), hevcHdrDecodable() ? 'ok' : 'bad') +
+                fact(t('envHdr'), hdr ? t('on') : t('off'), hdr ? 'ok' : '') +
+                `<p class="result">${html(t('envResult', { level: levelLabel(hqCapability()) }))}</p>`
+            const block = !hqForced() && hqBlocked()
+            const failed = block ? block.level : hqFailed()
+            if (failed) body += `<p class="note warn">${html(t('envFailed', { level: HQ_PROFILES[failed].label }))}</p>`
+            const tip = qualityTip()
+            if (tip) body += `<p class="note">${html(tipText(tip))}</p>`
+            const last = playbackStarts()[0]
+            if (last) body += `<p class="note">${html(t('envLast', { res: `${last.height}p`, sec: last.seconds }))}</p>`
+        }
+        return `<section data-section="env"><h2 class="legend">${html(t('pageEnv'))}</h2>${body}` +
+            `<button type="button" class="pill" data-action="recheck" data-focus="recheck" aria-disabled="${!hq.checked}">${html(t('envRecheck'))}</button></section>`
+    }
+
+    // Subtitle Styling stays in the player's own Subtitle Styling page (built from Disney+'s player components,
+    // which only exist while the player is loaded); here it just says where to find it.
+    function styleSection() {
+        return `<section data-section="style"><h2 class="legend">${html(t('styleName'))}</h2><p class="note">${html(t('openHint'))}</p></section>`
+    }
+
+    function wideSection() {
+        return `<section data-section="wide"><h2 class="legend">${html(t('wide'))}</h2><div role="radiogroup" aria-label="${html(t('wide'))}">` +
+            radioRow('data-wide', 'on', settings.wide, t('on'), t('wideDesc')) + radioRow('data-wide', 'off', !settings.wide, t('off')) +
+            '</div></section>'
+    }
+
+    function appSection() {
+        const hosted = !!appState
+        return `<section data-section="app"><h2 class="legend">Disney+ Desktop</h2>${fact('Disney+ Desktop', APP_VERSION)}` +
+            (hosted
+                ? `<button type="button" class="row" role="checkbox" aria-checked="${!!appState.autoUpdate}" data-action="autoUpdate" data-focus="autoUpdate">` +
+                  `<span class="text"><span class="title">${html(t('autoUpdate'))}</span></span>${CHECK_ICON}</button>` +
+                  `<button type="button" class="pill" data-action="checkUpdates" data-focus="checkUpdates">${html(t('checkUpdates'))}</button>`
+                : '') +
+            '</section>'
+    }
+
+    // Its own section, spaced like the others (a small heading right under the buttons was too close to them).
+    function keysSection() {
+        return `<section data-section="keys"><h2 class="legend">${html(t('shortcuts'))}</h2><p class="keys">${html(t('helpKeys'))}</p></section>`
+    }
+
+    function renderSettingsPage() {
+        if (!pageRoot) return
+        pageSignature = settingsPageState()
+        const focused = pageRoot.activeElement && pageRoot.activeElement.dataset.focus
+        pageHost.dir = uiDir()
+        pageRoot.innerHTML = `<style>${PAGE_CSS}</style>` + environmentSection() + styleSection() + wideSection() + appSection() + keysSection()
+        if (focused) { const el = pageRoot.querySelector(`[data-focus="${CSS.escape(focused)}"]`); if (el) el.focus({ preventScroll: true }) }
+        renderUsageNote()
+    }
+
+    // Typos in Disney+'s own wording on its Settings page, by our language table and the exact locale they
+    // occur in. zh-TW "現省數據" (Save Data) is "節省數據" in Disney+'s own zh-HK and zh-Hans dictionaries.
+    const DISNEY_TYPOS = [{ lang: 'zh-Hant', locales: /^zh-(hant|tw)$/, from: '現省數據', to: '節省數據' }]
+
+    // Fix them in place in the text node React renders, so a later render of the same text keeps the fix
+    // and a render with new text simply replaces it.
+    function fixDisneyWording(column) {
+        for (const typo of DISNEY_TYPOS) {
+            if (lang() !== typo.lang || !typo.locales.test(locale())) continue
+            for (const heading of column.querySelectorAll('fieldset h3')) {
+                const node = heading.firstChild
+                if (node && node.nodeType === Node.TEXT_NODE && node.nodeValue.trim() === typo.from) node.nodeValue = typo.to
+            }
+        }
+    }
+
+    function enhanceSettingsPage() {
+        if (!onSettingsPage()) return
+        const column = settingsPageColumn()
+        if (!column) return
+        safely(fixDisneyWording, column)
+        if (!pageHost) buildSettingsPage()
+        if (!usageHost) {
+            usageHost = document.createElement('div')
+            usageHost.className = 'dpd-usage-note'
+            usageRoot = usageHost.attachShadow({ mode: 'open' })
+        }
+        if (column.lastElementChild !== pageHost) column.appendChild(pageHost)
+        // Right under Disney+'s Data Usage options (before its Save button), following the choice as it is clicked.
+        const usage = column.querySelector('fieldset')
+        if (usage && usage.nextElementSibling !== usageHost) usage.after(usageHost)
+        if (usage && !usage.__dpdWatched) {
+            usage.__dpdWatched = true
+            usage.addEventListener('change', () => safely(renderSettingsPage))
+        }
+        if (settingsPageState() !== pageSignature || !pageRoot.firstChild) renderSettingsPage()
+        scrollToPendingSection()
+    }
 
     // ------------------------------------------------------------------ state changes
 
@@ -2332,12 +3474,15 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         safely(applySpeed)
         safely(checkSpeedPanel)
         safely(prunePointerHoles)
+        safely(watchSessionLog)
+        safely(enhanceSettingsPage)
     }
 
     function commit() {
         refreshSubtitleSheet()
         tick()
         renderStyleForms()
+        safely(renderSettingsPage)
         post({ settings })
         post({ state: { wide: settings.wide } })
     }
@@ -2389,16 +3534,21 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
             showHelp,
             toggleSettings,
             toggleWide,
+            openSettingsPage,
+            reportGpuCrash,
+            // The host app reports its own settings (e.g. auto update toggled from the window menu).
+            setAppState: (state) => { if (state && typeof state === 'object') { appState = { ...(appState || {}), ...state }; safely(renderSettingsPage) } },
             getSettings: () => ({ ...settings }),
             getSpeed: () => speed,
             qualityInfo: () => ({
                 appVersion: APP_VERSION,
-                setting: settings.quality, checked: hq.checked,
-                hardwarePlayReady: hq.playReady, hdcp: { ...hq.hdcp },
+                dataUsage: dataUsage(), checked: hq.checked,
+                hardwarePlayReady: hq.playReady, hdcp: { ...hq.hdcp }, capability: hqCapability(),
                 nextSession: hqPlan(), activeSession: hq.active, playerCappedQuality: hq.restricted,
-                steppedDownFrom: hqFailed(), failures: hqFailures(), hardwareDrmBlocked: hqBlocked(), tip: qualityTip(),
+                steppedDownFrom: hqFailed(), failures: hqFailures(), blocked: hqBlocked(), tip: qualityTip(), playerSdk: { scripts: sdkScripts.map((s) => s.url.split("/").slice(-4, -2).join("/")), problem: sdkProblem, reported: sdkReported },
                 language: `${locale()} → ${lang()}`,
-                currentSession: hq.diag ? { ...hq.diag, started: undefined, licenceSessions: hq.licences } : null,
+                playbackStarts: playbackStarts(),
+                currentSession: hq.diag ? { ...hq.diag, started: undefined, licenceSessions: hq.licences.length } : null,
                 playing: lastVideo ? `${lastVideo.videoWidth}x${lastVideo.videoHeight}` : null,
                 environment: {
                     gpu: gpuOnce(),

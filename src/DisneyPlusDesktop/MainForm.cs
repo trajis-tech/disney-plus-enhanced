@@ -12,9 +12,11 @@ internal sealed class MainForm : Form
     private const string AppTitle = "Disney+";
     private const string SettingsToken = "__DPD_SETTINGS__";
     private const string VersionToken = "__DPD_VERSION__";
+    private const string AppToken = "__DPD_APP__";
     private const int MaxSettingsJsonLength = 4096;
 
     // System menu command ids (low 4 bits must be zero).
+    private const int SysSettingsPage = 0x1090;
     private const int SysSettings = 0x1000;
     private const int SysWide = 0x1010;
     private const int SysFullscreen = 0x1020;
@@ -51,6 +53,7 @@ internal sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _updateTimer = new() { Interval = (int)UpdateCheckInterval.TotalMilliseconds };
     private bool _updateBusy;
     private UpdateInfo? _pendingUpdate;
+    private readonly PlayerSdk _playerSdk = new();
 
     public MainForm(string? startUrl)
     {
@@ -126,6 +129,7 @@ internal sealed class MainForm : Form
         core.NavigationCompleted += OnNavigationCompleted;
 
         core.SourceChanged += (_, _) => ShowPendingUpdate();
+        _playerSdk.Attach(core, _env!);
 
         _pageScriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(BuildPageScript());
         core.Navigate(_startUrl);
@@ -140,7 +144,21 @@ internal sealed class MainForm : Form
     private string BuildPageScript() =>
         _pageScriptTemplate
             .Replace(SettingsToken, _settings.Player?.ToJsonString() ?? "null")
-            .Replace(VersionToken, JsonSerializer.Serialize(AppVersion.Display));
+            .Replace(VersionToken, JsonSerializer.Serialize(AppVersion.Display))
+            .Replace(AppToken, AppStateJson());
+
+    /// <summary>The window's own settings that Disney+'s Settings page shows (see setAppState in player.js).</summary>
+    private string AppStateJson() => JsonSerializer.Serialize(new { autoUpdate = _settings.AutoUpdate });
+
+    /// <summary>Auto update changed (window menu or the Settings page): save it and keep the page and menu in step.</summary>
+    private void SetAutoUpdate(bool on)
+    {
+        _settings.AutoUpdate = on;
+        UpdateSystemMenuChecks();
+        RunPageApi($"setAppState({AppStateJson()})");
+        _saveTimer.Stop();
+        _saveTimer.Start(); // saves and re-registers the page script with the new value
+    }
 
     private async Task PersistPlayerSettingsAsync()
     {
@@ -185,6 +203,7 @@ internal sealed class MainForm : Form
 
         switch (command)
         {
+            case "settingsPage": OpenSettingsPage(); break;
             case "settings": RunPageApi("toggleSettings()"); break;
             case "wide": RunPageApi("toggleWide()"); break;
             case "fullscreen": ToggleFullscreen(); break;
@@ -192,13 +211,21 @@ internal sealed class MainForm : Form
             case "reload": _web.CoreWebView2?.Reload(); break;
             case "home": _web.CoreWebView2?.Navigate(HomeUrl); break;
             case "checkUpdates": _ = CheckForUpdatesAsync(manual: true); break;
-            case "autoUpdate":
-                _settings.AutoUpdate = !_settings.AutoUpdate;
-                _settings.Save();
-                UpdateSystemMenuChecks();
-                break;
+            case "autoUpdate": SetAutoUpdate(!_settings.AutoUpdate); break;
             case "about": ShowAbout(); break;
         }
+    }
+
+    /// <summary>Disney+'s Settings page, which holds the app's settings too (player.js adds them there).</summary>
+    private void OpenSettingsPage()
+    {
+        var core = _web.CoreWebView2;
+        if (core is null)
+            return;
+        if (Uri.TryCreate(core.Source, UriKind.Absolute, out var source) && IsDisneyHost(source))
+            RunPageApi("openSettingsPage()");
+        else
+            core.Navigate(HomeUrl + "app-settings");
     }
 
     // ------------------------------------------------------------------ version and updates
@@ -210,7 +237,8 @@ internal sealed class MainForm : Form
         {
             Caption = Strings.MenuAbout,
             Heading = "Disney+ Desktop",
-            Text = Strings.VersionLine(AppVersion.Display) + "\n\n" + Strings.AboutDescription,
+            Text = Strings.EvenLines(Strings.VersionLine(AppVersion.Display) + "\n\n" + Strings.AboutDescription),
+            SizeToContent = true,
             Icon = Icon is null ? TaskDialogIcon.Information : new TaskDialogIcon(Icon),
             Buttons = { project, TaskDialogButton.OK },
             AllowCancel = true, // Esc / the close button work
@@ -224,7 +252,8 @@ internal sealed class MainForm : Form
         TaskDialog.ShowDialog(this, new TaskDialogPage
         {
             Caption = "Disney+ Desktop",
-            Text = text,
+            Text = Strings.EvenLines(text),
+            SizeToContent = true,
             Icon = icon,
             Buttons = { TaskDialogButton.OK },
             AllowCancel = true, // Esc / the close button work
@@ -295,7 +324,8 @@ internal sealed class MainForm : Form
             {
                 Caption = "Disney+ Desktop",
                 Heading = Strings.UpdateTitle(update.Display),
-                Text = Strings.UpdatePortable(current),
+                Text = Strings.EvenLines(Strings.UpdatePortable(current)),
+                SizeToContent = true,
                 Icon = TaskDialogIcon.Information,
                 Buttons = { open, new TaskDialogButton(Strings.Later) },
                 DefaultButton = open,
@@ -343,7 +373,8 @@ internal sealed class MainForm : Form
         {
             Caption = "Disney+ Desktop",
             Heading = Strings.UpdateTitle(update.Display),
-            Text = Strings.UpdateInstalled(current),
+            Text = Strings.EvenLines(Strings.UpdateInstalled(current)),
+            SizeToContent = true,
             Icon = TaskDialogIcon.Information,
             Buttons = { updateNow, new TaskDialogButton(Strings.Later) },
             DefaultButton = updateNow,
@@ -452,6 +483,24 @@ internal sealed class MainForm : Form
                 _wide = wide.ValueKind == JsonValueKind.True;
                 UpdateSystemMenuChecks();
             }
+            else if (root.TryGetProperty("playerSdk", out var sdk) && sdk.ValueKind == JsonValueKind.String &&
+                     sdk.GetString() == "noHq" && _web.CoreWebView2 is { } core)
+            {
+                // This page's player can't play high quality here: reload it with an older one, if any.
+                _playerSdk.NextOlder(core);
+            }
+            else if (root.TryGetProperty("playerSdkScript", out var script) && script.ValueKind == JsonValueKind.String &&
+                     _web.CoreWebView2 is { } page)
+            {
+                // A playback SDK script the player loaded, on a PC that plays high quality: see whether it can.
+                _ = _playerSdk.CheckScriptAsync(page, script.GetString()!);
+            }
+            else if (root.TryGetProperty("app", out var app) && app.ValueKind == JsonValueKind.Object &&
+                     app.TryGetProperty("autoUpdate", out var autoUpdate) &&
+                     autoUpdate.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            {
+                SetAutoUpdate(autoUpdate.ValueKind == JsonValueKind.True);
+            }
         }
         catch (JsonException)
         {
@@ -484,6 +533,7 @@ internal sealed class MainForm : Form
 
         var custom = new List<CoreWebView2ContextMenuItem>
         {
+            MenuItem(Strings.MenuSettingsPage, CoreWebView2ContextMenuItemKind.Command, false, "settingsPage"),
             MenuItem($"{Strings.MenuStyle}  (Ctrl+Shift+S)", CoreWebView2ContextMenuItemKind.Command, false, "settings"),
             MenuItem($"{Strings.MenuWide}  (Ctrl+Shift+W)", CoreWebView2ContextMenuItemKind.CheckBox, _wide, "wide"),
             MenuItem($"{(_isFullscreen ? Strings.MenuExitFullscreen : Strings.MenuFullscreen)}  (F11)", CoreWebView2ContextMenuItemKind.Command, false, "fullscreen"),
@@ -514,6 +564,10 @@ internal sealed class MainForm : Form
             case CoreWebView2ProcessFailedKind.RenderProcessExited:
                 _web.CoreWebView2?.Reload();
                 break;
+            case CoreWebView2ProcessFailedKind.GpuProcessExited:
+                // WebView2 restarts it by itself, but hardware DRM may not recover until the app restarts.
+                RunPageApi("reportGpuCrash()");
+                break;
         }
     }
 
@@ -528,6 +582,7 @@ internal sealed class MainForm : Form
         if (_systemMenu == IntPtr.Zero)
             return;
         Native.AppendMenu(_systemMenu, Native.MF_SEPARATOR, 0, null);
+        Native.AppendMenu(_systemMenu, Native.MF_STRING, SysSettingsPage, Strings.MenuSettingsPage);
         Native.AppendMenu(_systemMenu, Native.MF_STRING, SysSettings, $"{Strings.MenuStyle}\tCtrl+Shift+S");
         Native.AppendMenu(_systemMenu, Native.MF_STRING, SysWide, $"{Strings.MenuWide}\tCtrl+Shift+W");
         Native.AppendMenu(_systemMenu, Native.MF_STRING, SysFullscreen, $"{Strings.MenuFullscreen}\tF11");
@@ -557,6 +612,7 @@ internal sealed class MainForm : Form
         {
             string? command = (int)(m.WParam.ToInt64() & 0xFFF0) switch
             {
+                SysSettingsPage => "settingsPage",
                 SysSettings => "settings",
                 SysWide => "wide",
                 SysFullscreen => "fullscreen",

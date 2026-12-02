@@ -11,7 +11,7 @@ A Windows desktop app that wraps the Disney+ website (disneyplus.com) and adds:
 - Widescreen fill for 21:9 monitors
 - 1080p and 4K HDR playback where the PC supports it
 
-Everything lives inside the player's own **Settings** menu. No browser extensions are needed.
+Everything lives in Disney+'s own UI: its **Settings** page (profile icon → Settings) and the player's **Settings** menu. No browser extensions are needed.
 
 > **Availability has only been verified with a Taiwan Disney+ account.** Disney+ runs different services, plans and content in different countries. Playback, high quality and the quality labels may behave differently with accounts from other regions.
 
@@ -25,29 +25,44 @@ This app is not made by or affiliated with Disney. It plays your own Disney+ sub
    - It adds a **Disney+** shortcut to the Start menu and, optionally, the desktop.
    - It's listed as **Disney+ Desktop** in Windows Settings → Apps for uninstalling.
 2. Sign in to Disney+ the first time. The app remembers your sign-in.
-3. While a video plays, open **Settings (⚙)** at the bottom right of the player. It contains:
+3. All settings are on Disney+'s **Settings** page: click your profile icon → **Settings** (also in the title-bar and right-click menus). See [Settings page](#settings-page).
+4. While a video plays, **Settings (⚙)** at the bottom right of the player contains:
 
 | Item | What it does |
 | --- | --- |
 | Subtitles | Disney+'s own subtitle language list |
 | Audio Options | Disney+'s own audio language list |
 | Subtitle Styling | Disney+'s page, filled with this app's options (see below) |
+| Playback quality | Shows the Data Usage choice from the Settings page and the resolution really playing, for example "Automatic · 2160p". It never switches while a video plays |
 | Widescreen fill | Click to turn on or off |
-| High quality | Click to cycle 1080p → 4K HDR → Off |
 
 ### Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+Shift+S` | Open Settings → Subtitle Styling (press again to close) |
+| `Ctrl+Shift+S` | Open Settings → Subtitle Styling in the player (press again to close) |
 | `Ctrl+Shift+W` | Toggle widescreen fill |
 | `F11` | Full screen |
 | `F5` | Reload |
-| `F1` | Help: shortcuts, plus a quality hint when one applies |
+| `F1` | Help: where everything is and the shortcuts, plus a quality hint when one applies |
 
-The same commands are in the title-bar menu (right-click the title bar or press `Alt+Space`). The title bar always reads "Disney+", whatever page is open.
+The same commands, plus **Settings**, are in the title-bar menu (right-click the title bar or press `Alt+Space`) and the right-click menu. The title bar always reads "Disney+", whatever page is open.
 
 `DisneyPlus.exe` (also on the Releases page, or `dist\DisneyPlus.exe` when you build it) is the same app as a single portable exe: it runs without installing and uses the same sign-in data.
+
+## Settings page
+
+Disney+'s own **Settings** page (profile icon → Settings) starts with its **Data Usage** setting, which is also this app's quality setting (see [High quality](#high-quality-1080p--4k-hdr)). Right under its options, the app shows what **Automatic** plays on this PC, for example "On this PC: 4K HDR". Disney+'s **Save** button saves Data Usage and then returns to the home page.
+
+Below it, the app adds these sections in the same style. Their changes apply immediately, without Save.
+
+| Section | What it has |
+| --- | --- |
+| Environment check | What this PC supports, the highest quality it can play, the reason and a hint when something is missing, the last video's start time, and **Check again** |
+| Subtitle Styling | Where to find it: it stays in the player's own Settings → Subtitle Styling page |
+| Widescreen fill | On / Off |
+| Disney+ Desktop | Version, **Check for updates automatically** and **Check for updates** |
+| Keyboard shortcuts | The list of shortcuts |
 
 ## Version and updates
 
@@ -59,7 +74,7 @@ The title-bar menu (right-click the title bar or press `Alt+Space`) has three it
 | Check for updates… | Checks now |
 | Check for updates automatically | On by default; click to turn off or on |
 
-The `F1` help and `__dpd.qualityInfo()` also show the version.
+The Settings page's Disney+ Desktop section has the same update settings. The `F1` help and `__dpd.qualityInfo()` also show the version.
 
 - **Automatic checks:** 20 seconds after the app starts, then every 24 hours. While a video is playing, the app waits until you leave the player before asking.
 - **Installed copies:** choose **Update now**. The app then:
@@ -75,7 +90,7 @@ The `F1` help and `__dpd.qualityInfo()` also show the version.
 
 ## Subtitle styling
 
-The page keeps the look and components of Disney+'s own Subtitle Styling page; only the options are replaced. Changes apply to the subtitles on screen immediately, show in the preview, and are saved automatically.
+The page keeps the look and components of Disney+'s own Subtitle Styling page in the player; only the options are replaced. Changes apply to the subtitles on screen immediately, show in the preview, and are saved automatically.
 
 | Section | Option | Choices (**bold** = default) |
 | --- | --- | --- |
@@ -94,19 +109,26 @@ The page keeps the look and components of Disney+'s own Subtitle Styling page; o
 
 ## High quality (1080p / 4K HDR)
 
-**High quality** in the Settings menu cycles **1080p (default) → 4K HDR → Off**. The menu shows the status and the resolution actually playing, for example "4K HDR · 2160p" or "1080p · no HDCP · 480p".
+The quality follows Disney+'s own **Data Usage** setting on the Settings page:
+
+| Data Usage | What plays |
+| --- | --- |
+| Automatic (Disney+'s default) | The highest level the environment check allows: 4K HDR, otherwise 1080p, otherwise Disney+'s default |
+| Moderate / Save Data | Disney+'s own lower-data quality (Widevine, up to 720p) |
 
 | Level | How | Requirements |
 | --- | --- | --- |
 | 1080p | Uses the Edge PlayReady profile built into Disney+'s own player (H.264) | Graphics with hardware DRM (PlayReady SL3000); HDCP 1.4 on the display connection |
 | 4K HDR | As 1080p, plus HEVC/HDR10, and asks Disney+ for its HEVC HDR10 stream | The above plus HDCP 2.2 and HEVC 10-bit decoding. A Disney+ plan that includes 4K, and a title that has a 4K version. Windows HDR turned on to see real HDR |
-| Off | Disney+'s default playback (Widevine, up to 720p) | — |
 
-- **Checked automatically.** The app checks the requirements at startup and stays at default playback when they are not met. Remote desktop, for example, has no HDCP.
-- **Steps down automatically.** If the hardware DRM output fails, a licence or its keys are refused, the picture doesn't advance within 40 seconds, or licences keep being renewed, the app drops one level (4K HDR → 1080p → default) and says so. The same tab doesn't retry.
+- **Environment check.** The app checks hardware PlayReady, HDCP 1.4/2.2, HEVC 10-bit decoding and HDR when it starts. The Settings page shows each result and the highest quality this PC can play. Remote desktop, for example, has no HDCP.
+- **Decided before a video starts, never switched while it plays.** The level is chosen when a video starts, so a change to Data Usage applies from the next video. The player's Settings menu only shows what the video plays at.
+- **Disney+'s wording:** the Traditional Chinese (Taiwan) page writes "Save Data" as 「現省數據」, a typo in Disney+'s own dictionary (its Hong Kong and Simplified Chinese versions say 節省數據), so the app shows 「節省數據」.
+- **Steps down only on real failures.** If the hardware DRM output fails, a licence or its keys are refused, no usable licence key arrives within 25 seconds, no picture appears after 45 seconds of actual playback (waiting while paused, on an "up next" card or minimised doesn't count), or licences are renewed in a loop, the app drops one level (4K HDR → 1080p → default) and says so. Later videos in the same app session start at the lower level straight away.
+- **Graphics process crash.** After one, hardware DRM may stop answering. If a video then gets no key, the app goes straight to Disney+'s default quality and says so. Restarting the app brings high quality back. If it crashes while a high-quality video is starting or playing, the app steps down one level at once (4K HDR → 1080p) instead of letting Disney+ retry into error 83. A crash before any picture is remembered for that graphics adapter for 7 days (see below), so later videos start one level lower.
 - **No reload when 1080p fails.** Disney+'s player switches to software DRM by itself and continues at 720p from the same position. The app follows that step down. Asking for 1080p again would get the licence refused and end in Disney+ error 83.
 - **Hardware DRM only.** Disney+ licenses software PlayReady for 720p at most, so 1080p and above always need hardware DRM.
-- **Failures are remembered.** A hardware DRM output failure repeats every time, so the app remembers it for that graphics adapter for 7 days and plays at default quality without retrying on every launch. After fixing the cause (for example a driver update), click **High quality** in the menu once to retry immediately.
+- **Failures caused by the PC are remembered.** A failure that repeats every time (the display output failing the protection, 4K HDR that the graphics can't decode, or 4K HDR crashing the graphics driver) is remembered for that graphics adapter for 7 days, so the player isn't reloaded on every launch. After fixing the cause (for example a driver update), choose **Check again** on the Settings page.
 - **No DRM circumvention.** The app doesn't decrypt anything or fake HDCP or licences. Disney+'s licence servers and the PC's DRM decide what plays.
 - **Screenshots** of hardware-DRM playback come out black.
 
@@ -114,24 +136,26 @@ Example from the Taiwan account used for testing: with the monitor on Intel UHD 
 
 ### Built-in hints
 
-When the PC can't reach the chosen quality, the app shows the reason and what helps. The hint appears in the middle of the window once per launch when a video starts, closes by itself, and is also included in the `F1` help.
+When the PC can't reach the chosen quality, the app shows the reason and what helps. The hint is always on the Settings page. It also appears in the middle of the window once per launch when a video starts, closes by itself, and is included in the `F1` help.
 
 | Situation | Hint |
 | --- | --- |
-| The graphics card fails Disney+'s output protection (`0x8004CD22`) | Known NVIDIA RTX 50-series driver issue. If the CPU has integrated graphics, connect the monitor to the motherboard's video output. After a driver update, choose High quality again |
+| The graphics card fails Disney+'s output protection (`0x8004CD22`) | Known NVIDIA RTX 50-series driver issue. If the CPU has integrated graphics, connect the monitor to the motherboard's video output. After a driver update, choose Check again on the Settings page |
+| 4K HDR crashes the graphics driver | 1080p is used. Seen with NVIDIA RTX 50-series cards. If the CPU has integrated graphics, connect the monitor to the motherboard's video output. After a driver update, choose Check again on the Settings page |
 | No hardware PlayReady | The graphics don't support hardware DRM, so the maximum is 720p |
 | No HDCP | Remote desktop, capture cards, splitters and some docks cause this: connect the monitor directly |
 | 4K HDR without HDCP 2.2 | Use a monitor, cable and port that support HDCP 2.2 (1080p is used meanwhile) |
 | 4K HDR without HEVC 10-bit decoding | Update the graphics driver or install "HEVC Video Extensions" from the Microsoft Store |
 | 4K HDR on a display without HDR | Turn on Windows HDR: Settings → System → Display → Use HDR |
 
-### Hardware DRM output failure (`0x8004CD22`) and NVIDIA RTX 50
+### NVIDIA RTX 50: 4K HDR crash and `0x8004CD22`
 
-`0x8004CD22` is `DRM_E_TEE_OUTPUT_PROTECTION_REQUIREMENTS_NOT_MET`: the display output can't meet the protection the licence requires. The cause is on the graphics-driver side, and the app can't work around it.
+Two hardware DRM problems have been seen on NVIDIA RTX 50-series cards. Both are on the graphics-driver side, and the app can't work around them.
 
-- **NVIDIA RTX 50 series:** a known driver issue. Hardware PlayReady licences that carry an analog-output restriction fail on every NVIDIA output, and Disney+'s 1080p licences carry that restriction. The same licences play on Intel integrated graphics. NVIDIA tracks the issue internally; there is no fixed driver yet.
-- **Workaround:** if the CPU has integrated graphics, connect the monitor to the motherboard's video output. Verified: an RTX 5070 Ti PC moved to Intel UHD Graphics 770 played 1080p and 4K HDR. Games can still run on the NVIDIA card: in Settings → System → Display → Graphics, set them to "High performance".
-- **Otherwise, try:** updating the graphics driver, unplugging other monitors and turning off virtual displays, and connecting the monitor directly (no dock, KVM or capture card).
+- **4K HDR crashes the graphics driver.** Tested on an RTX 5070 Ti with driver 621.47 (December 2026): as Disney+'s 4K HDR starts, the NVIDIA driver resets the GPU, the screen and other apps' windows go black for a moment, and Disney+ would end in error 83. 1080p plays normally on the same card, and so does the same 4K HDR with the monitor on Intel integrated graphics. Disney+ offers 4K only in HDR10, so there is no 4K without HDR to use instead. An HDR10 test clip with a licence from Microsoft's PlayReady test server also failed in Edge on that card (it hung, or the Windows desktop window manager crashed), while the same clip in SDR played. So the problem is the driver's handling of protected HDR10 video, not Disney+ or the app. Turning Windows HDR off doesn't help. The app uses 1080p instead and remembers it for that graphics card.
+- **`0x8004CD22` at 1080p.** `0x8004CD22` is `DRM_E_TEE_OUTPUT_PROTECTION_REQUIREMENTS_NOT_MET`: the display output can't meet the protection the licence requires. It was reported with earlier NVIDIA drivers for hardware PlayReady licences that carry an analog-output restriction, as Disney+'s 1080p licences do, and Disney+ then plays 720p. It didn't occur with driver 621.47 in the test above.
+- **Workaround:** if the CPU has integrated graphics, connect the monitor to the motherboard's video output. Verified: the RTX 5070 Ti PC moved to Intel UHD Graphics 770 played 1080p and 4K HDR. Games can still run on the NVIDIA card: in Settings → System → Display → Graphics, set them to "High performance".
+- **Otherwise, try:** updating the graphics driver (then choose **Check again** on the Settings page), unplugging other monitors and turning off virtual displays, and connecting the monitor directly (no dock, KVM or capture card).
 
 ### Quality labels
 
@@ -139,11 +163,11 @@ The Disney+ website labels every title "HD" at most under its title, whatever th
 
 | Situation | Label (under the title and in the Details tab) |
 | --- | --- |
-| High quality set to 4K HDR, and this PC can play it (requirements met, no step-down) | "4K Ultra HD" for titles with a 4K version, plus "HDR10" on an HDR display |
+| Data Usage set to Automatic, and this PC can play 4K HDR (requirements met, no step-down) | "4K Ultra HD" for titles with a 4K version, plus "HDR10" on an HDR display |
 | Anything else | "HD" |
 
 - **Removed labels:** Dolby Vision, 3D, Dolby Atmos, DTS:X and 5.1 never reach the website player (4K plays as HDR10; audio is stereo AAC), so those labels are removed.
-- **When labels update:** after changing High quality or a step-down, reopen the page to update its labels.
+- **When labels update:** after changing Data Usage or a step-down, reopen the page to update its labels.
 
 ### Diagnostics
 
@@ -156,9 +180,11 @@ copy(JSON.stringify(__dpd.qualityInfo(), null, 1))
 The result is copied to the clipboard. It includes:
 
 - The app version (`appVersion`)
-- Hardware PlayReady and HDCP status
+- Hardware PlayReady and HDCP status, and the highest level this PC passes (`capability`)
 - The level in use and whether the player capped quality itself (`playerCappedQuality`)
-- Why each level failed (`failures`) and any remembered hardware failure (`hardwareDrmBlocked`)
+- Why each level failed (`failures`) and any remembered failure (`blocked`)
+- Disney+'s Data Usage setting (`dataUsage`)
+- The last few video starts: level, seconds until the first picture and the highest resolution reached (`playbackStarts`)
 - The current hint (`tip`) and UI language (`language`)
 - The resolution playing
 - The graphics adapter, screen resolution, HDR display and HEVC support
@@ -200,7 +226,7 @@ The zoom is calculated from the window's shape, so a 2.39:1 film fills a 21:9 mo
 
 - No zoom on 16:9 monitors.
 - Never zooms past a 2.39:1 crop.
-- Only the playing video is zoomed, never the trailers on browse pages.
+- Only the playing video is zoomed, never the trailers on browse pages, and only while it fills the window (not while Disney+ shows it smaller).
 - Re-applied automatically when the episode changes.
 
 ## Requirements
@@ -231,7 +257,7 @@ Uninstalling keeps this folder, so reinstalling doesn't need a new sign-in. To s
 
 | File | Contents |
 | --- | --- |
-| `src\DisneyPlusDesktop\player.js` | Injected into the Disney+ page: subtitle styling, Settings menu integration, widescreen fill, playback speed, high quality, quality labels, hints, translations |
+| `src\DisneyPlusDesktop\player.js` | Injected into the Disney+ page: subtitle styling, Settings page and Settings menu integration, environment check, widescreen fill, playback speed, high quality, quality labels, hints, translations |
 | `src\DisneyPlusDesktop\MainForm.cs` | Window, WebView2, full screen, menus, shortcuts, saving settings |
 | `src\DisneyPlusDesktop\Strings.cs` | Window text in every supported language |
 | `src\DisneyPlusDesktop\Updater.cs` | Version, update check against GitHub releases, download and SHA-256 check, silent install |
@@ -240,15 +266,21 @@ Uninstalling keeps this folder, so reinstalling doesn't need a new sign-in. To s
 
 ### Implementation notes
 
+- **Web player SDK: the newest one, high quality first.** Disney+'s site still loads its web player SDK 2.2.5, while newer players are published on Disney+'s server ("latest" is 3.0.0, Disney+'s rebuilt player). The app uses the newest one that can play high quality: Disney+'s "latest" or 3.0.0, never older than what the site asks for.
+  - **Checked in the background.** Each time the page loads, the app looks up, the way the newer players do, which playback SDK they would use, and checks that it has the settings the high-quality feature uses. When the site then asks for its player, it gets the newest one that passed. If none passed, or the check isn't finished, it gets its own player. Nothing waits and nothing reloads.
+  - **Nothing is remembered.** The next page load checks again.
+  - **Safety net.** If this PC would play high quality and the newer player turns out unable to after all, the app reloads the page once with an older one. It checks the playback SDK the player really loaded, and at the first licence request that the licence comes from PlayReady.
+  - Disney+'s published player code is loaded unchanged from Disney+'s own server.
 - **Subtitles:** styles apply to Disney+'s own subtitle elements: `span.hive-subtitle-renderer-cue` under `.hive-subtitle-renderer-cue-positioning-box`, inside the shadow root of `<timed-text-override-region>`.
+- **Settings page:** Disney+'s `/app-settings` page (`[data-testid="app-settings"]`). The quality follows the `data-usage` value Disney+ stores for its Data Usage setting. A note goes right under Disney+'s options, and the app's sections go below its Save button, each in a shadow root styled like the page. The menus and `Ctrl+Shift+S` switch to it through the History API, as Disney+'s own profile menu does, so the site doesn't reload.
 - **Settings menu:** reuses Disney+'s `<settings-modal>` dialog.
   - The original form on the Subtitle Styling page (`<caption-settings-view>`) is hidden. A form built from Disney+'s own components replaces it: `caption-preview`, `captions-font-size`, `styled-radio-buttons`, `picker-dots` and `snap-slider`.
-  - The main menu (`<main-settings-view>`) gets the Widescreen fill and High quality items.
+  - The main menu (`<main-settings-view>`) gets the Playback quality (status only) and Widescreen fill items.
 - **Controls:** Disney+ removes the whole control bar when idle. `Ctrl+Shift+S` first simulates a mouse move to bring it back, then opens Settings.
 - **Playback speed button:** Disney+'s player covers itself with a transparent click-to-pause layer (`<pointer-actions>`) that only lets clicks through where its controls are registered.
   - The speed button registers the same way Disney+'s own buttons do: `ui-ptr-exclude-register` sent to the nearest `data-ui-ptr-scope` element.
   - While the pointer is over the speed panel, the app passes that activity on to the player, so the controls and the panel don't hide mid-use.
-- **High quality:** the app wraps the Disney+ playback SDK's `createPlaybackSession`.
+- **High quality:** the app wraps the Disney+ playback SDK's `createPlaybackSession` and decides the level there, once per video.
   - It passes the SDK's own configuration overrides (PlayReady recommendation flow, playlist filtering and resolution).
   - It declares the formats this PC actually decodes.
   - For 4K HDR, it requests the HEVC HDR10 playback scenario.
