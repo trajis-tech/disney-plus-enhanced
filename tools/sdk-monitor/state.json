@@ -5,7 +5,7 @@
     "playback-session 26.16.0-piglet": "https://hiveplayer-static.bamgrid.com/artifacts/hive/playback-session/26.16.0-piglet/all_browser_es6/playback-session.js",
     "playback-session 26.16.2-piglet": "https://hiveplayer-static.bamgrid.com/artifacts/hive/playback-session/26.16.2-piglet/all_browser_es6/playback-session.js"
   },
-  "playerLatest": "3.0.0",
+  "playerLatest": "3.0.1",
   "edgeConfig": {
     "hash": "18f8f5d8d06e571e",
     "documentVersion": "v309",
