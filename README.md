@@ -13,6 +13,10 @@ A Windows desktop app that wraps the Disney+ website (disneyplus.com) and adds:
 
 Everything lives in Disney+'s own UI: its **Settings** page (profile icon → Settings) and the player's **Settings** menu. No browser extensions are needed.
 
+![The player's Settings menu with Subtitle Styling, Playback quality and Widescreen fill; the speed button is to the left of Settings](docs/screenshots/player-settings.jpg)
+
+*The screenshots on this page were taken at 720p: 1080p and 4K HDR video is DRM-protected and shows as black in a screenshot.*
+
 > **Availability has only been verified with a Taiwan Disney+ account.** Disney+ runs different services, plans and content in different countries. Playback, high quality and the quality labels may behave differently with accounts from other regions.
 
 This app is not made by or affiliated with Disney. It plays your own Disney+ subscription through the official website. Disney+ and the Disney+ logo are trademarks of Disney.
@@ -64,6 +68,13 @@ Below it, the app adds these sections in the same style. Their changes apply imm
 | Disney+ Desktop | Version, **Check for updates automatically** and **Check for updates** |
 | Keyboard shortcuts | The list of shortcuts |
 
+<p>
+  <img src="docs/screenshots/settings-quality.png" alt="Settings page: Data Usage with what Automatic plays on this PC, and the environment check" width="400" align="top">
+  <img src="docs/screenshots/settings-app.png" alt="Settings page: the Subtitle Styling, Widescreen fill, Disney+ Desktop and Keyboard shortcuts sections" width="400" align="top">
+</p>
+
+*This environment check is from a PC with an NVIDIA RTX 5070 Ti, where 4K HDR crashes the graphics driver, so the highest quality is 1080p (see [NVIDIA RTX 50](#nvidia-rtx-50-4k-hdr-crash-and-0x8004cd22)).*
+
 ## Version and updates
 
 The title-bar menu (right-click the title bar or press `Alt+Space`) has three items:
@@ -91,6 +102,8 @@ The Settings page's Disney+ Desktop section has the same update settings. The `F
 ## Subtitle styling
 
 The page keeps the look and components of Disney+'s own Subtitle Styling page in the player; only the options are replaced. Changes apply to the subtitles on screen immediately, show in the preview, and are saved automatically.
+
+![The Subtitle Styling page in the player: preview, size, font, color, effect, background and position](docs/screenshots/subtitle-styling.jpg)
 
 | Section | Option | Choices (**bold** = default) |
 | --- | --- | --- |
@@ -193,6 +206,8 @@ The result is copied to the clipboard. It includes:
 
 The speed button (gauge icon) sits to the left of Settings (⚙) at the bottom right of the player. Its look and steps follow Netflix.
 
+![The Playback speed panel with five steps from 0.5x to 1.5x](docs/screenshots/playback-speed.jpg)
+
 - The button opens a Playback speed panel with five steps: 0.5x / 0.75x / 1x (Normal) / 1.25x / 1.5x.
 - Choose with the mouse or the arrow keys.
 - Pitch is preserved and subtitles stay in sync.
@@ -223,6 +238,14 @@ The app's text follows the Disney+ UI language. It supports every UI language th
 ## Widescreen fill
 
 The zoom is calculated from the window's shape, so a 2.39:1 film fills a 21:9 monitor without side bars. The top and bottom are cropped slightly.
+
+Off:
+
+![A wide film in a 21:9 window with widescreen fill off: black bars on all four sides](docs/screenshots/widescreen-off.jpg)
+
+On:
+
+![The same frame with widescreen fill on: the picture fills the window](docs/screenshots/widescreen-on.jpg)
 
 - No zoom on 16:9 monitors.
 - Never zooms past a 2.39:1 crop.
