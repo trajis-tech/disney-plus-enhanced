@@ -1542,13 +1542,14 @@
             `font-family: ${font.family()} !important; font-weight: ${font.weight} !important;`
         const padding = box === 'transparent' ? '' :
             'padding: 0 .3em !important; border-radius: .15em; -webkit-box-decoration-break: clone; box-decoration-break: clone;'
-        // Bottom subtitles (marked by markSubtitleBoxes) are anchored to the bottom of Disney+'s subtitle area;
-        // subtitles Disney+ deliberately places higher up (e.g. on-screen text) keep their position.
-        // Disney+'s subtitle area starts 120px below the window top even while the controls are hidden, which
-        // pushes top subtitles towards the middle; like its bottom edge, let it reach 20px from the top then
-        // (it still makes room for the top controls when they appear).
+        // Bottom subtitles (marked by markSubtitleBoxes) are anchored to the bottom of Disney+'s subtitle area,
+        // and subtitles Disney+ places at the top (e.g. translations of on-screen text) are moved to the same
+        // distance from its top (markSubtitleBoxes). Disney+'s subtitle area starts 120px below the window top
+        // even while the controls are hidden, which pushes top subtitles towards the middle; let its top edge
+        // follow its bottom edge then, so both reach the window edge (it still makes room for the top controls
+        // when they appear).
         return `
-:host { --timed-text-override-region--inset-block-start-controls-decayed: 20px !important; }
+:host { --timed-text-override-region--inset-block-start-controls-decayed: var(--timed-text-override-region--inset-block-end-controls-decayed, 0px) !important; }
 [data-dpd-bottom] { top: auto !important; bottom: ${fromBottom}vh !important; height: auto !important; }
 ${WINDOWS} { background-color: transparent !important; }
 ${sel('')}, ${sel(' *')} { ${text} background-color: transparent !important; }
@@ -1561,15 +1562,30 @@ video::cue { ${text} background-color: ${box} !important; }`
         sheet.replaceSync(subtitleCss())
     }
 
-    // Disney+ places each subtitle box with an inline "top" inside its subtitle area. Boxes in the lower part
+    // Disney+ places each subtitle box with an inline "top" (px) inside its subtitle area. Boxes in the lower part
     // of that area are regular bottom subtitles; mark them so our CSS can anchor them to the bottom instead.
+    // Boxes in the upper part are top subtitles: they are moved up or down together (keeping the gaps Disney+
+    // left between them) so the highest one sits at the Position setting's distance from the top of the area,
+    // the same distance bottom subtitles keep from its bottom. Vertical (side) subtitles keep their place.
     function markSubtitleBoxes(root) {
+        const tops = []
         for (const box of root.querySelectorAll(BOXES)) {
             const area = box.offsetParent || box.parentElement
             const top = parseFloat(box.style.top)
             const height = area ? area.clientHeight : 0
-            const isBottom = !Number.isFinite(top) || !height || top > height * 0.4
+            const vertical = (box.style.writingMode || '').startsWith('vertical')
+            const isBottom = !vertical && (!Number.isFinite(top) || !height || top > height * 0.4)
+            const isTop = !vertical && !isBottom
             if (isBottom !== box.hasAttribute('data-dpd-bottom')) box.toggleAttribute('data-dpd-bottom', isBottom)
+            if (isTop) tops.push({ box, top })
+            else if (box.hasAttribute('data-dpd-shift')) { box.removeAttribute('data-dpd-shift'); box.style.removeProperty('translate') }
+        }
+        if (!tops.length) return
+        const shift = Math.round(innerHeight * pick('position').vh / 100 - Math.min(...tops.map((t) => t.top)))
+        for (const { box } of tops) {
+            if (box.getAttribute('data-dpd-shift') === String(shift)) continue
+            box.setAttribute('data-dpd-shift', String(shift))
+            box.style.setProperty('translate', `0 ${shift}px`, 'important')
         }
     }
 

@@ -115,7 +115,7 @@ The page keeps the look and components of Disney+'s own Subtitle Styling page in
 | Position | Height | **Low** / Middle / High |
 
 - **Defaults:** like Netflix. White sans-serif text, soft shadow, no background, close to the bottom of the picture.
-- **Position:** subtitles sit at the bottom of Disney+'s subtitle area. They drop close to the bottom edge while the controls are hidden, and move up out of the way when the controls appear. Subtitles that Disney+ deliberately places at the top (for example, translations of on-screen text) stay at the top: close to the top edge while the controls are hidden, and below the top controls when they appear.
+- **Position:** subtitles sit at the bottom of Disney+'s subtitle area. They drop close to the bottom edge while the controls are hidden, and move up out of the way when the controls appear. Subtitles that Disney+ deliberately places at the top (for example, translations of on-screen text) stay at the top. They keep the same distance from the top edge that the Position setting gives bottom subtitles from the bottom edge, and move below the top controls when those appear.
 - **Noto Sans / Noto Serif:** these fonts cover every script. The app only uses copies already installed on the PC and never downloads fonts; without them, the system fonts are used.
 - **Contrast:** shadows, outlines and the background always contrast with the text color. Light text gets black effects; black text gets white ones.
 - **One set of settings:** Disney+'s own subtitle style settings are fully replaced, so two sets never conflict.

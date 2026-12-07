@@ -5,13 +5,14 @@ using Microsoft.Web.WebView2.Core;
 namespace DisneyPlusDesktop;
 
 /// <summary>
-/// Which Disney+ web player SDK the page loads. Disney+'s site still asks for 2.2.5 (the stable one), while newer players
-/// are published on Disney+'s CDN ("latest" is 3.0.0, its rebuilt player). High quality comes first, then the newest:
+/// Which Disney+ web player SDK the page loads. Disney+'s site asks for its own version (3.0.1 since December 2026),
+/// while newer players may already be published on Disney+'s CDN as "latest". High quality comes first, then the newest:
 /// each page load starts a round in the background that finds out whether the newer players can play high quality,
 /// before the page asks for its player. A newer player is used only when the round has found it able to; until then, or
 /// when it isn't, the page gets the player it asked for. Nothing waits for the round and nothing is reloaded, so the
 /// choice is not noticeable, and nothing is remembered: the next page load runs its own round. Candidates, newest first:
-/// Disney+'s "latest" and 3.0.0, never older than the site's own, and only plain release numbers (no tagged builds).
+/// Disney+'s "latest" and 3.0.0, never older than the site's own (so 3.0.0 only counts while the site asks for an older
+/// one), and only plain release numbers (no tagged builds).
 /// As a safety net, a page whose newer player turns out unable to play high quality on this PC (see "player SDK" in
 /// player.js) is reloaded with an older one.
 /// The site's request for the player's entry module gets a one-line module of ours instead, not cached, that re-exports
