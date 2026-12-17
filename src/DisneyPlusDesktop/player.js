@@ -3070,7 +3070,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
             try {
                 if (notice) notice(id)
                 go()
-                while (performance.now() - since < 10000) {
+                while (performance.now() - since < 6000) {
                     await pause(50)
                     if (run !== episodeSwitch) return
                     if (playId() === id) {
@@ -3080,8 +3080,11 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                     }
                     if (performance.now() - since > 2000) return // the viewer went elsewhere
                     // Without the notice Disney+ has now left the player; nothing is playing any more, so go there again.
+                    // It is still closing the old player: going back at once often leaves the new one without a video.
                     if (again) break
                     again = true
+                    await pause(300)
+                    if (run !== episodeSwitch) return
                     go()
                 }
             } catch (e) { console.warn('[Disney+ Desktop] episode by a page load', e) }
