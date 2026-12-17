@@ -8,6 +8,10 @@ A Windows desktop app that wraps the Disney+ website (disneyplus.com) and adds:
 
 - Netflix-style subtitle styling
 - Playback speed
+- An episode picker in the player
+- An info card when the pointer rests on a title
+- Filters, sorting and search inside the watchlist and other lists
+- More titles per row in wide windows
 - Widescreen fill for 21:9 monitors
 - 1080p and 4K HDR playback where the PC supports it
 
@@ -50,6 +54,18 @@ This app is not made by or affiliated with Disney. It plays your own Disney+ sub
 | `F5` | Reload |
 | `F1` | Help: where everything is and the shortcuts, plus a quality hint when one applies |
 
+Disney+'s player has its own keys, which work here too. The `F1` help lists them as well:
+
+| Key in the player | Action |
+| --- | --- |
+| `Space` | Play / pause |
+| `←` `→` | Back / forward 10 seconds |
+| `↑` `↓` | Volume |
+| `M` | Mute |
+| `C` | Subtitles on / off |
+| `F` | Full screen |
+| `Shift+N` | Next episode |
+
 The same commands, plus **Settings**, are in the title-bar menu (right-click the title bar or press `Alt+Space`) and the right-click menu. The title bar always reads "Disney+", whatever page is open.
 
 `DisneyPlus.exe` (also on the Releases page, or `dist\DisneyPlus.exe` when you build it) is the same app as a single portable exe: it runs without installing and uses the same sign-in data.
@@ -66,7 +82,7 @@ Below it, the app adds these sections in the same style. Their changes apply imm
 | Subtitle Styling | Where to find it: it stays in the player's own Settings → Subtitle Styling page |
 | Widescreen fill | On / Off |
 | Disney+ Desktop | Version, **Check for updates automatically** and **Check for updates** |
-| Keyboard shortcuts | The list of shortcuts |
+| Keyboard shortcuts | The list of shortcuts, including the player's own keys |
 
 <p>
   <img src="docs/screenshots/settings-quality.png" alt="Settings page: Data Usage with what Automatic plays on this PC, and the environment check" width="400" align="top">
@@ -212,7 +228,28 @@ The speed button (gauge icon) sits to the left of Settings (⚙) at the bottom r
 - Choose with the mouse or the arrow keys.
 - Pitch is preserved and subtitles stay in sync.
 - The speed stays for the whole player session, including the next episode, and resets to 1x when you leave the player.
-- Only one panel is open at a time: opening the speed panel closes Disney+'s Settings menu.
+- Only one panel is open at a time: opening the speed panel closes Disney+'s Settings menu and the episode picker.
+
+## Episode picker
+
+While an episode plays, a button to the left of the speed button opens the list of episodes, without leaving the player.
+
+- Each episode shows its picture, number, title, length, a short synopsis and how far you've watched it. The one playing is marked.
+- Series with several seasons have a season menu at the top.
+- Picking an episode starts it where you left off. The playback speed and full screen stay as they are.
+- Arrow keys move through the list, `Enter` plays and `Esc` closes.
+- Films have no episode button.
+
+## Browsing
+
+- **Info card:** rest the pointer on a title for half a second. A card beside it shows the synopsis, year, running time or number of seasons, genres, age rating, director and cast. Everything comes from Disney+.
+- **List tools:** the watchlist, the search results and the Movies and Series categories have these above the titles:
+  - menus for type, genre and year
+  - an order: Disney+'s own, title, or year; in the watchlist also the order added
+  - a box that finds a title in the list (not in the search results, which have Disney+'s own box)
+
+  The app remembers your last choice for each kind of page. **Clear** goes back to Disney+'s list. Filtering or sorting needs the whole list, so a long one takes a moment to load.
+- **More titles per row:** Disney+ stops adding titles per row in windows wider than 1440 pixels and only makes them larger. Here they keep their size and more of them fit.
 
 ## Languages
 
@@ -229,7 +266,7 @@ The app's text follows the Disney+ UI language. It supports every UI language th
 
 - **Not included:** languages only offered by Disney+ Hotstar don't apply, because this app only works with disneyplus.com.
 - **Disney+'s own names:** names of Disney+ controls (for example "Settings" and "Subtitle Styling") use Disney+'s official wording from its public UI dictionary, including regional variants such as Latin American Spanish. Hints therefore match what the player shows.
-- **Right-to-left:** in Arabic and Hebrew, the hints and the speed panel run right to left, and the arrow keys follow the reading direction.
+- **Right-to-left:** in Arabic and Hebrew, the hints, the list tools, the info card and the player's panels run right to left, and the arrow keys follow the reading direction.
 - **Fonts:** subtitle fonts prefer the UI language's own fonts, for example Yu Gothic / Yu Mincho for Japanese and Leelawadee UI for Thai.
 - **Window text:** the title-bar menu, context menu and error dialogs follow the Windows display language instead, with the same set of languages.
 
@@ -280,7 +317,7 @@ Uninstalling keeps this folder, so reinstalling doesn't need a new sign-in. To s
 
 | File | Contents |
 | --- | --- |
-| `src\DisneyPlusDesktop\player.js` | Injected into the Disney+ page: subtitle styling, Settings page and Settings menu integration, environment check, widescreen fill, playback speed, high quality, quality labels, hints, translations |
+| `src\DisneyPlusDesktop\player.js` | Injected into the Disney+ page: subtitle styling, Settings page and Settings menu integration, environment check, widescreen fill, playback speed, episode picker, info card, list tools, cards per row, high quality, quality labels, hints, translations |
 | `src\DisneyPlusDesktop\MainForm.cs` | Window, WebView2, full screen, menus, shortcuts, saving settings |
 | `src\DisneyPlusDesktop\Strings.cs` | Window text in every supported language |
 | `src\DisneyPlusDesktop\Updater.cs` | Version, update check against GitHub releases, download and SHA-256 check, silent install |
@@ -300,9 +337,13 @@ Uninstalling keeps this folder, so reinstalling doesn't need a new sign-in. To s
   - The original form on the Subtitle Styling page (`<caption-settings-view>`) is hidden. A form built from Disney+'s own components replaces it: `caption-preview`, `captions-font-size`, `styled-radio-buttons`, `picker-dots` and `snap-slider`.
   - The main menu (`<main-settings-view>`) gets the Playback quality (status only) and Widescreen fill items.
 - **Controls:** Disney+ removes the whole control bar when idle. `Ctrl+Shift+S` first simulates a mouse move to bring it back, then opens Settings.
-- **Playback speed button:** Disney+'s player covers itself with a transparent click-to-pause layer (`<pointer-actions>`) that only lets clicks through where its controls are registered.
-  - The speed button registers the same way Disney+'s own buttons do: `ui-ptr-exclude-register` sent to the nearest `data-ui-ptr-scope` element.
-  - While the pointer is over the speed panel, the app passes that activity on to the player, so the controls and the panel don't hide mid-use.
+- **Speed and episode buttons:** Disney+'s player covers itself with a transparent click-to-pause layer (`<pointer-actions>`) that only lets clicks through where its controls are registered.
+  - The app's buttons register the same way Disney+'s own buttons do: `ui-ptr-exclude-register` sent to the nearest `data-ui-ptr-scope` element.
+  - While a panel is in use, the app passes that activity on to the player, so the controls and the panel don't hide mid-use.
+  - In full screen, the panels move into the full-screen element: Edge ignores clicks and keys outside it.
+- **Episode picker:** the series, its seasons and the watch progress come from Disney+'s explore API, with the same requests its series page makes, only when the picker is opened. Starting an episode uses the website's own router, as Disney+'s next-episode button does, so the page doesn't reload. If a Disney+ update changes that, the app opens the episode with a normal page load and keeps the speed.
+- **Info card and list tools:** they use the explore API answers the page has already loaded. The season count, director and cast are requested when a card is shown. The list tools only hide and reorder Disney+'s own cards with CSS.
+- **More titles per row:** Disney+'s rows take the number of cards from a CSS variable, which the app raises in windows wider than 1440 pixels.
 - **High quality:** the app wraps the Disney+ playback SDK's `createPlaybackSession` and decides the level there, once per video.
   - It passes the SDK's own configuration overrides (PlayReady recommendation flow, playlist filtering and resolution).
   - It declares the formats this PC actually decodes.
