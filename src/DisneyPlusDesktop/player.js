@@ -1348,6 +1348,99 @@
     }
     for (const [code, table] of Object.entries(I18N_PAGE)) Object.assign(I18N[code], table)
 
+    // Texts of the browsing features: the info card, the list tools and the episode picker. Running times are Disney+'s
+    // official wording.
+    const I18N_BROWSE = {
+        en: {
+            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m',
+        },
+        'zh-Hant': {
+            runtimeHours: '{h} 小時 {m} 分鐘', runtimeMinutes: '{m} 分鐘',
+        },
+        'zh-Hans': {
+            runtimeHours: '{h} 小时 {m} 分钟', runtimeMinutes: '{m} 分钟',
+        },
+        ja: {
+            runtimeHours: '{h}時間{m}分', runtimeMinutes: '{m}分',
+        },
+        ko: {
+            runtimeHours: '{h}시간 {m}분', runtimeMinutes: '{m}분',
+        },
+        es: {
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+        },
+        fr: {
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+        },
+        de: {
+            runtimeHours: '{h} Std., {m} Min.', runtimeMinutes: '{m} Min.',
+        },
+        it: {
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+        },
+        'pt-BR': {
+            runtimeHours: '{h}h{m}min', runtimeMinutes: '{m}min',
+        },
+        'pt-PT': {
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+        },
+        nl: {
+            runtimeHours: '{h} u {m} min', runtimeMinutes: '{m} min',
+        },
+        pl: {
+            runtimeHours: '{h} godz. {m} min', runtimeMinutes: '{m} min',
+        },
+        tr: {
+            runtimeHours: '{h} sa {m} dk', runtimeMinutes: '{m} dk',
+        },
+        sv: {
+            runtimeHours: '{h} tim {m} min', runtimeMinutes: '{m} min',
+        },
+        da: {
+            runtimeHours: '{h}t {m}m', runtimeMinutes: '{m}m',
+        },
+        no: {
+            runtimeHours: '{h} t {m} m', runtimeMinutes: '{m} m',
+        },
+        fi: {
+            runtimeHours: '{h} t {m} min', runtimeMinutes: '{m} min',
+        },
+        cs: {
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+        },
+        sk: {
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+        },
+        hu: {
+            runtimeHours: '{h} óra {m} perc', runtimeMinutes: '{m} perc',
+        },
+        ro: {
+            runtimeHours: '{h}h {m} min.', runtimeMinutes: '{m} min.',
+        },
+        hr: {
+            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m',
+        },
+        el: {
+            runtimeHours: '{h} ώ. {m} λ.', runtimeMinutes: '{m} λ.',
+        },
+        th: {
+            runtimeHours: '{h} ชม. {m} นาที', runtimeMinutes: '{m} นาที',
+        },
+        id: {
+            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m}m',
+        },
+        ms: {
+            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m} m',
+        },
+        ar: {
+            runtimeHours: '{h} س {m} د', runtimeMinutes: '{m} د',
+        },
+        he: {
+            runtimeHours: '{h}ש\' {m}ד\'', runtimeMinutes: '{m} דקות',
+        },
+    }
+    for (const [code, table] of Object.entries(I18N_BROWSE)) Object.assign(I18N[code], table)
+
     // Disney+'s own names where a region words them differently from the main language.
     const REGIONAL = {
         'es-419': {
@@ -2772,6 +2865,7 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         const walk = (node, short) => {
             if (!node || typeof node !== 'object') return
             if (Array.isArray(node)) { for (const item of node) walk(item, false); return }
+            if (node.visuals && node.visuals.title && typeof node.id === 'string' && Array.isArray(node.actions)) safely(rememberTitle, node)
             for (const [key, value] of Object.entries(node)) {
                 if (key === 'audioVisual' && value && Array.isArray(value.flags)) {
                     lists.push([value, short])
@@ -2784,6 +2878,62 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         walk(json, false)
         for (const [audioVisual, short] of lists) audioVisual.flags = relabelFlags(audioVisual.flags, short, tier, hdLabel || HD_LABEL)
         return lists.length > 0
+    }
+
+    // What Disney+'s pages already know about the titles they show, by the id their cards carry (data-item-id).
+    const titles = new Map()
+    const MAX_TITLES = 6000
+
+    function rememberTitle(item) {
+        const v = item.visuals
+        const meta = v.metastringParts || {}
+        const entity = (item.actions.find((a) => a && a.type === 'browse' && /^entity-/.test(a.pageId || '')) || {}).pageId
+        if (!entity) return // a collection, an episode, a trailer …
+        const years = meta.releaseYearRange || {}
+        const about = v.description || {}
+        titles.delete(item.id)
+        titles.set(item.id, {
+            entity, title: v.title,
+            episode: v.episodeTitle ? v.fullEpisodeTitle || v.episodeTitle : '',
+            description: about.medium || about.full || about.brief || '',
+            genres: (meta.genres && meta.genres.values) || [],
+            rating: (meta.ratingInfo && meta.ratingInfo.rating && meta.ratingInfo.rating.text) || '',
+            year: years.startYear || '', endYear: years.endYear || '',
+            runtimeMs: (meta.runtime && meta.runtime.runtimeMs) || 0,
+            seasons: meta.seasonsAvailable || '',
+        })
+        if (titles.size > MAX_TITLES) titles.delete(titles.keys().next().value)
+    }
+
+    // Ask Disney+'s own page API for more about a title, the way its web app does: same address and headers.
+    let explore = null // { base, headers } of the web app's latest request
+
+    async function exploreGet(path) {
+        if (!explore) return null
+        const response = await nativeFetch.call(window, explore.base + path, { headers: { ...explore.headers, 'x-request-id': crypto.randomUUID() } })
+        return response.ok ? response.json() : null
+    }
+
+    // Season count, director and cast of a title (Disney+'s details page without its lists), asked for once.
+    const titleDetails = new Map() // entity → promise of { seasons, credits: [{ heading, names }] } or null
+
+    function loadTitleDetails(entity) {
+        if (!titleDetails.has(entity)) {
+            titleDetails.set(entity, exploreGet(`page/${entity}?disableSmartFocus=true&enhancedContainersLimit=0&limit=1`).then((json) => {
+                const page = json && json.data && json.data.page
+                if (!page) return null
+                const details = (page.containers || []).find((c) => c && c.type === 'details')
+                const credits = ((details && details.visuals && details.visuals.credits) || [])
+                    .map((c) => ({ heading: c.heading || '', names: (c.items || []).map((i) => i && i.displayText).filter(Boolean) }))
+                    .filter((c) => c.heading && c.names.length)
+                const meta = (page.visuals && page.visuals.metastringParts) || {}
+                return { seasons: meta.seasonsAvailable || '', credits }
+            }).catch(() => null).then((found) => {
+                if (!found) titleDetails.delete(entity) // e.g. offline: ask again next time
+                return found
+            }))
+        }
+        return titleDetails.get(entity)
     }
 
     // The web app reads explore responses through XHR; hand it the relabelled data whichever way it reads.
@@ -2827,7 +2977,7 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
     const nativeXhrSend = XMLHttpRequest.prototype.send
     XMLHttpRequest.prototype.open = function (method, url, ...rest) {
         if (!this.__dpdExplore && String(method).toUpperCase() === 'GET' && EXPLORE_URL.test(String(url))) {
-            this.__dpdExplore = true
+            this.__dpdExplore = { base: EXPLORE_URL.exec(String(url))[0], headers: {} }
             safely(relabelXhr, this)
         }
         const post = String(method).toUpperCase() === 'POST'
@@ -2840,7 +2990,13 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         }
         return nativeXhrOpen.call(this, method, this.__dpdPlayback ? hqRequestUrl(String(url)) : url, ...rest)
     }
+    const nativeSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader
+    XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
+        if (this.__dpdExplore) this.__dpdExplore.headers[String(name).toLowerCase()] = String(value)
+        return nativeSetRequestHeader.apply(this, arguments)
+    }
     XMLHttpRequest.prototype.send = function (body) {
+        if (this.__dpdExplore) explore = this.__dpdExplore
         return nativeXhrSend.call(this, this.__dpdPlayback ? hqRequestBody(body) : body)
     }
 
@@ -3632,6 +3788,114 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
             for (const node of change.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) fitRows(node, false)
     }).observe(document, { childList: true, subtree: true })
 
+    // ------------------------------------------------------------------ info card on hover
+    //
+    // Resting the pointer on a title's card shows its synopsis, year, running time or seasons, genres, rating, director
+    // and cast beside it. All of it comes from Disney+: what the page has already loaded at once, the season count and
+    // the people from the title's details, asked for only now and kept.
+
+    const INFO_DELAY_MS = 500
+    const INFO_CSS = `
+:host { position: fixed; z-index: 2147483000; width: 350px; pointer-events: none; opacity: 0; transition: opacity .14s ease; }
+:host([data-shown]) { opacity: 1; }
+* { box-sizing: border-box; margin: 0; }
+.card { padding: 18px 20px 20px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; background: #1b1c23; color: #f9f9f9;
+  box-shadow: 0 12px 36px rgba(0,0,0,.6); }
+h3 { font-size: 18px; line-height: 25px; font-weight: 700; }
+p { font-size: 14px; line-height: 21px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 8px; color: #cacaca; }
+.rating { padding: 0 6px; border-radius: 4px; background: rgba(255,255,255,.16); color: #f9f9f9; font-size: 12px; font-weight: 700; line-height: 19px; }
+.genres { margin-top: 4px; color: #cacaca; }
+.episode { margin-top: 12px; font-weight: 700; }
+.about { margin-top: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; white-space: pre-line; }
+.episode + .about { margin-top: 4px; }
+.people { margin-top: 12px; }
+.people p { color: #cacaca; }
+.people p + p { margin-top: 4px; }
+.people b { color: #f9f9f9; font-weight: 600; }`
+
+    let infoHost = null
+    let infoRoot = null
+    let infoCard = null // the Disney+ card the pointer is on
+    let infoTimer = 0
+
+    function runtimeText(ms) {
+        const minutes = Math.max(1, Math.round(ms / 60000))
+        const h = Math.floor(minutes / 60)
+        return h ? t('runtimeHours', { h, m: minutes % 60 }) : t('runtimeMinutes', { m: minutes })
+    }
+
+    const listText = (names) => names.join({ zh: '、', ja: '、', ar: '، ' }[lang().slice(0, 2)] || ', ')
+
+    function renderInfo(info, details) {
+        const years = info.endYear && info.endYear !== info.year ? `${info.year} – ${info.endYear}` : info.year
+        const length = info.runtimeMs ? runtimeText(info.runtimeMs) : info.seasons || (details && details.seasons) || ''
+        const facts = [years, length].filter(Boolean).map(html).join(' • ')
+        infoRoot.innerHTML = `<style>${INFO_CSS}</style><div class="card"><h3>${html(info.title)}</h3>` +
+            (info.rating || facts ? `<p class="meta">${info.rating ? `<span class="rating">${html(info.rating)}</span>` : ''}<span>${facts}</span></p>` : '') +
+            (info.genres.length ? `<p class="genres">${html(listText(info.genres))}</p>` : '') +
+            (info.episode ? `<p class="episode">${html(info.episode)}</p>` : '') +
+            (info.description ? `<p class="about">${html(info.description)}</p>` : '') +
+            (details && details.credits.length
+                ? `<div class="people">${details.credits.slice(0, 3).map((c) => `<p>${html(c.heading)} <b>${html(listText(c.names.slice(0, 6)))}</b></p>`).join('')}</div>`
+                : '') + '</div>'
+    }
+
+    // Beside the card, on the side with more room, and inside the window.
+    function placeInfo() {
+        const r = infoCard.getBoundingClientRect()
+        const w = infoHost.offsetWidth
+        const h = infoHost.offsetHeight
+        const after = innerWidth - r.right
+        let left = after >= w + 20 || after >= r.left ? r.right + 8 : r.left - w - 8
+        left = Math.min(Math.max(12, left), innerWidth - w - 12)
+        const top = Math.max(12, Math.min(r.top + 10, innerHeight - h - 12))
+        infoHost.style.left = `${Math.round(left)}px`
+        infoHost.style.top = `${Math.round(top)}px`
+    }
+
+    function showInfo(card, info) {
+        if (card !== infoCard || !card.isConnected || inPlayer() || document.visibilityState !== 'visible') return
+        if (!infoHost) {
+            infoHost = document.createElement('div')
+            infoHost.className = 'dpd-info'
+            infoHost.setAttribute('aria-hidden', 'true') // the card's own label and its details page say the same
+            infoRoot = infoHost.attachShadow({ mode: 'open' })
+        }
+        if (!infoHost.isConnected) document.body.appendChild(infoHost)
+        infoHost.dir = uiDir()
+        renderInfo(info, null)
+        placeInfo()
+        infoHost.setAttribute('data-shown', '')
+        loadTitleDetails(info.entity).then((details) => {
+            if (!details || card !== infoCard || !infoHost.hasAttribute('data-shown')) return
+            renderInfo(info, details)
+            placeInfo()
+        })
+    }
+
+    function hideInfo() {
+        clearTimeout(infoTimer)
+        infoCard = null
+        if (infoHost) infoHost.removeAttribute('data-shown')
+    }
+
+    addEventListener('pointerover', (e) => {
+        const card = e.pointerType === 'mouse' && e.target instanceof Element && e.target.closest('a[data-item-id], [data-testid="cw-set-item-metadata"]')
+        if ((card || null) === infoCard) return
+        hideInfo()
+        if (!card || inPlayer()) return
+        // "Continue watching" has the title's text in a second link under its picture.
+        const picture = card.dataset.itemId ? card : card.parentElement && card.parentElement.querySelector('a[data-item-id]')
+        const info = picture && titles.get(picture.dataset.itemId)
+        // Not for the large pictures at the top of the home page, which say all this themselves.
+        if (!info || card.closest('[data-set-style="hero_carousel"]') || card.offsetWidth > innerWidth / 2) return
+        infoCard = card
+        infoTimer = setTimeout(() => safely(showInfo, card, info), INFO_DELAY_MS)
+    }, true)
+    for (const type of ['pointerdown', 'keydown', 'scroll', 'blur', 'wheel']) addEventListener(type, hideInfo, { capture: true, passive: true })
+    document.addEventListener('mouseleave', hideInfo)
+
     // ------------------------------------------------------------------ state changes
 
     // Each feature runs on its own, so a failure in one (e.g. after a Disney+ update) never stops the others.
@@ -3658,6 +3922,7 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
         safely(watchSessionLog)
         safely(enhanceSettingsPage)
         if (!inPlayer()) safely(fitRows, document, true)
+        if (infoCard && (!infoCard.isConnected || inPlayer())) hideInfo()
     }
 
     function commit() {
