@@ -3467,6 +3467,171 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
         scrollToPendingSection()
     }
 
+    // ------------------------------------------------------------------ more cards per row in wide windows
+    //
+    // Disney+ adds cards per row up to a 1440 px wide window; in wider ones the same few cards just keep growing. Its
+    // rows and grids take the number of cards from a CSS variable in their element's inline style (the variable's name
+    // changes with Disney+'s builds, so it is found by its value). In a wider window we raise that number, so the cards
+    // keep the size they have at 1440 px. Disney+'s own code still counts its original number, so for the cards we add:
+    //  • an arrow click moves by the whole visible page (Disney+ would move by its own number),
+    //  • the right arrow is hidden when nothing is left to show,
+    //  • the added cards on screen can be reached with Tab and by screen readers.
+
+    const ROW_REFERENCE_WIDTH = 1440
+    const ROWS = 'section[data-set-style] div[style*="--"]'
+    const ROW_SHELF = '[data-testid="set-shelf"], [data-testid="hero-inline-set-shelf"]'
+    const ROW_CARD = '[data-testid^="set-shelf-item"]'
+    const rowInfo = new WeakMap() // row element → { name, kind, base: Disney+'s number, applied: ours, seen }
+    // What a window is wider than the cards of a full-width row, by kind of row; measured again on every page.
+    const rowMargin = { shelf: 135, grid: 135, inline: 462 }
+
+    // { name, count, kind } of the element's cards-per-row variable, or null when it is something else.
+    function rowVariable(el) {
+        const names = [...el.style].filter((n) => n.startsWith('--'))
+        const values = names.map((n) => el.style.getPropertyValue(n).trim())
+        if (!/^\d{1,2}$/.test(values[0] || '')) return null
+        const grid = el.dataset.testid === 'set-grid'
+        if (!grid && !/^\([\d.]+ \/ [\d.]+\)$/.test(values[1] || '')) return null
+        return { name: names[0], count: Number(values[0]), kind: grid ? 'grid' : names.length > 2 ? 'inline' : 'shelf' }
+    }
+
+    function cardsPerRow(info, el) {
+        if (innerWidth <= ROW_REFERENCE_WIDTH) return info.base
+        const atReference = ROW_REFERENCE_WIDTH - rowMargin[info.kind]
+        if (atReference < 600) return info.base // not a row across the window
+        // A little slack, so a card may be up to about 1% smaller rather than one fewer per row.
+        let count = Math.floor(info.base * (innerWidth - rowMargin[info.kind]) / atReference + 0.12)
+        if (info.kind !== 'grid') {
+            // Disney+'s endless rows repeat the first cards after the last one, two of its own pages of them: never show
+            // more than that, nor a card and its repeat side by side.
+            count = Math.min(count, info.base * 2 - 1)
+            if (el.querySelector('[data-testid="set-shelf-item-clone"]'))
+                count = Math.min(count, el.querySelectorAll(`${ROW_CARD}:not([data-testid="set-shelf-item-clone"])`).length)
+        }
+        return Math.max(info.base, count)
+    }
+
+    // measure: only from the tick. A new row is fitted before it is first drawn, without measuring it, or Disney+'s
+    // width transition would run.
+    function fitRow(el, measure) {
+        const found = rowVariable(el)
+        if (!found) return
+        const set = el.closest('section[data-set-style]').dataset.setStyle
+        if (set === 'brand') return // as many cards as there are brands
+        let info = rowInfo.get(el)
+        if (!info || found.count !== info.applied) { // new, or Disney+ changed its own number (window resized)
+            info = { ...found, base: found.count, applied: found.count, seen: '' }
+            rowInfo.set(el, info)
+        }
+        if (measure && el.offsetWidth) {
+            const margin = innerWidth - el.offsetWidth + (info.kind === 'shelf' ? 130 : info.kind === 'grid' ? -2 : 0)
+            if (margin > 0 && margin < innerWidth) rowMargin[info.kind] = margin
+        }
+        const count = cardsPerRow(info, el)
+        if (count !== info.applied) {
+            info.applied = count
+            el.style.setProperty(info.name, String(count))
+        }
+        if (measure && info.kind !== 'grid') refreshRow(el, info)
+    }
+
+    function refreshRow(el, info) {
+        const shelf = el.querySelector(ROW_SHELF)
+        const box = el.getBoundingClientRect()
+        if (!shelf || !box.width || box.bottom < 0 || box.top > innerHeight) return
+        const seen = [shelf.scrollLeft, info.applied, shelf.childElementCount, innerWidth].join()
+        if (seen === info.seen) return
+        info.seen = seen
+        const raised = info.applied > info.base
+        const left = shelf.scrollWidth - shelf.clientWidth - Math.abs(shelf.scrollLeft)
+        const atEnd = raised && left < 2 && !shelf.querySelector('[data-testid="set-shelf-item-clone"]')
+        const next = el.querySelector(':scope > [data-testid="arrow-right"]')
+        if (next) next.style.visibility = atEnd ? 'hidden' : ''
+        const area = shelf.getBoundingClientRect()
+        for (const card of shelf.querySelectorAll(ROW_CARD)) {
+            const r = card.getBoundingClientRect()
+            const middle = r.left + r.width / 2
+            // The outer cards only peek in at the window's edges.
+            const shown = raised && r.width > 0 && middle > area.left + r.width / 2 && middle < area.right - r.width / 2
+            const links = [...card.querySelectorAll('a[data-item-id]')]
+            if (shown && (card.getAttribute('aria-hidden') === 'true' || links.some((a) => a.tabIndex < 0))) {
+                card.setAttribute('aria-hidden', 'false')
+                card.dataset.dpdShown = ''
+                for (const a of links) a.tabIndex = 0
+            } else if (!shown && 'dpdShown' in card.dataset) {
+                delete card.dataset.dpdShown
+                card.setAttribute('aria-hidden', 'true')
+                for (const a of links) a.tabIndex = -1
+            }
+        }
+    }
+
+    // Move by one visible page, with Disney+'s own timing. At the end of an endless row Disney+ jumps back by the length
+    // of the row while it scrolls (the repeated cards look the same), which moves our position along.
+    const ROW_PAGE_MS = 900
+    let rowMove = null
+
+    function pageRow(shelf, count, forward) {
+        if (rowMove) rowMove.finish()
+        const card = shelf.querySelector(ROW_CARD)
+        const width = card ? card.getBoundingClientRect().width : 0
+        if (!width) return
+        const sign = getComputedStyle(shelf).direction === 'rtl' ? -1 : 1
+        const endless = !!shelf.querySelector('[data-testid="set-shelf-item-clone"]')
+        const from = Math.abs(shelf.scrollLeft)
+        let to = Math.round(from / width) * width + (forward ? count : -count) * width
+        if (!endless || !forward) to = Math.min(Math.max(0, to), shelf.scrollWidth - shelf.clientWidth)
+        const start = performance.now()
+        let jumped = 0
+        let last = from
+        const at = (position) => {
+            const now = Math.abs(shelf.scrollLeft)
+            if (Math.abs(now - last) > width / 2) jumped += now - last
+            shelf.scrollLeft = sign * (position + jumped)
+            last = Math.abs(shelf.scrollLeft)
+        }
+        const move = rowMove = {
+            finish() { rowMove = null; at(to) },
+        }
+        const frame = (now) => {
+            if (rowMove !== move) return
+            const part = Math.min(1, Math.max(0, (now - start) / ROW_PAGE_MS))
+            if (part >= 1 || !shelf.isConnected) { move.finish(); return }
+            at(from + (to - from) * (1 - (1 - part) ** 3))
+            requestAnimationFrame(frame)
+        }
+        requestAnimationFrame(frame)
+    }
+
+    addEventListener('click', (e) => {
+        const arrow = e.target instanceof Element && e.target.closest('[data-testid="arrow-left"], [data-testid="arrow-right"]')
+        const info = arrow && rowInfo.get(arrow.parentElement)
+        if (!info || info.kind !== 'shelf' || info.applied <= info.base || arrow.getAttribute('aria-disabled') === 'true') return
+        const shelf = arrow.parentElement.querySelector(ROW_SHELF)
+        if (!shelf) return
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        safely(pageRow, shelf, info.applied, arrow.dataset.testid === 'arrow-right')
+    }, true)
+
+    document.addEventListener('scroll', (e) => {
+        const el = e.target instanceof Element && e.target.matches(ROW_SHELF) && e.target.closest('div[style*="--"]')
+        const info = el && rowInfo.get(el)
+        if (!info || info.waiting) return
+        info.waiting = setTimeout(() => { info.waiting = 0; safely(refreshRow, el, info) }, 150)
+    }, { capture: true, passive: true })
+
+    function fitRows(root, measure) {
+        if (root.matches && root.matches(ROWS)) safely(fitRow, root, measure)
+        for (const el of root.querySelectorAll(ROWS)) safely(fitRow, el, measure)
+    }
+
+    new MutationObserver((changes) => {
+        if (innerWidth <= ROW_REFERENCE_WIDTH || inPlayer()) return
+        for (const change of changes)
+            for (const node of change.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) fitRows(node, false)
+    }).observe(document, { childList: true, subtree: true })
+
     // ------------------------------------------------------------------ state changes
 
     // Each feature runs on its own, so a failure in one (e.g. after a Disney+ update) never stops the others.
@@ -3492,6 +3657,7 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
         safely(prunePointerHoles)
         safely(watchSessionLog)
         safely(enhanceSettingsPage)
+        if (!inPlayer()) safely(fitRows, document, true)
     }
 
     function commit() {
