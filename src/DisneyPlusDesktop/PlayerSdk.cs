@@ -5,13 +5,13 @@ using Microsoft.Web.WebView2.Core;
 namespace DisneyPlusDesktop;
 
 /// <summary>
-/// Which Disney+ web player SDK the page loads. Disney+'s site asks for its own version (3.0.1 since December 2026),
+/// Which Disney+ web player SDK the page loads. Disney+'s site asks for its own version (3.2.0 since December 2026),
 /// while newer players may already be published on Disney+'s CDN as "latest". High quality comes first, then the newest:
 /// each page load starts a round in the background that finds out whether the newer players can play high quality,
 /// before the page asks for its player. A newer player is used only when the round has found it able to; until then, or
 /// when it isn't, the page gets the player it asked for. Nothing waits for the round and nothing is reloaded, so the
 /// choice is not noticeable, and nothing is remembered: the next page load runs its own round. Candidates, newest first:
-/// Disney+'s "latest" and 3.0.0, never older than the site's own (so 3.0.0 only counts while the site asks for an older
+/// Disney+'s "latest" and 3.2.0, never older than the site's own (so 3.2.0 only counts while the site asks for an older
 /// one), and only plain release numbers (no tagged builds).
 /// As a safety net, a page whose newer player turns out unable to play high quality on this PC (see "player SDK" in
 /// player.js) is reloaded with an older one.
@@ -27,7 +27,7 @@ internal sealed class PlayerSdk
     private const string Entry = "/dist/remote/index.js";
     // On the entry our module imports, so that request goes to Disney+ untouched (the path decides where chunks load from).
     private const string ImportMark = "?dpd";
-    internal static readonly Version Baseline = new(3, 0, 0);
+    internal static readonly Version Baseline = new(3, 2, 0);
     private static readonly TimeSpan LatestRefresh = TimeSpan.FromHours(6);
     private static readonly TimeSpan RoundRefresh = TimeSpan.FromMinutes(5);
     // Disney+'s player configuration: where the player looks up which playback SDK to load.
@@ -282,7 +282,7 @@ internal sealed class PlayerSdk
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
         {
-            // Offline or changed format: 3.0.0 and the site's own player remain the candidates.
+            // Offline or changed format: 3.2.0 and the site's own player remain the candidates.
         }
     }
 }

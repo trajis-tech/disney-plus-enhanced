@@ -273,7 +273,7 @@ Uninstalling keeps this folder, so reinstalling doesn't need a new sign-in. To s
 .\build.ps1
 ```
 
-- Needs the .NET 10 SDK. Outputs the portable `dist\DisneyPlus.exe`.
+- Needs the .NET SDK 10.0.405 or newer. Outputs the portable `dist\DisneyPlus.exe`.
 - With Inno Setup 6 installed (`winget install JRSoftware.InnoSetup`), also outputs the installer `dist\DisneyPlus-Setup.exe`.
 - The version comes from `<Version>` in `DisneyPlusDesktop.csproj`. Raise it for every release: the updater only offers a release with a higher version.
 - Publish the release with the tag `v<version>` and both files attached under these exact names. The "latest" download links and the updater rely on them.
@@ -289,7 +289,7 @@ Uninstalling keeps this folder, so reinstalling doesn't need a new sign-in. To s
 
 ### Implementation notes
 
-- **Web player SDK: the newest one, high quality first.** Disney+'s site still loads its web player SDK 2.2.5, while newer players are published on Disney+'s server ("latest" is 3.0.0, Disney+'s rebuilt player). The app uses the newest one that can play high quality: Disney+'s "latest" or 3.0.0, never older than what the site asks for.
+- **Web player SDK: the newest one, high quality first.** Disney+'s site asks for its own version of the web player SDK (3.2.0 in December 2026), and newer players may already be published on Disney+'s server as "latest". The app uses the newest one that can play high quality: Disney+'s "latest" or 3.2.0, never older than what the site asks for.
   - **Checked in the background.** Each time the page loads, the app looks up, the way the newer players do, which playback SDK they would use, and checks that it has the settings the high-quality feature uses. When the site then asks for its player, it gets the newest one that passed. If none passed, or the check isn't finished, it gets its own player. Nothing waits and nothing reloads.
   - **Nothing is remembered.** The next page load checks again.
   - **Safety net.** If this PC would play high quality and the newer player turns out unable to after all, the app reloads the page once with an older one. It checks the playback SDK the player really loaded, and at the first licence request that the licence comes from PlayReady.

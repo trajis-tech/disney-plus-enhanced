@@ -275,7 +275,7 @@ copy(JSON.stringify(__dpd.qualityInfo(), null, 1))
 .\build.ps1
 ```
 
-- 需要 .NET 10 SDK，會輸出可攜版 `dist\DisneyPlus.exe`。
+- 需要 .NET SDK 10.0.405 或更新版本，會輸出可攜版 `dist\DisneyPlus.exe`。
 - 若已安裝 Inno Setup 6（`winget install JRSoftware.InnoSetup`），也會輸出安裝程式 `dist\DisneyPlus-Setup.exe`。
 - 版本號來自 `DisneyPlusDesktop.csproj` 的 `<Version>`。每次發佈都要調高版本號，更新功能只會提供版本號更高的發行版。
 - 發行版的標籤請用 `v<版本號>`，並以上述的固定檔名附上兩個檔案。「最新版」下載連結和更新功能都依賴這兩個檔名。
@@ -291,7 +291,7 @@ copy(JSON.stringify(__dpd.qualityInfo(), null, 1))
 
 ### 實作說明
 
-- **網頁播放器 SDK：用最新的，但高畫質優先。** Disney+ 網站目前載入的是網頁播放器 SDK 2.2.5，Disney+ 伺服器上則有更新的版本（「latest」是 3.0.0，Disney+ 重新打造的播放器）。程式會用支援高畫質的最新版本：Disney+ 的「latest」或 3.0.0，且不會比網站要求的版本舊。
+- **網頁播放器 SDK：用最新的，但高畫質優先。** Disney+ 網站會指定自己的網頁播放器 SDK 版本（2026 年 12 月是 3.2.0），Disney+ 伺服器上則可能已有更新的版本（「latest」）。程式會用支援高畫質的最新版本：Disney+ 的「latest」或 3.2.0，且不會比網站要求的版本舊。
   - **背景檢查：** 每次載入頁面，程式都會用新版播放器的查詢方式，查出它會用哪個播放 SDK，並確認該 SDK 具備高畫質功能用到的設定。等網站要載入播放器時，就給它通過檢查的最新版本；沒有版本通過，或檢查還沒完成，就給網站原本的播放器。不會等待，也不會重新載入。
   - **不留記憶：** 下次載入頁面時，會重新檢查。
   - **最後防線：** 如果這台電腦會播高畫質，而新版播放器載入後才發現做不到，程式會改用較舊的播放器，把頁面重新載入一次。檢查的是播放器實際載入的播放 SDK，以及第一次授權請求時，授權是否來自 PlayReady。

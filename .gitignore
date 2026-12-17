@@ -3,6 +3,9 @@ bin/
 obj/
 dist/
 
+# Project-local .NET SDK (see global.json)
+.dotnet/
+
 # Reference material only (third-party browser extensions), not part of this app
 extensions/
 *.zip
