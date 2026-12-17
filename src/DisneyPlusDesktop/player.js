@@ -3225,6 +3225,10 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         return {
             engine: {
                 drmKeySystem: 'PLAYREADY', drmPlayReadyRecommendationFlow: true, drmWidevineHdcpCheckEnabled: false,
+                // A video that starts at its beginning has a short intro first that isn't encrypted. With hardware
+                // PlayReady already attached, Edge never shows it, and the player gives up on it only after 15 s.
+                // So PlayReady is attached when the first encrypted part comes.
+                drmDeferSetMediaKeysUntilCreateKeySession: true,
                 allowSeamlessSwitch: false, allowMediaSourceReuse: false,
             },
             session: {
@@ -3694,7 +3698,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         if (HARDWARE_DRM_ERRORS.test(error.message || '')) hqTrouble(`hardware DRM output protection failed: ${text}`, 'output')
     }
 
-    // Watch the session. It works once the picture actually advances (or is decoded and paused by the user).
+    // Watch the session. It works once the encrypted picture actually advances (or is decoded and paused by the user);
+    // the intro before it isn't encrypted, so it says nothing about that, but time spent showing it isn't waiting.
     // Trouble the player handles itself is in hqTrouble. The session has failed on a media error that lasts 8 s,
     // when no picture comes after 45 s of actually trying to play, or when the player renews licences in a loop.
     // Waiting that isn't a failure doesn't count: a paused player, an "up next" card, a "still watching?"
@@ -3712,6 +3717,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         hq.since = Date.now()
         hq.diag = level ? { level, started: Date.now(), sourceBuffers: [], keyStatuses: [], mediaErrors: [] } : null
         if (!level) return
+        let source = null
         let firstTime = null
         let pausedSince = 0
         let errorSince = 0
@@ -3735,13 +3741,18 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                 return
             }
             errorSince = 0
+            if (v && v.src !== source) { source = v.src; firstTime = null; pausedSince = 0 } // the intro, then the video itself
             if (v && v.readyState >= 2 && v.videoHeight > 0) {
                 if (firstTime === null) firstTime = v.currentTime
                 pausedSince = v.paused ? pausedSince || now : 0
                 if (v.currentTime - firstTime >= 2 || (pausedSince && now - pausedSince > 5000)) {
-                    hq.height = v.videoHeight
-                    clearInterval(hq.timer)
-                    return
+                    if (hq.keyUsable && v.mediaKeys) {
+                        hq.height = v.videoHeight
+                        clearInterval(hq.timer)
+                        return
+                    }
+                    firstTime = v.currentTime
+                    waited = 0
                 }
             }
             // A key session that never gets a usable key can't play, and the player then stays paused (so it isn't
