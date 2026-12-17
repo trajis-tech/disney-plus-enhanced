@@ -1352,91 +1352,152 @@
     // official wording.
     const I18N_BROWSE = {
         en: {
-            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m',
+            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m', typeMovies: 'Movies', typeSeries: 'Series', listComma: ', ', anyType: 'Movies & series', anyGenre: 'All genres', anyYear: 'All years',
+            sortBy: 'Sort by', sortDefault: 'Disney+ order', sortAdded: 'Order added', sortAddedBack: 'Order added, reversed', sortTitle: 'Title', sortNewest: 'Year, newest first',
+            sortOldest: 'Year, oldest first', findInList: 'Find in this list', listNone: 'No titles match.', listClear: 'Clear',
         },
         'zh-Hant': {
-            runtimeHours: '{h} 小時 {m} 分鐘', runtimeMinutes: '{m} 分鐘',
+            runtimeHours: '{h} 小時 {m} 分鐘', runtimeMinutes: '{m} 分鐘', typeMovies: '電影', typeSeries: '影集', listComma: '、', anyType: '電影和影集', anyGenre: '所有類別', anyYear: '所有年份', sortBy: '排序',
+            sortDefault: 'Disney+ 預設順序', sortAdded: '加入順序', sortAddedBack: '加入順序（反向）', sortTitle: '片名', sortNewest: '年份（新到舊）', sortOldest: '年份（舊到新）', findInList: '在清單中尋找', listNone: '沒有符合的影片。',
+            listClear: '清除',
         },
         'zh-Hans': {
-            runtimeHours: '{h} 小时 {m} 分钟', runtimeMinutes: '{m} 分钟',
+            runtimeHours: '{h} 小时 {m} 分钟', runtimeMinutes: '{m} 分钟', typeMovies: '电影', typeSeries: '剧集', listComma: '，', anyType: '电影和剧集', anyGenre: '所有类别', anyYear: '所有年份', sortBy: '排序',
+            sortDefault: 'Disney+ 默认顺序', sortAdded: '添加顺序', sortAddedBack: '添加顺序（反向）', sortTitle: '片名', sortNewest: '年份（新到旧）', sortOldest: '年份（旧到新）', findInList: '在列表中查找', listNone: '没有符合的影片。',
+            listClear: '清除',
         },
         ja: {
-            runtimeHours: '{h}時間{m}分', runtimeMinutes: '{m}分',
+            runtimeHours: '{h}時間{m}分', runtimeMinutes: '{m}分', typeMovies: '映画', typeSeries: 'シリーズ', listComma: '、', anyType: '映画とシリーズ', anyGenre: 'すべてのジャンル', anyYear: 'すべての年', sortBy: '並べ替え',
+            sortDefault: 'Disney+の表示順', sortAdded: '追加順', sortAddedBack: '追加順（逆）', sortTitle: 'タイトル順', sortNewest: '年が新しい順', sortOldest: '年が古い順', findInList: 'リスト内を検索', listNone: '該当する作品はありません。',
+            listClear: 'クリア',
         },
         ko: {
-            runtimeHours: '{h}시간 {m}분', runtimeMinutes: '{m}분',
+            runtimeHours: '{h}시간 {m}분', runtimeMinutes: '{m}분', typeMovies: '영화', typeSeries: '시리즈', listComma: ', ', anyType: '영화 및 시리즈', anyGenre: '모든 장르', anyYear: '모든 연도', sortBy: '정렬',
+            sortDefault: 'Disney+ 기본순', sortAdded: '추가한 순서', sortAddedBack: '추가한 순서(역순)', sortTitle: '제목순', sortNewest: '연도 최신순', sortOldest: '연도 오래된순', findInList: '목록에서 찾기',
+            listNone: '일치하는 작품이 없습니다.', listClear: '지우기',
         },
         es: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Películas', typeSeries: 'Series', listComma: ', ', anyType: 'Películas y series', anyGenre: 'Todos los géneros',
+            anyYear: 'Todos los años', sortBy: 'Ordenar por', sortDefault: 'Orden de Disney+', sortAdded: 'Orden en que se añadieron', sortAddedBack: 'Orden en que se añadieron, inverso',
+            sortTitle: 'Título', sortNewest: 'Año, más recientes primero', sortOldest: 'Año, más antiguos primero', findInList: 'Buscar en esta lista', listNone: 'No hay títulos que coincidan.',
+            listClear: 'Borrar',
         },
         fr: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Films', typeSeries: 'Séries', listComma: ', ', anyType: 'Films et séries', anyGenre: 'Tous les genres',
+            anyYear: 'Toutes les années', sortBy: 'Trier par', sortDefault: 'Ordre de Disney+', sortAdded: 'Ordre d’ajout', sortAddedBack: 'Ordre d’ajout inversé', sortTitle: 'Titre',
+            sortNewest: 'Année, du plus récent au plus ancien', sortOldest: 'Année, du plus ancien au plus récent', findInList: 'Chercher dans cette liste', listNone: 'Aucun titre ne correspond.',
+            listClear: 'Effacer',
         },
         de: {
-            runtimeHours: '{h} Std., {m} Min.', runtimeMinutes: '{m} Min.',
+            runtimeHours: '{h} Std., {m} Min.', runtimeMinutes: '{m} Min.', typeMovies: 'Filme', typeSeries: 'Serien', listComma: ', ', anyType: 'Filme und Serien', anyGenre: 'Alle Genres',
+            anyYear: 'Alle Jahre', sortBy: 'Sortieren nach', sortDefault: 'Disney+ Reihenfolge', sortAdded: 'Reihenfolge des Hinzufügens', sortAddedBack: 'Reihenfolge des Hinzufügens, umgekehrt',
+            sortTitle: 'Titel', sortNewest: 'Jahr, neueste zuerst', sortOldest: 'Jahr, älteste zuerst', findInList: 'In dieser Liste suchen', listNone: 'Keine passenden Titel.',
+            listClear: 'Zurücksetzen',
         },
         it: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Film', typeSeries: 'Serie', listComma: ', ', anyType: 'Film e serie', anyGenre: 'Tutti i generi',
+            anyYear: 'Tutti gli anni', sortBy: 'Ordina per', sortDefault: 'Ordine di Disney+', sortAdded: 'Ordine di aggiunta', sortAddedBack: 'Ordine di aggiunta inverso', sortTitle: 'Titolo',
+            sortNewest: 'Anno, dal più recente', sortOldest: 'Anno, dal meno recente', findInList: 'Cerca in questo elenco', listNone: 'Nessun titolo corrispondente.', listClear: 'Cancella',
         },
         'pt-BR': {
-            runtimeHours: '{h}h{m}min', runtimeMinutes: '{m}min',
+            runtimeHours: '{h}h{m}min', runtimeMinutes: '{m}min', typeMovies: 'Filmes', typeSeries: 'Séries', listComma: ', ', anyType: 'Filmes e séries', anyGenre: 'Todos os gêneros',
+            anyYear: 'Todos os anos', sortBy: 'Ordenar por', sortDefault: 'Ordem do Disney+', sortAdded: 'Ordem de adição', sortAddedBack: 'Ordem de adição, invertida', sortTitle: 'Título',
+            sortNewest: 'Ano, mais recentes primeiro', sortOldest: 'Ano, mais antigos primeiro', findInList: 'Buscar nesta lista', listNone: 'Nenhum título encontrado.', listClear: 'Limpar',
         },
         'pt-PT': {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmes', typeSeries: 'Séries', listComma: ', ', anyType: 'Filmes e séries', anyGenre: 'Todos os géneros',
+            anyYear: 'Todos os anos', sortBy: 'Ordenar por', sortDefault: 'Ordem do Disney+', sortAdded: 'Ordem de adição', sortAddedBack: 'Ordem de adição, invertida', sortTitle: 'Título',
+            sortNewest: 'Ano, mais recentes primeiro', sortOldest: 'Ano, mais antigos primeiro', findInList: 'Procurar nesta lista', listNone: 'Nenhum título corresponde.', listClear: 'Limpar',
         },
         nl: {
-            runtimeHours: '{h} u {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} u {m} min', runtimeMinutes: '{m} min', typeMovies: 'Films', typeSeries: 'Series', listComma: ', ', anyType: 'Films en series', anyGenre: 'Alle genres',
+            anyYear: 'Alle jaren', sortBy: 'Sorteren op', sortDefault: 'Volgorde van Disney+', sortAdded: 'Volgorde van toevoegen', sortAddedBack: 'Volgorde van toevoegen, omgekeerd',
+            sortTitle: 'Titel', sortNewest: 'Jaar, nieuwste eerst', sortOldest: 'Jaar, oudste eerst', findInList: 'Zoeken in deze lijst', listNone: 'Geen titels gevonden.', listClear: 'Wissen',
         },
         pl: {
-            runtimeHours: '{h} godz. {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} godz. {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriale', listComma: ', ', anyType: 'Filmy i seriale', anyGenre: 'Wszystkie gatunki',
+            anyYear: 'Wszystkie lata', sortBy: 'Sortuj według', sortDefault: 'Kolejność Disney+', sortAdded: 'Kolejność dodania', sortAddedBack: 'Kolejność dodania, odwrotnie', sortTitle: 'Tytuł',
+            sortNewest: 'Rok, od najnowszych', sortOldest: 'Rok, od najstarszych', findInList: 'Szukaj na tej liście', listNone: 'Brak pasujących tytułów.', listClear: 'Wyczyść',
         },
         tr: {
-            runtimeHours: '{h} sa {m} dk', runtimeMinutes: '{m} dk',
+            runtimeHours: '{h} sa {m} dk', runtimeMinutes: '{m} dk', typeMovies: 'Filmler', typeSeries: 'Diziler', listComma: ', ', anyType: 'Filmler ve diziler', anyGenre: 'Tüm türler',
+            anyYear: 'Tüm yıllar', sortBy: 'Sıralama', sortDefault: 'Disney+ sırası', sortAdded: 'Eklenme sırası', sortAddedBack: 'Eklenme sırası, ters', sortTitle: 'Ad',
+            sortNewest: 'Yıl, önce en yeni', sortOldest: 'Yıl, önce en eski', findInList: 'Bu listede ara', listNone: 'Eşleşen içerik yok.', listClear: 'Temizle',
         },
         sv: {
-            runtimeHours: '{h} tim {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} tim {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmer', typeSeries: 'Serier', listComma: ', ', anyType: 'Filmer och serier', anyGenre: 'Alla genrer',
+            anyYear: 'Alla år', sortBy: 'Sortera efter', sortDefault: 'Disney+ ordning', sortAdded: 'Ordning de lades till', sortAddedBack: 'Ordning de lades till, omvänd', sortTitle: 'Titel',
+            sortNewest: 'År, nyast först', sortOldest: 'År, äldst först', findInList: 'Sök i den här listan', listNone: 'Inga titlar matchar.', listClear: 'Rensa',
         },
         da: {
-            runtimeHours: '{h}t {m}m', runtimeMinutes: '{m}m',
+            runtimeHours: '{h}t {m}m', runtimeMinutes: '{m}m', typeMovies: 'Film', typeSeries: 'Serier', listComma: ', ', anyType: 'Film og serier', anyGenre: 'Alle genrer', anyYear: 'Alle år',
+            sortBy: 'Sortér efter', sortDefault: 'Disney+ rækkefølge', sortAdded: 'Rækkefølge tilføjet', sortAddedBack: 'Rækkefølge tilføjet, omvendt', sortTitle: 'Titel',
+            sortNewest: 'År, nyeste først', sortOldest: 'År, ældste først', findInList: 'Søg i denne liste', listNone: 'Ingen titler matcher.', listClear: 'Ryd',
         },
         no: {
-            runtimeHours: '{h} t {m} m', runtimeMinutes: '{m} m',
+            runtimeHours: '{h} t {m} m', runtimeMinutes: '{m} m', typeMovies: 'Filmer', typeSeries: 'Serier', listComma: ', ', anyType: 'Filmer og serier', anyGenre: 'Alle sjangre',
+            anyYear: 'Alle år', sortBy: 'Sorter etter', sortDefault: 'Disney+ rekkefølge', sortAdded: 'Rekkefølge lagt til', sortAddedBack: 'Rekkefølge lagt til, omvendt', sortTitle: 'Tittel',
+            sortNewest: 'År, nyeste først', sortOldest: 'År, eldste først', findInList: 'Søk i denne listen', listNone: 'Ingen titler samsvarer.', listClear: 'Nullstill',
         },
         fi: {
-            runtimeHours: '{h} t {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} t {m} min', runtimeMinutes: '{m} min', typeMovies: 'Elokuvat', typeSeries: 'Sarjat', listComma: ', ', anyType: 'Elokuvat ja sarjat', anyGenre: 'Kaikki genret',
+            anyYear: 'Kaikki vuodet', sortBy: 'Järjestys', sortDefault: 'Disney+ järjestys', sortAdded: 'Lisäysjärjestys', sortAddedBack: 'Lisäysjärjestys käänteisesti', sortTitle: 'Nimi',
+            sortNewest: 'Vuosi, uusin ensin', sortOldest: 'Vuosi, vanhin ensin', findInList: 'Etsi tästä luettelosta', listNone: 'Ei osumia.', listClear: 'Tyhjennä',
         },
         cs: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriály', listComma: ', ', anyType: 'Filmy a seriály', anyGenre: 'Všechny žánry',
+            anyYear: 'Všechny roky', sortBy: 'Seřadit podle', sortDefault: 'Pořadí Disney+', sortAdded: 'Pořadí přidání', sortAddedBack: 'Pořadí přidání, obráceně', sortTitle: 'Název',
+            sortNewest: 'Rok, od nejnovějších', sortOldest: 'Rok, od nejstarších', findInList: 'Hledat v tomto seznamu', listNone: 'Žádné odpovídající tituly.', listClear: 'Vymazat',
         },
         sk: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriály', listComma: ', ', anyType: 'Filmy a seriály', anyGenre: 'Všetky žánre',
+            anyYear: 'Všetky roky', sortBy: 'Zoradiť podľa', sortDefault: 'Poradie Disney+', sortAdded: 'Poradie pridania', sortAddedBack: 'Poradie pridania, obrátene', sortTitle: 'Názov',
+            sortNewest: 'Rok, od najnovších', sortOldest: 'Rok, od najstarších', findInList: 'Hľadať v tomto zozname', listNone: 'Žiadne zodpovedajúce tituly.', listClear: 'Vymazať',
         },
         hu: {
-            runtimeHours: '{h} óra {m} perc', runtimeMinutes: '{m} perc',
+            runtimeHours: '{h} óra {m} perc', runtimeMinutes: '{m} perc', typeMovies: 'Filmek', typeSeries: 'Sorozatok', listComma: ', ', anyType: 'Filmek és sorozatok', anyGenre: 'Minden műfaj',
+            anyYear: 'Minden év', sortBy: 'Rendezés', sortDefault: 'Disney+ sorrendje', sortAdded: 'Hozzáadás sorrendje', sortAddedBack: 'Hozzáadás sorrendje, fordítva', sortTitle: 'Cím',
+            sortNewest: 'Év, legújabb elöl', sortOldest: 'Év, legrégebbi elöl', findInList: 'Keresés ebben a listában', listNone: 'Nincs találat.', listClear: 'Törlés',
         },
         ro: {
-            runtimeHours: '{h}h {m} min.', runtimeMinutes: '{m} min.',
+            runtimeHours: '{h}h {m} min.', runtimeMinutes: '{m} min.', typeMovies: 'Filme', typeSeries: 'Seriale', listComma: ', ', anyType: 'Filme și seriale', anyGenre: 'Toate genurile',
+            anyYear: 'Toți anii', sortBy: 'Sortează după', sortDefault: 'Ordinea Disney+', sortAdded: 'Ordinea adăugării', sortAddedBack: 'Ordinea adăugării, inversă', sortTitle: 'Titlu',
+            sortNewest: 'An, cele mai noi întâi', sortOldest: 'An, cele mai vechi întâi', findInList: 'Caută în această listă', listNone: 'Niciun titlu nu corespunde.', listClear: 'Șterge',
         },
         hr: {
-            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m',
+            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m', typeMovies: 'Filmovi', typeSeries: 'Serije', listComma: ', ', anyType: 'Filmovi i serije', anyGenre: 'Svi žanrovi',
+            anyYear: 'Sve godine', sortBy: 'Poredaj po', sortDefault: 'Redoslijed Disney+', sortAdded: 'Redoslijed dodavanja', sortAddedBack: 'Redoslijed dodavanja, obrnuto', sortTitle: 'Naslov',
+            sortNewest: 'Godina, najnovije prvo', sortOldest: 'Godina, najstarije prvo', findInList: 'Traži na ovom popisu', listNone: 'Nema odgovarajućih naslova.', listClear: 'Očisti',
         },
         el: {
-            runtimeHours: '{h} ώ. {m} λ.', runtimeMinutes: '{m} λ.',
+            runtimeHours: '{h} ώ. {m} λ.', runtimeMinutes: '{m} λ.', typeMovies: 'Ταινίες', typeSeries: 'Σειρές', listComma: ', ', anyType: 'Ταινίες και σειρές', anyGenre: 'Όλα τα είδη',
+            anyYear: 'Όλα τα έτη', sortBy: 'Ταξινόμηση', sortDefault: 'Σειρά του Disney+', sortAdded: 'Σειρά προσθήκης', sortAddedBack: 'Σειρά προσθήκης, αντίστροφα', sortTitle: 'Τίτλος',
+            sortNewest: 'Έτος, πρώτα τα νεότερα', sortOldest: 'Έτος, πρώτα τα παλαιότερα', findInList: 'Εύρεση σε αυτήν τη λίστα', listNone: 'Δεν βρέθηκαν τίτλοι.', listClear: 'Εκκαθάριση',
         },
         th: {
-            runtimeHours: '{h} ชม. {m} นาที', runtimeMinutes: '{m} นาที',
+            runtimeHours: '{h} ชม. {m} นาที', runtimeMinutes: '{m} นาที', typeMovies: 'ภาพยนตร์', typeSeries: 'ซีรีส์', listComma: ', ', anyType: 'ภาพยนตร์และซีรีส์', anyGenre: 'ทุกประเภท',
+            anyYear: 'ทุกปี', sortBy: 'เรียงตาม', sortDefault: 'ลำดับของ Disney+', sortAdded: 'ลำดับที่เพิ่ม', sortAddedBack: 'ลำดับที่เพิ่ม (ย้อนกลับ)', sortTitle: 'ชื่อเรื่อง',
+            sortNewest: 'ปี ใหม่ไปเก่า', sortOldest: 'ปี เก่าไปใหม่', findInList: 'ค้นหาในรายการนี้', listNone: 'ไม่มีเรื่องที่ตรงกัน', listClear: 'ล้าง',
         },
         id: {
-            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m}m',
+            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m}m', typeMovies: 'Film', typeSeries: 'Serial', listComma: ', ', anyType: 'Film dan serial', anyGenre: 'Semua genre', anyYear: 'Semua tahun',
+            sortBy: 'Urutkan', sortDefault: 'Urutan Disney+', sortAdded: 'Urutan ditambahkan', sortAddedBack: 'Urutan ditambahkan, terbalik', sortTitle: 'Judul', sortNewest: 'Tahun, terbaru dulu',
+            sortOldest: 'Tahun, terlama dulu', findInList: 'Cari di daftar ini', listNone: 'Tidak ada judul yang cocok.', listClear: 'Hapus',
         },
         ms: {
-            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m} m',
+            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m} m', typeMovies: 'Filem', typeSeries: 'Siri', listComma: ', ', anyType: 'Filem dan siri', anyGenre: 'Semua genre', anyYear: 'Semua tahun',
+            sortBy: 'Isih mengikut', sortDefault: 'Susunan Disney+', sortAdded: 'Susunan ditambah', sortAddedBack: 'Susunan ditambah, terbalik', sortTitle: 'Tajuk',
+            sortNewest: 'Tahun, terbaharu dahulu', sortOldest: 'Tahun, terlama dahulu', findInList: 'Cari dalam senarai ini', listNone: 'Tiada tajuk yang sepadan.', listClear: 'Kosongkan',
         },
         ar: {
-            runtimeHours: '{h} س {m} د', runtimeMinutes: '{m} د',
+            runtimeHours: '{h} س {m} د', runtimeMinutes: '{m} د', typeMovies: 'أفلام', typeSeries: 'مسلسلات', listComma: '، ', anyType: 'الأفلام والمسلسلات', anyGenre: 'كل الأنواع',
+            anyYear: 'كل السنوات', sortBy: 'الترتيب حسب', sortDefault: 'ترتيب Disney+', sortAdded: 'ترتيب الإضافة', sortAddedBack: 'ترتيب الإضافة معكوسًا', sortTitle: 'العنوان',
+            sortNewest: 'السنة، الأحدث أولاً', sortOldest: 'السنة، الأقدم أولاً', findInList: 'البحث في هذه القائمة', listNone: 'لا توجد عناوين مطابقة.', listClear: 'مسح',
         },
         he: {
-            runtimeHours: '{h}ש\' {m}ד\'', runtimeMinutes: '{m} דקות',
+            runtimeHours: '{h}ש\' {m}ד\'', runtimeMinutes: '{m} דקות', typeMovies: 'סרטים', typeSeries: 'סדרות', listComma: ', ', anyType: 'סרטים וסדרות', anyGenre: 'כל הז׳אנרים', anyYear: 'כל השנים',
+            sortBy: 'מיון לפי', sortDefault: 'הסדר של Disney+', sortAdded: 'סדר ההוספה', sortAddedBack: 'סדר ההוספה, הפוך', sortTitle: 'שם', sortNewest: 'שנה, מהחדש לישן',
+            sortOldest: 'שנה, מהישן לחדש', findInList: 'חיפוש ברשימה הזו', listNone: 'אין כותרים תואמים.', listClear: 'ניקוי',
         },
     }
     for (const [code, table] of Object.entries(I18N_BROWSE)) Object.assign(I18N[code], table)
@@ -1589,8 +1650,27 @@
         size: 2, font: 'sans', color: 'white', edge: 'soft', background: 'none', position: 0, wide: false,
     })
 
+    // The last choices in the list tools, by kind of page (see "list tools" below).
+    const LIST_KINDS = ['watchlist', 'search', 'movies', 'series', 'other']
+    const LIST_SORTS = ['back', 'title', 'newest', 'oldest']
+
+    function sanitizeLists(raw) {
+        const lists = {}
+        for (const kind of LIST_KINDS) {
+            const from = raw && typeof raw === 'object' && raw[kind]
+            if (!from || typeof from !== 'object') continue
+            const choice = {}
+            if (from.type === 'movie' || from.type === 'series') choice.type = from.type
+            if (typeof from.genre === 'string' && from.genre && from.genre.length <= 60) choice.genre = from.genre
+            if (/^\d{4}s?$/.test(from.year)) choice.year = from.year
+            if (LIST_SORTS.includes(from.sort)) choice.sort = from.sort
+            if (Object.keys(choice).length) lists[kind] = choice
+        }
+        return lists
+    }
+
     function sanitize(raw) {
-        const s = { ...DEFAULTS }
+        const s = { ...DEFAULTS, lists: sanitizeLists(raw && raw.lists) }
         if (raw && typeof raw === 'object') {
             if (typeof raw.wide === 'boolean') s.wide = raw.wide
             for (const key of Object.keys(OPTIONS)) {
@@ -2028,7 +2108,7 @@ video::cue { ${text} background-color: ${box} !important; }`
         reset.className = 'caption-settings-reset locale-metadata-heavy'
         reset.textContent = textOf('.caption-settings-reset', t('reset'))
         reset.addEventListener('click', () => {
-            settings = { ...DEFAULTS, wide: settings.wide }
+            settings = { ...settings, ...DEFAULTS, wide: settings.wide }
             commit()
         })
         form.append(reset)
@@ -2860,15 +2940,18 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
     function relabelExplore(json) {
         // Unknown until the support check has run: then only the never-delivered labels go.
         const tier = hq.checked ? (hqPlan() === 'uhd' ? 'uhd' : 'hd') : null
-        const lists = []
+        const labels = []
         let hdLabel = null
         const walk = (node, short) => {
             if (!node || typeof node !== 'object') return
             if (Array.isArray(node)) { for (const item of node) walk(item, false); return }
-            if (node.visuals && node.visuals.title && typeof node.id === 'string' && Array.isArray(node.actions)) safely(rememberTitle, node)
+            if (typeof node.id === 'string' && Array.isArray(node.actions)) {
+                if (node.visuals && node.visuals.title) safely(rememberTitle, node)
+                if (Array.isArray(node.items) && node.pagination) lists.set(node.id, { total: node.pagination.totalCount || 0, more: !!node.pagination.hasMore })
+            }
             for (const [key, value] of Object.entries(node)) {
                 if (key === 'audioVisual' && value && Array.isArray(value.flags)) {
-                    lists.push([value, short])
+                    labels.push([value, short])
                     hdLabel = hdLabel || value.flags.find((f) => f && f.value === 'hd') || null
                 } else {
                     walk(value, key === 'metastringParts')
@@ -2876,13 +2959,22 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
             }
         }
         walk(json, false)
-        for (const [audioVisual, short] of lists) audioVisual.flags = relabelFlags(audioVisual.flags, short, tier, hdLabel || HD_LABEL)
-        return lists.length > 0
+        for (const [audioVisual, short] of labels) audioVisual.flags = relabelFlags(audioVisual.flags, short, tier, hdLabel || HD_LABEL)
+        return labels.length > 0
     }
 
     // What Disney+'s pages already know about the titles they show, by the id their cards carry (data-item-id).
     const titles = new Map()
     const MAX_TITLES = 6000
+    const lists = new Map() // set id → { total, more: not all of it is loaded yet }
+
+    // 'movie', 'series' or something else (e.g. 'event'), from the name Disney+ gives the title in its own logs.
+    function titleKind(item, runtimeMs) {
+        let log = ''
+        try { log = atob(String(item.infoBlock || '').replace(/-/g, '+').replace(/_/g, '/')) } catch (_) { }
+        const kind = (/urn:ds:cmp:eva:([a-z]+)/.exec(log) || [])[1] || (runtimeMs ? 'movie' : 'series')
+        return kind === 'episode' ? 'series' : kind
+    }
 
     function rememberTitle(item) {
         const v = item.visuals
@@ -2891,15 +2983,16 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         if (!entity) return // a collection, an episode, a trailer …
         const years = meta.releaseYearRange || {}
         const about = v.description || {}
+        const runtimeMs = (meta.runtime && meta.runtime.runtimeMs) || 0
         titles.delete(item.id)
         titles.set(item.id, {
-            entity, title: v.title,
+            entity, title: v.title, kind: titleKind(item, runtimeMs),
             episode: v.episodeTitle ? v.fullEpisodeTitle || v.episodeTitle : '',
             description: about.medium || about.full || about.brief || '',
             genres: (meta.genres && meta.genres.values) || [],
             rating: (meta.ratingInfo && meta.ratingInfo.rating && meta.ratingInfo.rating.text) || '',
             year: years.startYear || '', endYear: years.endYear || '',
-            runtimeMs: (meta.runtime && meta.runtime.runtimeMs) || 0,
+            runtimeMs,
             seasons: meta.seasonsAvailable || '',
         })
         if (titles.size > MAX_TITLES) titles.delete(titles.keys().next().value)
@@ -3825,7 +3918,7 @@ p { font-size: 14px; line-height: 21px; }
         return h ? t('runtimeHours', { h, m: minutes % 60 }) : t('runtimeMinutes', { m: minutes })
     }
 
-    const listText = (names) => names.join({ zh: '、', ja: '、', ar: '، ' }[lang().slice(0, 2)] || ', ')
+    const listText = (names) => names.join(t('listComma'))
 
     function renderInfo(info, details) {
         const years = info.endYear && info.endYear !== info.year ? `${info.year} – ${info.endYear}` : info.year
@@ -3896,6 +3989,246 @@ p { font-size: 14px; line-height: 21px; }
     for (const type of ['pointerdown', 'keydown', 'scroll', 'blur', 'wheel']) addEventListener(type, hideInfo, { capture: true, passive: true })
     document.addEventListener('mouseleave', hideInfo)
 
+    // ------------------------------------------------------------------ list tools
+    //
+    // Above the watchlist, the search results and the movie and series categories: type, genre, year, order and a box to
+    // find a title in the list. The grid stays Disney+'s own: its cards are only hidden or moved with CSS. A choice needs
+    // the whole list, so while one is active the rest of it is loaded the way scrolling to its end loads it.
+
+    const LIST_GRID = '[data-testid="set-grid"]'
+    const LIST_SPY = 'grid-pagination-spy' // Disney+ loads the next part when this card (the last one) comes near the window
+    const LIST_STALLED_MS = 10000
+    const LIST_CSS = `
+:host { display: block; margin: -8px 0 14px; color: #f9f9f9; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; line-height: 20px; }
+.find, select, .clear { height: 42px; border: 1px solid rgba(255,255,255,.1); border-radius: 21px; background-color: #26272d; color: #f9f9f9;
+  font: inherit; font-weight: 700; transition: background-color .15s; }
+.find { display: flex; align-items: center; width: 270px; padding: 0 6px 0 14px; gap: 8px; cursor: text; }
+.find svg { flex: none; width: 18px; height: 18px; }
+input { flex: 1; min-width: 0; height: 38px; padding: 0; border: 0; background: none; color: inherit; font: inherit; outline: none; text-overflow: ellipsis; }
+input::placeholder { color: #cacaca; opacity: 1; font-weight: 400; }
+input::-webkit-search-cancel-button { filter: invert(1) grayscale(1); cursor: pointer; }
+select { appearance: none; max-width: 300px; padding-block: 0; padding-inline: 18px 40px; cursor: pointer; outline: none; color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23f9f9f9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+:host([dir="rtl"]) select { background-position-x: 16px; }
+.find:hover, select:hover, .clear:hover { background-color: #3a3b43; }
+select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9f9;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2316171d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.find:focus-within, select:focus-visible, .clear:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+option { background: #26272d; color: #f9f9f9; font-weight: 400; }
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: inline-flex; align-items: center; }
+  select::picker-icon { display: none; }
+  ::picker(select) { margin-block: 6px; max-height: min(60vh, 560px); padding: 6px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
+    background: #1b1c23; color: #f9f9f9; box-shadow: 0 12px 36px rgba(0,0,0,.6); scrollbar-width: thin; scrollbar-color: #5a5b63 transparent; }
+  option { min-height: 38px; padding: 8px 14px; border-radius: 6px; background: none; cursor: pointer; }
+  option:hover, option:focus { background: rgba(255,255,255,.14); outline: none; }
+  option:checked { font-weight: 700; }
+  option::checkmark { order: 1; margin-inline-start: auto; padding-inline-start: 18px; }
+  option.part { padding-inline-start: 30px; }
+}
+.state { display: flex; align-items: center; gap: 10px; padding-inline-start: 6px; color: #cacaca; font-variant-numeric: tabular-nums; }
+.busy { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.25); border-top-color: #f9f9f9; border-radius: 50%; animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+.clear { padding: 0 18px; cursor: pointer; background-color: transparent; border-color: rgba(255,255,255,.6); }
+.none { margin: 46px 0 60px; font-size: 18px; line-height: 26px; text-align: center; color: #cacaca; }`
+
+    let listHost = null
+    let listRoot = null
+    let listPage = ''       // the kind of page the tools are on
+    let listThere = 0       // when the page last had a list
+    let listSeen = ''       // what the grid was last arranged for
+    let listArranged = null // the grid with our CSS on its cards
+    let listFirst = { id: '', since: 0 }    // the list's first card, to notice a new list
+    let listParts = { count: 0, since: 0 }  // cards loaded so far, to notice when loading stops
+    const listWords = {}    // text in the box by kind of page: not saved
+
+    function listKind() {
+        const page = (/\/browse\/([^/?#]+)/.exec(location.pathname) || [])[1]
+        if (!page || inPlayer() || page.startsWith('entity-')) return ''
+        return LIST_KINDS.includes(page) ? page : 'other'
+    }
+
+    // Compare without case, accents and full-width forms.
+    const plainText = (s) => String(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+
+    const inYear = (year, wanted) => (wanted.endsWith('s') ? String(year).slice(0, 3) === wanted.slice(0, 3) : String(year) === wanted)
+
+    function saveListChoice(kind, choice) {
+        settings.lists = sanitizeLists({ ...settings.lists, [kind]: choice })
+        post({ settings })
+        checkList()
+    }
+
+    function buildListTools() {
+        listHost = document.createElement('div')
+        listHost.className = 'dpd-list'
+        listRoot = listHost.attachShadow({ mode: 'open' })
+        listRoot.innerHTML = `<style>${LIST_CSS}</style><div class="tools" role="group">
+<label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input type="search" autocomplete="off" spellcheck="false" maxlength="60"></label>
+<select data-part="type"></select><select data-part="genre"></select><select data-part="year"></select><select data-part="sort"></select>
+<span class="state" role="status"><span class="busy" hidden></span><span class="count"></span></span><button class="clear" type="button"></button></div><p class="none" hidden></p>`
+        listRoot.addEventListener('change', (e) => {
+            const part = e.target.dataset.part
+            if (part) saveListChoice(listPage, { ...settings.lists[listPage], [part]: e.target.value })
+        })
+        listRoot.querySelector('input').addEventListener('input', (e) => { listWords[listPage] = e.target.value; safely(checkList) })
+        listRoot.querySelector('.clear').addEventListener('click', () => {
+            listWords[listPage] = ''
+            saveListChoice(listPage, null)
+            listRoot.querySelector('select:not([hidden])').focus({ preventScroll: true })
+        })
+        // Keys typed here are not for the page.
+        for (const type of ['keydown', 'keyup', 'keypress']) listHost.addEventListener(type, (e) => e.stopPropagation())
+    }
+
+    // options: [value, text, class]. Returns false when they could not be changed because the menu is open.
+    function setListOptions(part, options, value) {
+        const select = listRoot.querySelector(`[data-part="${part}"]`)
+        const next = JSON.stringify(options)
+        let current = true
+        if (select.dataset.options !== next) {
+            let open = false
+            try { open = select.matches(':open') } catch (_) { }
+            if (open) current = false
+            else {
+                select.dataset.options = next
+                select.innerHTML = options.map(([v, text, type]) => `<option value="${html(v)}"${type ? ` class="${type}"` : ''}>${html(text)}</option>`).join('')
+            }
+        }
+        if (current && select.value !== value) select.value = value
+        select.toggleAttribute('data-on', !!value)
+        select.hidden = options.length < 2
+        select.setAttribute('aria-label', part === 'sort' ? t('sortBy') : options[0][1])
+        return current
+    }
+
+    function checkList() {
+        const kind = listKind()
+        const grid = kind && document.querySelector(LIST_GRID)
+        if (!grid) {
+            // Between two categories the list is gone for a moment: the tools stay where they are.
+            const waiting = kind === listPage && Date.now() - listThere < 4000 && !document.querySelector('[data-testid="empty-state-view"], section[data-set-style] a')
+            if (listHost && listHost.isConnected && !waiting) listHost.remove()
+            return
+        }
+        listThere = Date.now()
+        const links = [...grid.querySelectorAll('a[data-item-id]')]
+        const list = lists.get((grid.closest('[data-set-id]') || grid).dataset.setId) || { total: links.length, more: false }
+        const now = Date.now()
+        const first = links.length ? links[0].dataset.itemId : ''
+        if (first !== listFirst.id) { listFirst = { id: first, since: now }; listParts = { count: 0, since: now } }
+        if (links.length !== listParts.count) listParts = { count: links.length, since: now }
+        const choice = { ...settings.lists[kind] }
+        const words = kind === 'search' ? '' : (listWords[kind] || '').trim() // the search page has Disney+'s own box
+        const chosen = !!words || Object.keys(choice).length > 0
+        // Search results change with every letter: load the rest once they stay.
+        const load = chosen && list.more && now - listParts.since < LIST_STALLED_MS && (kind !== 'search' || now - listFirst.since > 600)
+        const seen = [kind, lang(), list.total, list.more, load, JSON.stringify(choice), words, links.map((a) => a.dataset.itemId)].join('|')
+        const set = grid.closest('[data-testid="set"]') || grid.closest('section')
+        if (seen === listSeen && listArranged === grid && (!listHost || listHost.nextElementSibling === set || !listHost.isConnected)) return
+
+        const items = [...grid.children].map((cell, place) => {
+            const a = cell.querySelector('a[data-item-id]')
+            const info = a && titles.get(a.dataset.itemId)
+            return { cell, place, card: !!a, info: info || { genres: [] }, title: info ? info.title : (a && a.getAttribute('aria-label')) || '' }
+        })
+        const cards = items.filter((i) => i.card)
+        const genres = [...new Set(cards.flatMap((i) => i.info.genres))].sort((a, b) => a.localeCompare(b, locale()))
+        const years = [...new Set(cards.map((i) => String(i.info.year || '')).filter((y) => /^\d{4}$/.test(y)))].sort().reverse()
+        const kinds = ['movie', 'series'].filter((k) => cards.some((i) => i.info.kind === k))
+        if (!list.more) { // a remembered choice that this list doesn't offer
+            if (choice.genre && !genres.includes(choice.genre)) delete choice.genre
+            if (choice.year && !years.some((y) => inYear(y, choice.year))) delete choice.year
+            if (choice.type && kinds.length < 2) delete choice.type
+        }
+        if (choice.sort === 'back' && kind !== 'watchlist') delete choice.sort
+        const filtered = !!(words || choice.type || choice.genre || choice.year)
+        if (cards.length < 2 && !chosen) { if (listHost) listHost.remove(); return }
+
+        if (!listHost) buildListTools()
+        if (listHost.nextElementSibling !== set) set.parentElement.insertBefore(listHost, set)
+        listPage = kind
+        listHost.dir = uiDir()
+        const yearOptions = []
+        for (const y of years) {
+            const decade = y.slice(0, 3)
+            if (!yearOptions.some(([v]) => v === `${decade}0s`)) yearOptions.push([`${decade}0s`, `${decade}0–${decade}9`])
+            yearOptions.push([y, y, 'part'])
+        }
+        const current = [
+            setListOptions('type', [['', t('anyType')], ...(kinds.length > 1 || choice.type ? [['movie', t('typeMovies')], ['series', t('typeSeries')]] : [])], choice.type || ''),
+            setListOptions('genre', [['', t('anyGenre')], ...genres.map((g) => [g, g])], choice.genre || ''),
+            setListOptions('year', [['', t('anyYear')], ...yearOptions], choice.year || ''),
+            setListOptions('sort', [['', t(kind === 'watchlist' ? 'sortAdded' : 'sortDefault')], ...(kind === 'watchlist' ? [['back', t('sortAddedBack')]] : []),
+                ['title', t('sortTitle')], ['newest', t('sortNewest')], ['oldest', t('sortOldest')]], choice.sort || ''),
+        ].every(Boolean)
+        const find = listRoot.querySelector('input')
+        find.parentElement.hidden = kind === 'search'
+        find.placeholder = t('findInList')
+        find.setAttribute('aria-label', t('findInList'))
+        if (find.value.trim() !== words) find.value = words
+        listRoot.querySelector('.tools').setAttribute('aria-label', t('sortBy'))
+        const clear = listRoot.querySelector('.clear')
+        clear.textContent = t('listClear')
+        clear.hidden = !filtered && !choice.sort
+
+        const wanted = plainText(words).split(/\s+/).filter(Boolean)
+        const shown = cards.filter(({ info, title }) => (!choice.type || info.kind === choice.type) &&
+            (!choice.genre || info.genres.includes(choice.genre)) && (!choice.year || inYear(info.year, choice.year)) &&
+            (!wanted.length || wanted.every((w) => plainText(title).includes(w))))
+        listRoot.querySelector('.busy').hidden = !load
+        listRoot.querySelector('.count').textContent = filtered ? `${shown.length} / ${load ? cards.length : Math.max(list.more ? 0 : list.total, cards.length)}` : ''
+        const none = listRoot.querySelector('.none')
+        none.textContent = t('listNone')
+        none.hidden = load || shown.length > 0
+        arrangeCards(grid, items, new Set(shown), choice.sort, load)
+        listArranged = grid
+        listSeen = current ? seen : ''
+    }
+
+    // Hide and order the grid's cards.
+    function arrangeCards(grid, items, shown, sort, load) {
+        const order = new Map()
+        if (sort) {
+            const names = new Intl.Collator(locale(), { numeric: true, ignorePunctuation: true, sensitivity: 'base' })
+            const year = (i) => Number(i.info.year) || (sort === 'newest' ? -Infinity : Infinity) // unknown years go last
+            const by = {
+                back: (a, b) => b.place - a.place,
+                title: (a, b) => names.compare(a.title, b.title) || a.place - b.place,
+                newest: (a, b) => (year(a) === year(b) ? a.place - b.place : year(b) - year(a)),
+                oldest: (a, b) => (year(a) === year(b) ? a.place - b.place : year(a) - year(b)),
+            }[sort]
+            ;[...shown].sort(by).forEach((item, n) => order.set(item, n))
+        }
+        for (const item of items) {
+            const style = item.cell.style
+            // While more is to be loaded, Disney+'s last card waits in the window's corner, which makes Disney+ load it.
+            const spy = load && item.cell.dataset.testid === LIST_SPY
+            const values = {
+                display: shown.has(item) || spy || !item.card ? '' : 'none',
+                order: spy || !order.size ? '' : String(order.has(item) ? order.get(item) : items.length),
+                position: spy ? 'fixed' : '', inset: spy ? '0 auto auto 0' : '', width: spy ? '1px' : '', height: spy ? '1px' : '',
+                overflow: spy ? 'hidden' : '', opacity: spy ? '0' : '', 'pointer-events': spy ? 'none' : '',
+            }
+            for (const [name, value] of Object.entries(values)) if (value) style.setProperty(name, value); else if (style.length) style.removeProperty(name)
+        }
+        grid.style.setProperty('reading-flow', sort ? 'grid-order' : 'normal') // Tab follows the order on screen
+        // Cards still change places while a sorted list is loading: don't let a click hit the wrong one.
+        grid.style.opacity = sort && load ? '.35' : ''
+        grid.style.pointerEvents = sort && load ? 'none' : ''
+    }
+
+    new MutationObserver((changes) => {
+        if (inPlayer()) return
+        const grid = (node) => node.nodeType === Node.ELEMENT_NODE && (node.matches(LIST_GRID) || !!node.querySelector(LIST_GRID))
+        if (changes.some((c) => (c.target.nodeType === Node.ELEMENT_NODE && c.target.matches(LIST_GRID)) || [...c.addedNodes].some(grid))) safely(checkList)
+    }).observe(document, { childList: true, subtree: true })
+
     // ------------------------------------------------------------------ state changes
 
     // Each feature runs on its own, so a failure in one (e.g. after a Disney+ update) never stops the others.
@@ -3922,6 +4255,7 @@ p { font-size: 14px; line-height: 21px; }
         safely(watchSessionLog)
         safely(enhanceSettingsPage)
         if (!inPlayer()) safely(fitRows, document, true)
+        safely(checkList)
         if (infoCard && (!infoCard.isConnected || inPlayer())) hideInfo()
     }
 
