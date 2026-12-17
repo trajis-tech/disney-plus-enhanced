@@ -3067,10 +3067,11 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
             const path = location.pathname.slice(base).replace(/[^/]+$/, id)
             const go = () => router.navigator.replace(path, {})
             let again = false
+            let end = since + 6000
             try {
                 if (notice) notice(id)
                 go()
-                while (performance.now() - since < 6000) {
+                while (performance.now() < end) {
                     await pause(50)
                     if (run !== episodeSwitch) return
                     if (playId() === id) {
@@ -3080,12 +3081,14 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                     }
                     if (performance.now() - since > 2000) return // the viewer went elsewhere
                     // Without the notice Disney+ has now left the player; nothing is playing any more, so go there again.
-                    // It is still closing the old player: going back at once often leaves the new one without a video.
+                    // It is still closing the old player, which can leave the new one without a video: wait a little
+                    // first, and don't wait long for the video (it is asked for within half a second).
                     if (again) break
                     again = true
                     await pause(300)
                     if (run !== episodeSwitch) return
                     go()
+                    end = performance.now() + 2000
                 }
             } catch (e) { console.warn('[Disney+ Desktop] episode by a page load', e) }
         }
