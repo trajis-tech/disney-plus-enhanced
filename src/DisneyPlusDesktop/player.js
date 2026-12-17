@@ -1352,152 +1352,200 @@
     // official wording.
     const I18N_BROWSE = {
         en: {
-            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m', typeMovies: 'Movies', typeSeries: 'Series', listComma: ', ', anyType: 'Movies & series', anyGenre: 'All genres', anyYear: 'All years',
-            sortBy: 'Sort by', sortDefault: 'Disney+ order', sortAdded: 'Order added', sortAddedBack: 'Order added, reversed', sortTitle: 'Title', sortNewest: 'Year, newest first',
-            sortOldest: 'Year, oldest first', findInList: 'Find in this list', listNone: 'No titles match.', listClear: 'Clear',
+            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m', typeMovies: 'Movies', typeSeries: 'Series', listComma: ', ', loadFailed: 'Unable to load. Try again later.', retry: 'Retry',
+            anyType: 'Movies & series', anyGenre: 'All genres', anyYear: 'All years', sortBy: 'Sort by', sortDefault: 'Disney+ order', sortAdded: 'Order added', sortAddedBack: 'Order added, reversed',
+            sortTitle: 'Title', sortNewest: 'Year, newest first', sortOldest: 'Year, oldest first', findInList: 'Find in this list', listNone: 'No titles match.', listClear: 'Clear',
+            episodes: 'Episodes', playerKeys: 'In the player:\nSpace  Play / pause    ← →  Back / forward 10 s\n↑ ↓  Volume    M  Mute    C  Subtitles\nF  Full screen    Shift+N  Next episode',
         },
         'zh-Hant': {
-            runtimeHours: '{h} 小時 {m} 分鐘', runtimeMinutes: '{m} 分鐘', typeMovies: '電影', typeSeries: '影集', listComma: '、', anyType: '電影和影集', anyGenre: '所有類別', anyYear: '所有年份', sortBy: '排序',
-            sortDefault: 'Disney+ 預設順序', sortAdded: '加入順序', sortAddedBack: '加入順序（反向）', sortTitle: '片名', sortNewest: '年份（新到舊）', sortOldest: '年份（舊到新）', findInList: '在清單中尋找', listNone: '沒有符合的影片。',
-            listClear: '清除',
+            runtimeHours: '{h} 小時 {m} 分鐘', runtimeMinutes: '{m} 分鐘', typeMovies: '電影', typeSeries: '影集', listComma: '、', loadFailed: '無法載入，請稍後再試。', retry: '重試', anyType: '電影和影集', anyGenre: '所有類別',
+            anyYear: '所有年份', sortBy: '排序', sortDefault: 'Disney+ 預設順序', sortAdded: '加入順序', sortAddedBack: '加入順序（反向）', sortTitle: '片名', sortNewest: '年份（新到舊）', sortOldest: '年份（舊到新）',
+            findInList: '在清單中尋找', listNone: '沒有符合的影片。', listClear: '清除', episodes: '集數', playerKeys: '播放器中：\n空白鍵　播放／暫停　　← →　倒轉／快轉 10 秒\n↑ ↓　音量　　M　靜音　　C　字幕\nF　全螢幕　　Shift+N　下一集',
         },
         'zh-Hans': {
-            runtimeHours: '{h} 小时 {m} 分钟', runtimeMinutes: '{m} 分钟', typeMovies: '电影', typeSeries: '剧集', listComma: '，', anyType: '电影和剧集', anyGenre: '所有类别', anyYear: '所有年份', sortBy: '排序',
-            sortDefault: 'Disney+ 默认顺序', sortAdded: '添加顺序', sortAddedBack: '添加顺序（反向）', sortTitle: '片名', sortNewest: '年份（新到旧）', sortOldest: '年份（旧到新）', findInList: '在列表中查找', listNone: '没有符合的影片。',
-            listClear: '清除',
+            runtimeHours: '{h} 小时 {m} 分钟', runtimeMinutes: '{m} 分钟', typeMovies: '电影', typeSeries: '剧集', listComma: '，', loadFailed: '无法加载。稍后重试。', retry: '重试', anyType: '电影和剧集', anyGenre: '所有类别',
+            anyYear: '所有年份', sortBy: '排序', sortDefault: 'Disney+ 默认顺序', sortAdded: '添加顺序', sortAddedBack: '添加顺序（反向）', sortTitle: '片名', sortNewest: '年份（新到旧）', sortOldest: '年份（旧到新）',
+            findInList: '在列表中查找', listNone: '没有符合的影片。', listClear: '清除', episodes: '剧集', playerKeys: '播放器中：\n空格键　播放/暂停　　← →　倒回/快进 10 秒\n↑ ↓　音量　　M　静音　　C　字幕\nF　全屏　　Shift+N　下一集',
         },
         ja: {
-            runtimeHours: '{h}時間{m}分', runtimeMinutes: '{m}分', typeMovies: '映画', typeSeries: 'シリーズ', listComma: '、', anyType: '映画とシリーズ', anyGenre: 'すべてのジャンル', anyYear: 'すべての年', sortBy: '並べ替え',
-            sortDefault: 'Disney+の表示順', sortAdded: '追加順', sortAddedBack: '追加順（逆）', sortTitle: 'タイトル順', sortNewest: '年が新しい順', sortOldest: '年が古い順', findInList: 'リスト内を検索', listNone: '該当する作品はありません。',
-            listClear: 'クリア',
+            runtimeHours: '{h}時間{m}分', runtimeMinutes: '{m}分', typeMovies: '映画', typeSeries: 'シリーズ', listComma: '、', loadFailed: '読み込めません。後ほどもう一度お試しください。', retry: '再試行', anyType: '映画とシリーズ',
+            anyGenre: 'すべてのジャンル', anyYear: 'すべての年', sortBy: '並べ替え', sortDefault: 'Disney+の表示順', sortAdded: '追加順', sortAddedBack: '追加順（逆）', sortTitle: 'タイトル順', sortNewest: '年が新しい順',
+            sortOldest: '年が古い順', findInList: 'リスト内を検索', listNone: '該当する作品はありません。', listClear: 'クリア', episodes: 'エピソード',
+            playerKeys: 'プレーヤー：\nスペース　再生／一時停止　　← →　10秒戻る／進む\n↑ ↓　音量　　M　ミュート　　C　字幕\nF　全画面　　Shift+N　次のエピソード',
         },
         ko: {
-            runtimeHours: '{h}시간 {m}분', runtimeMinutes: '{m}분', typeMovies: '영화', typeSeries: '시리즈', listComma: ', ', anyType: '영화 및 시리즈', anyGenre: '모든 장르', anyYear: '모든 연도', sortBy: '정렬',
-            sortDefault: 'Disney+ 기본순', sortAdded: '추가한 순서', sortAddedBack: '추가한 순서(역순)', sortTitle: '제목순', sortNewest: '연도 최신순', sortOldest: '연도 오래된순', findInList: '목록에서 찾기',
-            listNone: '일치하는 작품이 없습니다.', listClear: '지우기',
+            runtimeHours: '{h}시간 {m}분', runtimeMinutes: '{m}분', typeMovies: '영화', typeSeries: '시리즈', listComma: ', ', loadFailed: '불러오지 못했습니다. 나중에 다시 시도해 주세요.', retry: '재시도', anyType: '영화 및 시리즈',
+            anyGenre: '모든 장르', anyYear: '모든 연도', sortBy: '정렬', sortDefault: 'Disney+ 기본순', sortAdded: '추가한 순서', sortAddedBack: '추가한 순서(역순)', sortTitle: '제목순', sortNewest: '연도 최신순',
+            sortOldest: '연도 오래된순', findInList: '목록에서 찾기', listNone: '일치하는 작품이 없습니다.', listClear: '지우기', episodes: '에피소드',
+            playerKeys: '플레이어:\n스페이스바  재생/일시 중지    ← →  10초 뒤로/앞으로\n↑ ↓  볼륨    M  음소거    C  자막\nF  전체 화면    Shift+N  다음 에피소드',
         },
         es: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Películas', typeSeries: 'Series', listComma: ', ', anyType: 'Películas y series', anyGenre: 'Todos los géneros',
-            anyYear: 'Todos los años', sortBy: 'Ordenar por', sortDefault: 'Orden de Disney+', sortAdded: 'Orden en que se añadieron', sortAddedBack: 'Orden en que se añadieron, inverso',
-            sortTitle: 'Título', sortNewest: 'Año, más recientes primero', sortOldest: 'Año, más antiguos primero', findInList: 'Buscar en esta lista', listNone: 'No hay títulos que coincidan.',
-            listClear: 'Borrar',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Películas', typeSeries: 'Series', listComma: ', ', loadFailed: 'No se puede cargar. Vuelve a intentarlo más tarde.',
+            retry: 'Volver a intentar', anyType: 'Películas y series', anyGenre: 'Todos los géneros', anyYear: 'Todos los años', sortBy: 'Ordenar por', sortDefault: 'Orden de Disney+',
+            sortAdded: 'Orden en que se añadieron', sortAddedBack: 'Orden en que se añadieron, inverso', sortTitle: 'Título', sortNewest: 'Año, más recientes primero',
+            sortOldest: 'Año, más antiguos primero', findInList: 'Buscar en esta lista', listNone: 'No hay títulos que coincidan.', listClear: 'Borrar', episodes: 'Episodios',
+            playerKeys: 'En el reproductor:\nEspacio  Reproducir / pausar    ← →  Retroceder / avanzar 10 s\n↑ ↓  Volumen    M  Silenciar    C  Subtítulos\nF  Pantalla completa    Shift+N  Siguiente episodio',
         },
         fr: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Films', typeSeries: 'Séries', listComma: ', ', anyType: 'Films et séries', anyGenre: 'Tous les genres',
-            anyYear: 'Toutes les années', sortBy: 'Trier par', sortDefault: 'Ordre de Disney+', sortAdded: 'Ordre d’ajout', sortAddedBack: 'Ordre d’ajout inversé', sortTitle: 'Titre',
-            sortNewest: 'Année, du plus récent au plus ancien', sortOldest: 'Année, du plus ancien au plus récent', findInList: 'Chercher dans cette liste', listNone: 'Aucun titre ne correspond.',
-            listClear: 'Effacer',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Films', typeSeries: 'Séries', listComma: ', ', loadFailed: 'Chargement impossible. Réessayez plus tard.',
+            retry: 'Réessayer', anyType: 'Films et séries', anyGenre: 'Tous les genres', anyYear: 'Toutes les années', sortBy: 'Trier par', sortDefault: 'Ordre de Disney+', sortAdded: 'Ordre d’ajout',
+            sortAddedBack: 'Ordre d’ajout inversé', sortTitle: 'Titre', sortNewest: 'Année, du plus récent au plus ancien', sortOldest: 'Année, du plus ancien au plus récent',
+            findInList: 'Chercher dans cette liste', listNone: 'Aucun titre ne correspond.', listClear: 'Effacer', episodes: 'Épisodes',
+            playerKeys: 'Dans le lecteur :\nEspace  Lecture / pause    ← →  Reculer / avancer de 10 s\n↑ ↓  Volume    M  Couper le son    C  Sous-titres\nF  Plein écran    Shift+N  Épisode suivant',
         },
         de: {
-            runtimeHours: '{h} Std., {m} Min.', runtimeMinutes: '{m} Min.', typeMovies: 'Filme', typeSeries: 'Serien', listComma: ', ', anyType: 'Filme und Serien', anyGenre: 'Alle Genres',
-            anyYear: 'Alle Jahre', sortBy: 'Sortieren nach', sortDefault: 'Disney+ Reihenfolge', sortAdded: 'Reihenfolge des Hinzufügens', sortAddedBack: 'Reihenfolge des Hinzufügens, umgekehrt',
-            sortTitle: 'Titel', sortNewest: 'Jahr, neueste zuerst', sortOldest: 'Jahr, älteste zuerst', findInList: 'In dieser Liste suchen', listNone: 'Keine passenden Titel.',
-            listClear: 'Zurücksetzen',
+            runtimeHours: '{h} Std., {m} Min.', runtimeMinutes: '{m} Min.', typeMovies: 'Filme', typeSeries: 'Serien', listComma: ', ',
+            loadFailed: 'Kann nicht geladen werden. Versuche es später erneut.', retry: 'Wiederholen', anyType: 'Filme und Serien', anyGenre: 'Alle Genres', anyYear: 'Alle Jahre',
+            sortBy: 'Sortieren nach', sortDefault: 'Disney+ Reihenfolge', sortAdded: 'Reihenfolge des Hinzufügens', sortAddedBack: 'Reihenfolge des Hinzufügens, umgekehrt', sortTitle: 'Titel',
+            sortNewest: 'Jahr, neueste zuerst', sortOldest: 'Jahr, älteste zuerst', findInList: 'In dieser Liste suchen', listNone: 'Keine passenden Titel.', listClear: 'Zurücksetzen',
+            episodes: 'Folgen',
+            playerKeys: 'Im Player:\nLeertaste  Abspielen / Anhalten    ← →  10 s zurück / vor\n↑ ↓  Lautstärke    M  Stummschalten    C  Untertitel\nF  Vollbild    Shift+N  Nächste Folge',
         },
         it: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Film', typeSeries: 'Serie', listComma: ', ', anyType: 'Film e serie', anyGenre: 'Tutti i generi',
-            anyYear: 'Tutti gli anni', sortBy: 'Ordina per', sortDefault: 'Ordine di Disney+', sortAdded: 'Ordine di aggiunta', sortAddedBack: 'Ordine di aggiunta inverso', sortTitle: 'Titolo',
-            sortNewest: 'Anno, dal più recente', sortOldest: 'Anno, dal meno recente', findInList: 'Cerca in questo elenco', listNone: 'Nessun titolo corrispondente.', listClear: 'Cancella',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Film', typeSeries: 'Serie', listComma: ', ', loadFailed: 'Impossibile caricare. Riprova più tardi.',
+            retry: 'Riprova', anyType: 'Film e serie', anyGenre: 'Tutti i generi', anyYear: 'Tutti gli anni', sortBy: 'Ordina per', sortDefault: 'Ordine di Disney+', sortAdded: 'Ordine di aggiunta',
+            sortAddedBack: 'Ordine di aggiunta inverso', sortTitle: 'Titolo', sortNewest: 'Anno, dal più recente', sortOldest: 'Anno, dal meno recente', findInList: 'Cerca in questo elenco',
+            listNone: 'Nessun titolo corrispondente.', listClear: 'Cancella', episodes: 'Episodi',
+            playerKeys: 'Nel player:\nSpazio  Riproduci / pausa    ← →  Indietro / avanti di 10 s\n↑ ↓  Volume    M  Disattiva audio    C  Sottotitoli\nF  Schermo intero    Shift+N  Prossimo episodio',
         },
         'pt-BR': {
-            runtimeHours: '{h}h{m}min', runtimeMinutes: '{m}min', typeMovies: 'Filmes', typeSeries: 'Séries', listComma: ', ', anyType: 'Filmes e séries', anyGenre: 'Todos os gêneros',
-            anyYear: 'Todos os anos', sortBy: 'Ordenar por', sortDefault: 'Ordem do Disney+', sortAdded: 'Ordem de adição', sortAddedBack: 'Ordem de adição, invertida', sortTitle: 'Título',
-            sortNewest: 'Ano, mais recentes primeiro', sortOldest: 'Ano, mais antigos primeiro', findInList: 'Buscar nesta lista', listNone: 'Nenhum título encontrado.', listClear: 'Limpar',
+            runtimeHours: '{h}h{m}min', runtimeMinutes: '{m}min', typeMovies: 'Filmes', typeSeries: 'Séries', listComma: ', ', loadFailed: 'Não foi possível carregar. Tente novamente mais tarde.',
+            retry: 'Tentar novamente', anyType: 'Filmes e séries', anyGenre: 'Todos os gêneros', anyYear: 'Todos os anos', sortBy: 'Ordenar por', sortDefault: 'Ordem do Disney+',
+            sortAdded: 'Ordem de adição', sortAddedBack: 'Ordem de adição, invertida', sortTitle: 'Título', sortNewest: 'Ano, mais recentes primeiro', sortOldest: 'Ano, mais antigos primeiro',
+            findInList: 'Buscar nesta lista', listNone: 'Nenhum título encontrado.', listClear: 'Limpar', episodes: 'Episódios',
+            playerKeys: 'No player:\nEspaço  Reproduzir / pausar    ← →  Retroceder / avançar 10 s\n↑ ↓  Volume    M  Silenciar    C  Legendas\nF  Tela cheia    Shift+N  Próximo episódio',
         },
         'pt-PT': {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmes', typeSeries: 'Séries', listComma: ', ', anyType: 'Filmes e séries', anyGenre: 'Todos os géneros',
-            anyYear: 'Todos os anos', sortBy: 'Ordenar por', sortDefault: 'Ordem do Disney+', sortAdded: 'Ordem de adição', sortAddedBack: 'Ordem de adição, invertida', sortTitle: 'Título',
-            sortNewest: 'Ano, mais recentes primeiro', sortOldest: 'Ano, mais antigos primeiro', findInList: 'Procurar nesta lista', listNone: 'Nenhum título corresponde.', listClear: 'Limpar',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmes', typeSeries: 'Séries', listComma: ', ', loadFailed: 'Não é possível carregar. Tente novamente mais tarde.',
+            retry: 'Tentar novamente', anyType: 'Filmes e séries', anyGenre: 'Todos os géneros', anyYear: 'Todos os anos', sortBy: 'Ordenar por', sortDefault: 'Ordem do Disney+',
+            sortAdded: 'Ordem de adição', sortAddedBack: 'Ordem de adição, invertida', sortTitle: 'Título', sortNewest: 'Ano, mais recentes primeiro', sortOldest: 'Ano, mais antigos primeiro',
+            findInList: 'Procurar nesta lista', listNone: 'Nenhum título corresponde.', listClear: 'Limpar', episodes: 'Episódios',
+            playerKeys: 'No leitor:\nEspaço  Reproduzir / pausa    ← →  Recuar / avançar 10 s\n↑ ↓  Volume    M  Desativar o som    C  Legendas\nF  Ecrã inteiro    Shift+N  Próximo episódio',
         },
         nl: {
-            runtimeHours: '{h} u {m} min', runtimeMinutes: '{m} min', typeMovies: 'Films', typeSeries: 'Series', listComma: ', ', anyType: 'Films en series', anyGenre: 'Alle genres',
-            anyYear: 'Alle jaren', sortBy: 'Sorteren op', sortDefault: 'Volgorde van Disney+', sortAdded: 'Volgorde van toevoegen', sortAddedBack: 'Volgorde van toevoegen, omgekeerd',
-            sortTitle: 'Titel', sortNewest: 'Jaar, nieuwste eerst', sortOldest: 'Jaar, oudste eerst', findInList: 'Zoeken in deze lijst', listNone: 'Geen titels gevonden.', listClear: 'Wissen',
+            runtimeHours: '{h} u {m} min', runtimeMinutes: '{m} min', typeMovies: 'Films', typeSeries: 'Series', listComma: ', ', loadFailed: 'Laden niet mogelijk. Probeer het later opnieuw.',
+            retry: 'Opnieuw', anyType: 'Films en series', anyGenre: 'Alle genres', anyYear: 'Alle jaren', sortBy: 'Sorteren op', sortDefault: 'Volgorde van Disney+',
+            sortAdded: 'Volgorde van toevoegen', sortAddedBack: 'Volgorde van toevoegen, omgekeerd', sortTitle: 'Titel', sortNewest: 'Jaar, nieuwste eerst', sortOldest: 'Jaar, oudste eerst',
+            findInList: 'Zoeken in deze lijst', listNone: 'Geen titels gevonden.', listClear: 'Wissen', episodes: 'Afleveringen',
+            playerKeys: 'In de speler:\nSpatiebalk  Afspelen / pauze    ← →  10 s terug / vooruit\n↑ ↓  Volume    M  Dempen    C  Ondertiteling\nF  Volledig scherm    Shift+N  Volgende aflevering',
         },
         pl: {
-            runtimeHours: '{h} godz. {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriale', listComma: ', ', anyType: 'Filmy i seriale', anyGenre: 'Wszystkie gatunki',
-            anyYear: 'Wszystkie lata', sortBy: 'Sortuj według', sortDefault: 'Kolejność Disney+', sortAdded: 'Kolejność dodania', sortAddedBack: 'Kolejność dodania, odwrotnie', sortTitle: 'Tytuł',
-            sortNewest: 'Rok, od najnowszych', sortOldest: 'Rok, od najstarszych', findInList: 'Szukaj na tej liście', listNone: 'Brak pasujących tytułów.', listClear: 'Wyczyść',
+            runtimeHours: '{h} godz. {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriale', listComma: ', ', loadFailed: 'Nie można wczytać. Spróbuj ponownie później.',
+            retry: 'Spróbuj ponownie', anyType: 'Filmy i seriale', anyGenre: 'Wszystkie gatunki', anyYear: 'Wszystkie lata', sortBy: 'Sortuj według', sortDefault: 'Kolejność Disney+',
+            sortAdded: 'Kolejność dodania', sortAddedBack: 'Kolejność dodania, odwrotnie', sortTitle: 'Tytuł', sortNewest: 'Rok, od najnowszych', sortOldest: 'Rok, od najstarszych',
+            findInList: 'Szukaj na tej liście', listNone: 'Brak pasujących tytułów.', listClear: 'Wyczyść', episodes: 'Odcinki',
+            playerKeys: 'W odtwarzaczu:\nSpacja  Odtwórz / wstrzymaj    ← →  10 s wstecz / do przodu\n↑ ↓  Głośność    M  Wycisz    C  Napisy\nF  Pełny ekran    Shift+N  Następny odcinek',
         },
         tr: {
-            runtimeHours: '{h} sa {m} dk', runtimeMinutes: '{m} dk', typeMovies: 'Filmler', typeSeries: 'Diziler', listComma: ', ', anyType: 'Filmler ve diziler', anyGenre: 'Tüm türler',
-            anyYear: 'Tüm yıllar', sortBy: 'Sıralama', sortDefault: 'Disney+ sırası', sortAdded: 'Eklenme sırası', sortAddedBack: 'Eklenme sırası, ters', sortTitle: 'Ad',
-            sortNewest: 'Yıl, önce en yeni', sortOldest: 'Yıl, önce en eski', findInList: 'Bu listede ara', listNone: 'Eşleşen içerik yok.', listClear: 'Temizle',
+            runtimeHours: '{h} sa {m} dk', runtimeMinutes: '{m} dk', typeMovies: 'Filmler', typeSeries: 'Diziler', listComma: ', ', loadFailed: 'Yüklenemiyor. Daha sonra tekrar deneyin.',
+            retry: 'Tekrar Dene', anyType: 'Filmler ve diziler', anyGenre: 'Tüm türler', anyYear: 'Tüm yıllar', sortBy: 'Sıralama', sortDefault: 'Disney+ sırası', sortAdded: 'Eklenme sırası',
+            sortAddedBack: 'Eklenme sırası, ters', sortTitle: 'Ad', sortNewest: 'Yıl, önce en yeni', sortOldest: 'Yıl, önce en eski', findInList: 'Bu listede ara', listNone: 'Eşleşen içerik yok.',
+            listClear: 'Temizle', episodes: 'Bölümler',
+            playerKeys: 'Oynatıcıda:\nBoşluk  Oynat / duraklat    ← →  10 sn geri / ileri\n↑ ↓  Ses düzeyi    M  Sesi kapat    C  Alt yazı\nF  Tam ekran    Shift+N  Sonraki bölüm',
         },
         sv: {
-            runtimeHours: '{h} tim {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmer', typeSeries: 'Serier', listComma: ', ', anyType: 'Filmer och serier', anyGenre: 'Alla genrer',
-            anyYear: 'Alla år', sortBy: 'Sortera efter', sortDefault: 'Disney+ ordning', sortAdded: 'Ordning de lades till', sortAddedBack: 'Ordning de lades till, omvänd', sortTitle: 'Titel',
-            sortNewest: 'År, nyast först', sortOldest: 'År, äldst först', findInList: 'Sök i den här listan', listNone: 'Inga titlar matchar.', listClear: 'Rensa',
+            runtimeHours: '{h} tim {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmer', typeSeries: 'Serier', listComma: ', ', loadFailed: 'Det gick inte att läsa in. Försök igen senare.',
+            retry: 'Försök igen', anyType: 'Filmer och serier', anyGenre: 'Alla genrer', anyYear: 'Alla år', sortBy: 'Sortera efter', sortDefault: 'Disney+ ordning',
+            sortAdded: 'Ordning de lades till', sortAddedBack: 'Ordning de lades till, omvänd', sortTitle: 'Titel', sortNewest: 'År, nyast först', sortOldest: 'År, äldst först',
+            findInList: 'Sök i den här listan', listNone: 'Inga titlar matchar.', listClear: 'Rensa', episodes: 'Avsnitt',
+            playerKeys: 'I spelaren:\nMellanslag  Spela / pausa    ← →  10 s bakåt / framåt\n↑ ↓  Volym    M  Stäng av ljud    C  Undertexter\nF  Helskärm    Shift+N  Nästa avsnitt',
         },
         da: {
-            runtimeHours: '{h}t {m}m', runtimeMinutes: '{m}m', typeMovies: 'Film', typeSeries: 'Serier', listComma: ', ', anyType: 'Film og serier', anyGenre: 'Alle genrer', anyYear: 'Alle år',
-            sortBy: 'Sortér efter', sortDefault: 'Disney+ rækkefølge', sortAdded: 'Rækkefølge tilføjet', sortAddedBack: 'Rækkefølge tilføjet, omvendt', sortTitle: 'Titel',
-            sortNewest: 'År, nyeste først', sortOldest: 'År, ældste først', findInList: 'Søg i denne liste', listNone: 'Ingen titler matcher.', listClear: 'Ryd',
+            runtimeHours: '{h}t {m}m', runtimeMinutes: '{m}m', typeMovies: 'Film', typeSeries: 'Serier', listComma: ', ', loadFailed: 'Kan ikke indlæses. Prøv igen senere.', retry: 'Prøv igen',
+            anyType: 'Film og serier', anyGenre: 'Alle genrer', anyYear: 'Alle år', sortBy: 'Sortér efter', sortDefault: 'Disney+ rækkefølge', sortAdded: 'Rækkefølge tilføjet',
+            sortAddedBack: 'Rækkefølge tilføjet, omvendt', sortTitle: 'Titel', sortNewest: 'År, nyeste først', sortOldest: 'År, ældste først', findInList: 'Søg i denne liste',
+            listNone: 'Ingen titler matcher.', listClear: 'Ryd', episodes: 'Episoder',
+            playerKeys: 'I afspilleren:\nMellemrum  Afspil / pause    ← →  10 sek. tilbage / frem\n↑ ↓  Lydstyrke    M  Sluk lyd    C  Undertekster\nF  Fuld skærm    Shift+N  Næste episode',
         },
         no: {
-            runtimeHours: '{h} t {m} m', runtimeMinutes: '{m} m', typeMovies: 'Filmer', typeSeries: 'Serier', listComma: ', ', anyType: 'Filmer og serier', anyGenre: 'Alle sjangre',
-            anyYear: 'Alle år', sortBy: 'Sorter etter', sortDefault: 'Disney+ rekkefølge', sortAdded: 'Rekkefølge lagt til', sortAddedBack: 'Rekkefølge lagt til, omvendt', sortTitle: 'Tittel',
-            sortNewest: 'År, nyeste først', sortOldest: 'År, eldste først', findInList: 'Søk i denne listen', listNone: 'Ingen titler samsvarer.', listClear: 'Nullstill',
+            runtimeHours: '{h} t {m} m', runtimeMinutes: '{m} m', typeMovies: 'Filmer', typeSeries: 'Serier', listComma: ', ', loadFailed: 'Kan ikke laste inn. Prøv på nytt senere.',
+            retry: 'Prøv på nytt', anyType: 'Filmer og serier', anyGenre: 'Alle sjangre', anyYear: 'Alle år', sortBy: 'Sorter etter', sortDefault: 'Disney+ rekkefølge',
+            sortAdded: 'Rekkefølge lagt til', sortAddedBack: 'Rekkefølge lagt til, omvendt', sortTitle: 'Tittel', sortNewest: 'År, nyeste først', sortOldest: 'År, eldste først',
+            findInList: 'Søk i denne listen', listNone: 'Ingen titler samsvarer.', listClear: 'Nullstill', episodes: 'Episoder',
+            playerKeys: 'I avspilleren:\nMellomrom  Spill av / pause    ← →  10 sek tilbake / frem\n↑ ↓  Volum    M  Demp    C  Undertekster\nF  Fullskjerm    Shift+N  Neste episode',
         },
         fi: {
-            runtimeHours: '{h} t {m} min', runtimeMinutes: '{m} min', typeMovies: 'Elokuvat', typeSeries: 'Sarjat', listComma: ', ', anyType: 'Elokuvat ja sarjat', anyGenre: 'Kaikki genret',
-            anyYear: 'Kaikki vuodet', sortBy: 'Järjestys', sortDefault: 'Disney+ järjestys', sortAdded: 'Lisäysjärjestys', sortAddedBack: 'Lisäysjärjestys käänteisesti', sortTitle: 'Nimi',
-            sortNewest: 'Vuosi, uusin ensin', sortOldest: 'Vuosi, vanhin ensin', findInList: 'Etsi tästä luettelosta', listNone: 'Ei osumia.', listClear: 'Tyhjennä',
+            runtimeHours: '{h} t {m} min', runtimeMinutes: '{m} min', typeMovies: 'Elokuvat', typeSeries: 'Sarjat', listComma: ', ', loadFailed: 'Lataus ei onnistu. Yritä myöhemmin uudelleen.',
+            retry: 'Yritä uudelleen', anyType: 'Elokuvat ja sarjat', anyGenre: 'Kaikki genret', anyYear: 'Kaikki vuodet', sortBy: 'Järjestys', sortDefault: 'Disney+ järjestys',
+            sortAdded: 'Lisäysjärjestys', sortAddedBack: 'Lisäysjärjestys käänteisesti', sortTitle: 'Nimi', sortNewest: 'Vuosi, uusin ensin', sortOldest: 'Vuosi, vanhin ensin',
+            findInList: 'Etsi tästä luettelosta', listNone: 'Ei osumia.', listClear: 'Tyhjennä', episodes: 'Jaksot',
+            playerKeys: 'Soittimessa:\nVälilyönti  Toista / keskeytä    ← →  10 s taakse / eteen\n↑ ↓  Äänenvoimakkuus    M  Mykistä    C  Tekstitys\nF  Koko näyttö    Shift+N  Seuraava jakso',
         },
         cs: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriály', listComma: ', ', anyType: 'Filmy a seriály', anyGenre: 'Všechny žánry',
-            anyYear: 'Všechny roky', sortBy: 'Seřadit podle', sortDefault: 'Pořadí Disney+', sortAdded: 'Pořadí přidání', sortAddedBack: 'Pořadí přidání, obráceně', sortTitle: 'Název',
-            sortNewest: 'Rok, od nejnovějších', sortOldest: 'Rok, od nejstarších', findInList: 'Hledat v tomto seznamu', listNone: 'Žádné odpovídající tituly.', listClear: 'Vymazat',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriály', listComma: ', ', loadFailed: 'Nedá se načíst. Zkuste to znovu později.',
+            retry: 'Zkusit znovu', anyType: 'Filmy a seriály', anyGenre: 'Všechny žánry', anyYear: 'Všechny roky', sortBy: 'Seřadit podle', sortDefault: 'Pořadí Disney+', sortAdded: 'Pořadí přidání',
+            sortAddedBack: 'Pořadí přidání, obráceně', sortTitle: 'Název', sortNewest: 'Rok, od nejnovějších', sortOldest: 'Rok, od nejstarších', findInList: 'Hledat v tomto seznamu',
+            listNone: 'Žádné odpovídající tituly.', listClear: 'Vymazat', episodes: 'Díly',
+            playerKeys: 'V přehrávači:\nMezerník  Přehrát / pozastavit    ← →  10 s zpět / vpřed\n↑ ↓  Hlasitost    M  Vypnout zvuk    C  Titulky\nF  Celá obrazovka    Shift+N  Další díl',
         },
         sk: {
-            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriály', listComma: ', ', anyType: 'Filmy a seriály', anyGenre: 'Všetky žánre',
-            anyYear: 'Všetky roky', sortBy: 'Zoradiť podľa', sortDefault: 'Poradie Disney+', sortAdded: 'Poradie pridania', sortAddedBack: 'Poradie pridania, obrátene', sortTitle: 'Názov',
-            sortNewest: 'Rok, od najnovších', sortOldest: 'Rok, od najstarších', findInList: 'Hľadať v tomto zozname', listNone: 'Žiadne zodpovedajúce tituly.', listClear: 'Vymazať',
+            runtimeHours: '{h} h {m} min', runtimeMinutes: '{m} min', typeMovies: 'Filmy', typeSeries: 'Seriály', listComma: ', ', loadFailed: 'Nepodarilo sa načítať. Skúste to neskôr.',
+            retry: 'Skúsiť znova', anyType: 'Filmy a seriály', anyGenre: 'Všetky žánre', anyYear: 'Všetky roky', sortBy: 'Zoradiť podľa', sortDefault: 'Poradie Disney+', sortAdded: 'Poradie pridania',
+            sortAddedBack: 'Poradie pridania, obrátene', sortTitle: 'Názov', sortNewest: 'Rok, od najnovších', sortOldest: 'Rok, od najstarších', findInList: 'Hľadať v tomto zozname',
+            listNone: 'Žiadne zodpovedajúce tituly.', listClear: 'Vymazať', episodes: 'Epizódy',
+            playerKeys: 'V prehrávači:\nMedzerník  Prehrať / pozastaviť    ← →  10 s dozadu / dopredu\n↑ ↓  Hlasitosť    M  Vypnúť zvuk    C  Titulky\nF  Celá obrazovka    Shift+N  Ďalšia epizóda',
         },
         hu: {
-            runtimeHours: '{h} óra {m} perc', runtimeMinutes: '{m} perc', typeMovies: 'Filmek', typeSeries: 'Sorozatok', listComma: ', ', anyType: 'Filmek és sorozatok', anyGenre: 'Minden műfaj',
-            anyYear: 'Minden év', sortBy: 'Rendezés', sortDefault: 'Disney+ sorrendje', sortAdded: 'Hozzáadás sorrendje', sortAddedBack: 'Hozzáadás sorrendje, fordítva', sortTitle: 'Cím',
-            sortNewest: 'Év, legújabb elöl', sortOldest: 'Év, legrégebbi elöl', findInList: 'Keresés ebben a listában', listNone: 'Nincs találat.', listClear: 'Törlés',
+            runtimeHours: '{h} óra {m} perc', runtimeMinutes: '{m} perc', typeMovies: 'Filmek', typeSeries: 'Sorozatok', listComma: ', ', loadFailed: 'Nem sikerül betölteni. Próbálkozz újra később.',
+            retry: 'Újra', anyType: 'Filmek és sorozatok', anyGenre: 'Minden műfaj', anyYear: 'Minden év', sortBy: 'Rendezés', sortDefault: 'Disney+ sorrendje', sortAdded: 'Hozzáadás sorrendje',
+            sortAddedBack: 'Hozzáadás sorrendje, fordítva', sortTitle: 'Cím', sortNewest: 'Év, legújabb elöl', sortOldest: 'Év, legrégebbi elöl', findInList: 'Keresés ebben a listában',
+            listNone: 'Nincs találat.', listClear: 'Törlés', episodes: 'Részek',
+            playerKeys: 'A lejátszóban:\nSzóköz  Lejátszás / szünet    ← →  10 mp vissza / előre\n↑ ↓  Hangerő    M  Némítás    C  Felirat\nF  Teljes képernyő    Shift+N  Következő rész',
         },
         ro: {
-            runtimeHours: '{h}h {m} min.', runtimeMinutes: '{m} min.', typeMovies: 'Filme', typeSeries: 'Seriale', listComma: ', ', anyType: 'Filme și seriale', anyGenre: 'Toate genurile',
-            anyYear: 'Toți anii', sortBy: 'Sortează după', sortDefault: 'Ordinea Disney+', sortAdded: 'Ordinea adăugării', sortAddedBack: 'Ordinea adăugării, inversă', sortTitle: 'Titlu',
-            sortNewest: 'An, cele mai noi întâi', sortOldest: 'An, cele mai vechi întâi', findInList: 'Caută în această listă', listNone: 'Niciun titlu nu corespunde.', listClear: 'Șterge',
+            runtimeHours: '{h}h {m} min.', runtimeMinutes: '{m} min.', typeMovies: 'Filme', typeSeries: 'Seriale', listComma: ', ', loadFailed: 'Nu se poate încărca. Încearcă din nou mai târziu.',
+            retry: 'Reîncearcă', anyType: 'Filme și seriale', anyGenre: 'Toate genurile', anyYear: 'Toți anii', sortBy: 'Sortează după', sortDefault: 'Ordinea Disney+', sortAdded: 'Ordinea adăugării',
+            sortAddedBack: 'Ordinea adăugării, inversă', sortTitle: 'Titlu', sortNewest: 'An, cele mai noi întâi', sortOldest: 'An, cele mai vechi întâi', findInList: 'Caută în această listă',
+            listNone: 'Niciun titlu nu corespunde.', listClear: 'Șterge', episodes: 'Episoade',
+            playerKeys: 'În player:\nSpațiu  Redare / pauză    ← →  10 s înapoi / înainte\n↑ ↓  Volum    M  Oprește sunetul    C  Subtitrări\nF  Ecran complet    Shift+N  Episodul următor',
         },
         hr: {
-            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m', typeMovies: 'Filmovi', typeSeries: 'Serije', listComma: ', ', anyType: 'Filmovi i serije', anyGenre: 'Svi žanrovi',
-            anyYear: 'Sve godine', sortBy: 'Poredaj po', sortDefault: 'Redoslijed Disney+', sortAdded: 'Redoslijed dodavanja', sortAddedBack: 'Redoslijed dodavanja, obrnuto', sortTitle: 'Naslov',
-            sortNewest: 'Godina, najnovije prvo', sortOldest: 'Godina, najstarije prvo', findInList: 'Traži na ovom popisu', listNone: 'Nema odgovarajućih naslova.', listClear: 'Očisti',
+            runtimeHours: '{h}h {m}m', runtimeMinutes: '{m}m', typeMovies: 'Filmovi', typeSeries: 'Serije', listComma: ', ', loadFailed: 'Ne može se učitati. Pokušaj ponovno kasnije.',
+            retry: 'Pokušaj ponovo', anyType: 'Filmovi i serije', anyGenre: 'Svi žanrovi', anyYear: 'Sve godine', sortBy: 'Poredaj po', sortDefault: 'Redoslijed Disney+',
+            sortAdded: 'Redoslijed dodavanja', sortAddedBack: 'Redoslijed dodavanja, obrnuto', sortTitle: 'Naslov', sortNewest: 'Godina, najnovije prvo', sortOldest: 'Godina, najstarije prvo',
+            findInList: 'Traži na ovom popisu', listNone: 'Nema odgovarajućih naslova.', listClear: 'Očisti', episodes: 'Epizode',
+            playerKeys: 'U playeru:\nRazmaknica  Pokreni / pauziraj    ← →  10 s natrag / naprijed\n↑ ↓  Glasnoća    M  Isključi zvuk    C  Titlovi\nF  Cijeli zaslon    Shift+N  Sljedeća epizoda',
         },
         el: {
-            runtimeHours: '{h} ώ. {m} λ.', runtimeMinutes: '{m} λ.', typeMovies: 'Ταινίες', typeSeries: 'Σειρές', listComma: ', ', anyType: 'Ταινίες και σειρές', anyGenre: 'Όλα τα είδη',
-            anyYear: 'Όλα τα έτη', sortBy: 'Ταξινόμηση', sortDefault: 'Σειρά του Disney+', sortAdded: 'Σειρά προσθήκης', sortAddedBack: 'Σειρά προσθήκης, αντίστροφα', sortTitle: 'Τίτλος',
-            sortNewest: 'Έτος, πρώτα τα νεότερα', sortOldest: 'Έτος, πρώτα τα παλαιότερα', findInList: 'Εύρεση σε αυτήν τη λίστα', listNone: 'Δεν βρέθηκαν τίτλοι.', listClear: 'Εκκαθάριση',
+            runtimeHours: '{h} ώ. {m} λ.', runtimeMinutes: '{m} λ.', typeMovies: 'Ταινίες', typeSeries: 'Σειρές', listComma: ', ', loadFailed: 'Δεν είναι δυνατή η φόρτωση. Προσπαθήστε ξανά αργότερα.',
+            retry: 'Επανάληψη', anyType: 'Ταινίες και σειρές', anyGenre: 'Όλα τα είδη', anyYear: 'Όλα τα έτη', sortBy: 'Ταξινόμηση', sortDefault: 'Σειρά του Disney+', sortAdded: 'Σειρά προσθήκης',
+            sortAddedBack: 'Σειρά προσθήκης, αντίστροφα', sortTitle: 'Τίτλος', sortNewest: 'Έτος, πρώτα τα νεότερα', sortOldest: 'Έτος, πρώτα τα παλαιότερα', findInList: 'Εύρεση σε αυτήν τη λίστα',
+            listNone: 'Δεν βρέθηκαν τίτλοι.', listClear: 'Εκκαθάριση', episodes: 'Επεισόδια',
+            playerKeys: 'Στο πρόγραμμα αναπαραγωγής:\nΔιάστημα  Αναπαραγωγή / παύση    ← →  10 δ. πίσω / μπροστά\n↑ ↓  Ένταση ήχου    M  Σίγαση    C  Υπότιτλοι\nF  Πλήρης οθόνη    Shift+N  Επόμενο επεισόδιο',
         },
         th: {
-            runtimeHours: '{h} ชม. {m} นาที', runtimeMinutes: '{m} นาที', typeMovies: 'ภาพยนตร์', typeSeries: 'ซีรีส์', listComma: ', ', anyType: 'ภาพยนตร์และซีรีส์', anyGenre: 'ทุกประเภท',
-            anyYear: 'ทุกปี', sortBy: 'เรียงตาม', sortDefault: 'ลำดับของ Disney+', sortAdded: 'ลำดับที่เพิ่ม', sortAddedBack: 'ลำดับที่เพิ่ม (ย้อนกลับ)', sortTitle: 'ชื่อเรื่อง',
-            sortNewest: 'ปี ใหม่ไปเก่า', sortOldest: 'ปี เก่าไปใหม่', findInList: 'ค้นหาในรายการนี้', listNone: 'ไม่มีเรื่องที่ตรงกัน', listClear: 'ล้าง',
+            runtimeHours: '{h} ชม. {m} นาที', runtimeMinutes: '{m} นาที', typeMovies: 'ภาพยนตร์', typeSeries: 'ซีรีส์', listComma: ', ', loadFailed: 'ไม่สามารถโหลดได้ กรุณาลองใหม่อีกครั้งในภายหลัง',
+            retry: 'ลองใหม่อีกครั้ง', anyType: 'ภาพยนตร์และซีรีส์', anyGenre: 'ทุกประเภท', anyYear: 'ทุกปี', sortBy: 'เรียงตาม', sortDefault: 'ลำดับของ Disney+', sortAdded: 'ลำดับที่เพิ่ม',
+            sortAddedBack: 'ลำดับที่เพิ่ม (ย้อนกลับ)', sortTitle: 'ชื่อเรื่อง', sortNewest: 'ปี ใหม่ไปเก่า', sortOldest: 'ปี เก่าไปใหม่', findInList: 'ค้นหาในรายการนี้',
+            listNone: 'ไม่มีเรื่องที่ตรงกัน', listClear: 'ล้าง', episodes: 'ตอน',
+            playerKeys: 'ในเครื่องเล่น:\nSpacebar  เล่น / หยุดชั่วคราว    ← →  ย้อนกลับ / ข้ามไป 10 วินาที\n↑ ↓  ระดับเสียง    M  ปิดเสียง    C  คำบรรยาย\nF  เต็มจอ    Shift+N  ตอนต่อไป',
         },
         id: {
-            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m}m', typeMovies: 'Film', typeSeries: 'Serial', listComma: ', ', anyType: 'Film dan serial', anyGenre: 'Semua genre', anyYear: 'Semua tahun',
-            sortBy: 'Urutkan', sortDefault: 'Urutan Disney+', sortAdded: 'Urutan ditambahkan', sortAddedBack: 'Urutan ditambahkan, terbalik', sortTitle: 'Judul', sortNewest: 'Tahun, terbaru dulu',
-            sortOldest: 'Tahun, terlama dulu', findInList: 'Cari di daftar ini', listNone: 'Tidak ada judul yang cocok.', listClear: 'Hapus',
+            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m}m', typeMovies: 'Film', typeSeries: 'Serial', listComma: ', ', loadFailed: 'Tidak dapat memuat. Coba lagi nanti.', retry: 'Coba Lagi',
+            anyType: 'Film dan serial', anyGenre: 'Semua genre', anyYear: 'Semua tahun', sortBy: 'Urutkan', sortDefault: 'Urutan Disney+', sortAdded: 'Urutan ditambahkan',
+            sortAddedBack: 'Urutan ditambahkan, terbalik', sortTitle: 'Judul', sortNewest: 'Tahun, terbaru dulu', sortOldest: 'Tahun, terlama dulu', findInList: 'Cari di daftar ini',
+            listNone: 'Tidak ada judul yang cocok.', listClear: 'Hapus', episodes: 'Episode',
+            playerKeys: 'Di pemutar:\nSpasi  Putar / jeda    ← →  Mundur / maju 10 detik\n↑ ↓  Volume    M  Bisukan    C  Takarir\nF  Layar penuh    Shift+N  Episode selanjutnya',
         },
         ms: {
-            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m} m', typeMovies: 'Filem', typeSeries: 'Siri', listComma: ', ', anyType: 'Filem dan siri', anyGenre: 'Semua genre', anyYear: 'Semua tahun',
-            sortBy: 'Isih mengikut', sortDefault: 'Susunan Disney+', sortAdded: 'Susunan ditambah', sortAddedBack: 'Susunan ditambah, terbalik', sortTitle: 'Tajuk',
-            sortNewest: 'Tahun, terbaharu dahulu', sortOldest: 'Tahun, terlama dahulu', findInList: 'Cari dalam senarai ini', listNone: 'Tiada tajuk yang sepadan.', listClear: 'Kosongkan',
+            runtimeHours: '{h}j {m}m', runtimeMinutes: '{m} m', typeMovies: 'Filem', typeSeries: 'Siri', listComma: ', ', loadFailed: 'Tidak dapat memuatkan. Cuba lagi kemudian.',
+            retry: 'Cuba Semula', anyType: 'Filem dan siri', anyGenre: 'Semua genre', anyYear: 'Semua tahun', sortBy: 'Isih mengikut', sortDefault: 'Susunan Disney+', sortAdded: 'Susunan ditambah',
+            sortAddedBack: 'Susunan ditambah, terbalik', sortTitle: 'Tajuk', sortNewest: 'Tahun, terbaharu dahulu', sortOldest: 'Tahun, terlama dahulu', findInList: 'Cari dalam senarai ini',
+            listNone: 'Tiada tajuk yang sepadan.', listClear: 'Kosongkan', episodes: 'Episod',
+            playerKeys: 'Dalam pemain:\nRuang  Main / jeda    ← →  Undur / maju 10 saat\n↑ ↓  Kelantangan    M  Senyapkan    C  Sari kata\nF  Skrin penuh    Shift+N  Episod seterusnya',
         },
         ar: {
-            runtimeHours: '{h} س {m} د', runtimeMinutes: '{m} د', typeMovies: 'أفلام', typeSeries: 'مسلسلات', listComma: '، ', anyType: 'الأفلام والمسلسلات', anyGenre: 'كل الأنواع',
-            anyYear: 'كل السنوات', sortBy: 'الترتيب حسب', sortDefault: 'ترتيب Disney+', sortAdded: 'ترتيب الإضافة', sortAddedBack: 'ترتيب الإضافة معكوسًا', sortTitle: 'العنوان',
-            sortNewest: 'السنة، الأحدث أولاً', sortOldest: 'السنة، الأقدم أولاً', findInList: 'البحث في هذه القائمة', listNone: 'لا توجد عناوين مطابقة.', listClear: 'مسح',
+            runtimeHours: '{h} س {m} د', runtimeMinutes: '{m} د', typeMovies: 'أفلام', typeSeries: 'مسلسلات', listComma: '، ', loadFailed: 'تعذَّر التحميل. يُرجى المحاولة مرة أخرى لاحقاً.',
+            retry: 'إعادة المحاولة', anyType: 'الأفلام والمسلسلات', anyGenre: 'كل الأنواع', anyYear: 'كل السنوات', sortBy: 'الترتيب حسب', sortDefault: 'ترتيب Disney+', sortAdded: 'ترتيب الإضافة',
+            sortAddedBack: 'ترتيب الإضافة معكوسًا', sortTitle: 'العنوان', sortNewest: 'السنة، الأحدث أولاً', sortOldest: 'السنة، الأقدم أولاً', findInList: 'البحث في هذه القائمة',
+            listNone: 'لا توجد عناوين مطابقة.', listClear: 'مسح', episodes: 'الحلقات',
+            playerKeys: 'في المشغّل:\nمفتاح المسافة  تشغيل / إيقاف مؤقت    ← →  إرجاع / تقديم 10 ثوانٍ\n↑ ↓  مستوى الصوت    M  كتم الصوت    C  الترجمات\nF  ملء الشاشة    Shift+N  الحلقة التالية',
         },
         he: {
-            runtimeHours: '{h}ש\' {m}ד\'', runtimeMinutes: '{m} דקות', typeMovies: 'סרטים', typeSeries: 'סדרות', listComma: ', ', anyType: 'סרטים וסדרות', anyGenre: 'כל הז׳אנרים', anyYear: 'כל השנים',
-            sortBy: 'מיון לפי', sortDefault: 'הסדר של Disney+', sortAdded: 'סדר ההוספה', sortAddedBack: 'סדר ההוספה, הפוך', sortTitle: 'שם', sortNewest: 'שנה, מהחדש לישן',
-            sortOldest: 'שנה, מהישן לחדש', findInList: 'חיפוש ברשימה הזו', listNone: 'אין כותרים תואמים.', listClear: 'ניקוי',
+            runtimeHours: '{h}ש\' {m}ד\'', runtimeMinutes: '{m} דקות', typeMovies: 'סרטים', typeSeries: 'סדרות', listComma: ', ', loadFailed: 'לא ניתן לטעון. יש לנסות שוב מאוחר יותר.',
+            retry: 'ניסיון חוזר', anyType: 'סרטים וסדרות', anyGenre: 'כל הז׳אנרים', anyYear: 'כל השנים', sortBy: 'מיון לפי', sortDefault: 'הסדר של Disney+', sortAdded: 'סדר ההוספה',
+            sortAddedBack: 'סדר ההוספה, הפוך', sortTitle: 'שם', sortNewest: 'שנה, מהחדש לישן', sortOldest: 'שנה, מהישן לחדש', findInList: 'חיפוש ברשימה הזו', listNone: 'אין כותרים תואמים.',
+            listClear: 'ניקוי', episodes: 'פרקים', playerKeys: 'בנגן:\nרווח  הפעלה / השהיה    ← →  10 שניות אחורה / קדימה\n↑ ↓  עוצמת קול    M  השתקה    C  כתוביות\nF  מסך מלא    Shift+N  הפרק הבא',
         },
     }
     for (const [code, table] of Object.entries(I18N_BROWSE)) Object.assign(I18N[code], table)
@@ -1510,10 +1558,11 @@
             envLast: 'Último video: {res}, imagen en {sec} s', 'usage.saveData': 'Ahorro de datos',
             qualityInPlayer: 'La calidad depende de «{usage}» en la página {settings} (ícono del perfil → {settings}) y cambia desde el siguiente video.',
             helpWhere: '{style}, {wide}: {settings} (⚙) abajo a la derecha del reproductor\n{speed}: el botón de al lado\nTodos los ajustes, incluido «{usage}»: ícono del perfil → {settings}',
+            sortAdded: 'Orden en que se agregaron', sortAddedBack: 'Orden en que se agregaron, inverso', loadFailed: 'No se puede cargar. Intenta de nuevo más tarde.', retry: 'Reintentar',
         },
         'en-gb': { styleName: 'Subtitle styling', usageName: 'Data usage', 'usage.saveData': 'Save data' },
-        'fr-ca': { usageName: 'Utilisation de données', 'usage.moderate': 'Modéré', 'usage.saveData': 'Économiser les données' },
-        'zh-hk': { reset: '重設' },
+        'fr-ca': { usageName: 'Utilisation de données', 'usage.moderate': 'Modéré', 'usage.saveData': 'Économiser les données', loadFailed: 'Impossible de charger. Réessayez plus tard.' },
+        'zh-hk': { reset: '重設', typeSeries: '片集', anyType: '電影和片集', loadFailed: '無法載入。請稍後再試。' },
     }
 
     const RTL_LANGS = new Set(['ar', 'he'])
@@ -1551,7 +1600,8 @@
             speed: lookup('speed'), quality: lookup('pageQuality'), recheck: lookup('envRecheck'), usage: lookup('usageName'), ...vars,
         }
         for (const [k, v] of Object.entries(names)) s = s.split(`{${k}}`).join(v)
-        return s
+        // In right-to-left text the plus sign would move to the other side of the name without this mark.
+        return uiDir() === 'rtl' ? s.replace(/Disney\+(?!\u200e)/g, 'Disney+\u200e') : s
     }
 
     // Font stacks: a Latin face first, then the UI language's own faces (Han characters look different in
@@ -1853,6 +1903,32 @@ video::cue { ${text} background-color: ${box} !important; }`
         scaledVideo = next
     }
 
+    // ------------------------------------------------------------------ menus
+    // The look of our drop-down menus (list tools, season menu): a pill with Disney+'s colours, the list in the same style.
+    const MENU_CSS = `
+select { height: 42px; border: 1px solid rgba(255,255,255,.1); border-radius: 21px; background-color: #26272d; color: #f9f9f9;
+  font: inherit; font-weight: 700; transition: background-color .15s; }
+select { appearance: none; max-width: 300px; padding-block: 0; padding-inline: 18px 40px; cursor: pointer; outline: none; color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23f9f9f9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+:host([dir="rtl"]) select { background-position-x: 16px; }
+option { background: #26272d; color: #f9f9f9; font-weight: 400; }
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: inline-flex; align-items: center; }
+  select::picker-icon { display: none; }
+  ::picker(select) { margin-block: 6px; max-height: min(60vh, 560px); padding: 6px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
+    background: #1b1c23; color: #f9f9f9; box-shadow: 0 12px 36px rgba(0,0,0,.6); scrollbar-width: thin; scrollbar-color: #5a5b63 transparent; }
+  option { min-height: 38px; padding: 8px 14px; border-radius: 6px; background: none; cursor: pointer; }
+  option:hover, option:focus { background: rgba(255,255,255,.14); outline: none; }
+  option:checked { font-weight: 700; }
+  option::checkmark { order: 1; margin-inline-start: auto; padding-inline-start: 18px; }
+  option.part { padding-inline-start: 30px; }
+}`
+
+    // Is one of the menus in this shadow root showing its list?
+    const menuOpen = (root) => { try { return !!root.querySelector('select:open') } catch (_) { return false } }
+
     // ------------------------------------------------------------------ toast
 
     let toastEl = null
@@ -1914,7 +1990,7 @@ video::cue { ${text} background-color: ${box} !important; }`
     function showHelp(ms = 7000) {
         let tip = null
         try { tip = qualityTip() } catch (_) { }
-        const help = `Disney+ Desktop ${APP_VERSION}\n${t('helpWhere')}\n${t('helpKeys')}`
+        const help = `Disney+ Desktop ${APP_VERSION}\n${t('helpWhere')}\n${t('helpKeys')}\n\n${t('playerKeys')}`
         toast(tip ? `${help}\n\n${tipText(tip)}` : help, tip ? Math.max(ms, 14000) : ms)
     }
 
@@ -2288,54 +2364,76 @@ video::cue { ${text} background-color: ${box} !important; }`
     // The speed holds while you stay in the player (next episodes included) and resets to 1× when you leave it.
 
     const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5]
-    let speed = 1
+    let speed = keptSpeed()
 
     const SPEED_ICON =
         '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" fill="none" stroke="currentColor" ' +
         'stroke-width="2" stroke-linecap="round"><path d="M4.4 17.6a8.6 8.6 0 1 1 15.2 0"/>' +
         '<path d="M12 14l4.2-4.6"/><circle cx="12" cy="14" r="1.4" fill="currentColor" stroke="none"/></svg>'
 
+    const EPISODES_ICON =
+        '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5h13.5V20H3z"/>' +
+        '<path d="M6.5 7h13.5v9"/><path d="M10 3.5h13v9"/></svg>'
+
+    // In the order they stand, before Disney+'s settings button.
+    const PLAYER_BUTTONS = [
+        { className: 'dpd-episodes-btn', icon: EPISODES_ICON, panel: () => episodesPanel, wanted: () => !!currentSeries() },
+        { className: 'dpd-speed-btn', icon: SPEED_ICON, panel: () => speedPanel, wanted: () => true },
+    ]
+    const buttonPanels = new WeakMap() // our button → the panel it opens
+
     const controlsSheet = new CSSStyleSheet()
     controlsSheet.replaceSync(`
-.dpd-speed-btn { all: unset; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center;
+.dpd-player-btn { all: unset; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; color: #ffffff; cursor: pointer; transition: transform .15s ease; }
-.dpd-speed-btn:hover { transform: scale(1.12); }
-.dpd-speed-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; border-radius: 4px; }`)
+.dpd-player-btn:hover { transform: scale(1.12); }
+.dpd-player-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; border-radius: 4px; }`)
 
     function enhanceControls(root) {
         for (const ctl of root.querySelectorAll('settings-modal-control')) {
             const parent = ctl.parentElement
             if (!parent) continue
-            let btn = parent.querySelector(':scope > .dpd-speed-btn')
-            if (!btn) {
-                adoptSheet(root, controlsSheet)
-                btn = document.createElement('button')
-                btn.type = 'button'
-                btn.className = 'dpd-speed-btn'
-                btn.innerHTML = SPEED_ICON
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation()
-                    toggleSpeedPanel(btn)
-                })
-                parent.insertBefore(btn, ctl)
+            let next = ctl
+            for (const { className, icon, panel, wanted } of [...PLAYER_BUTTONS].reverse()) {
+                let btn = parent.querySelector(`:scope > .${className}`)
+                if (!wanted()) { if (btn) btn.remove(); continue }
+                if (!btn) {
+                    adoptSheet(root, controlsSheet)
+                    btn = document.createElement('button')
+                    btn.type = 'button'
+                    btn.className = `dpd-player-btn ${className}`
+                    btn.innerHTML = icon
+                    buttonPanels.set(btn, panel())
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation()
+                        togglePlayerPanel(panel(), e.currentTarget)
+                    })
+                    parent.insertBefore(btn, next)
+                }
+                next = btn
+                fitControl(btn, ctl, className, panel().label())
             }
-            btn.setAttribute('aria-label', t('speed'))
-            btn.title = t('speed')
-            // Match the neighbouring Disney+ button's size and spacing (they change with the layout).
-            const r = ctl.getBoundingClientRect()
-            let moved = false
-            if (r.width > 0) {
-                const w = `${Math.round(r.width)}px`
-                if (btn.style.width !== w) { btn.style.width = w; btn.style.height = `${Math.round(r.height)}px`; moved = true }
-                const m = getComputedStyle(ctl).marginInlineEnd
-                if (btn.style.marginInlineEnd !== m) { btn.style.marginInlineEnd = m; moved = true }
-            }
-            // The layer only remembers what registers while it is there; if it was created (or re-created) later,
-            // our registration is lost. When the layer still lies over the button, register again.
-            const covered = pointerLayerCovers(btn)
-            registerPointerHole(btn, 'dpd-speed-btn', covered)
-            if (moved || covered) pointerGeometryChanged(btn)
         }
+    }
+
+    function fitControl(btn, ctl, component, label) {
+        btn.setAttribute('aria-label', label)
+        btn.title = label
+        // Match the neighbouring Disney+ button's size and spacing (they change with the layout).
+        const r = ctl.getBoundingClientRect()
+        let moved = false
+        if (r.width > 0) {
+            const w = `${Math.round(r.width)}px`
+            if (btn.style.width !== w) { btn.style.width = w; btn.style.height = `${Math.round(r.height)}px`; moved = true }
+            const m = getComputedStyle(ctl).marginInlineEnd
+            if (btn.style.marginInlineEnd !== m) { btn.style.marginInlineEnd = m; moved = true }
+        }
+        // The layer only remembers what registers while it is there; if it was created (or re-created) later,
+        // our registration is lost. When the layer still lies over the button, register again.
+        const covered = pointerLayerCovers(btn)
+        registerPointerHole(btn, component, covered)
+        if (moved || covered) pointerGeometryChanged(btn)
     }
 
     // What lies at a point, through shadow roots.
@@ -2385,7 +2483,7 @@ video::cue { ${text} background-color: ${box} !important; }`
             if (!btn || path.includes(btn)) return
             e.preventDefault()
             e.stopImmediatePropagation()
-            if (type === 'click') safely(toggleSpeedPanel, btn)
+            if (type === 'click') safely(togglePlayerPanel, buttonPanels.get(btn), btn)
         }, true)
     }
 
@@ -2429,11 +2527,144 @@ video::cue { ${text} background-color: ${box} !important; }`
         }
     }
 
-    const SPEED_PANEL_CSS = `
+    // A panel opens above its button, one at a time (like Netflix): the speed picker and the episode picker.
+    // Each has: css, html, label(), wire(root) for its own events, render(root), opened(root) when it has been opened,
+    // and stays: keep Disney+'s controls (and so the panel) on screen while it is being read.
+    const PLAYER_PANEL_CSS = `
 * { box-sizing: border-box; }
-.panel { padding: 22px 34px 24px; border-radius: 4px; background: #262626; color: #ffffff;
-  box-shadow: 0 10px 32px rgba(0,0,0,.55); user-select: none; cursor: default; }
-h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em; }
+.panel { border-radius: 4px; background: #262626; color: #ffffff; box-shadow: 0 10px 32px rgba(0,0,0,.55); user-select: none;
+  cursor: default; outline: none; }
+h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .01em; }`
+    const PANEL_STAYS_MS = 30000
+
+    let openPanel = null
+    let panelAnchor = null
+    let panelUsed = 0 // when the pointer or the keyboard was last used in the open panel
+
+    function buildPlayerPanel(panel) {
+        const host = document.createElement('div')
+        host.setAttribute('popover', 'manual')
+        host.style.cssText = 'position:fixed;inset:auto;margin:0;padding:0;border:0;background:transparent;overflow:visible;color-scheme:dark'
+        const root = host.attachShadow({ mode: 'open' })
+        root.innerHTML = `<style>${PLAYER_PANEL_CSS}${panel.css}</style><div class="panel" role="dialog" tabindex="-1">${panel.html}</div>`
+        panel.host = host
+        panel.root = root
+        panel.wire(root)
+        // Disney+ hides its controls (and so this panel) when it sees no pointer activity, and activity over the
+        // panel happens outside its player: pass it on so the panel stays while it is being used.
+        let lastWake = 0
+        const keepControlsAwake = () => {
+            panelUsed = Date.now()
+            if (panelUsed - lastWake < 500) return
+            lastWake = panelUsed
+            safely(wakeControls)
+        }
+        for (const type of ['pointermove', 'keydown', 'wheel']) host.addEventListener(type, keepControlsAwake, { passive: true })
+        // Keep clicks and keys away from the player underneath.
+        for (const type of ['click', 'pointerdown', 'mousedown', 'dblclick', 'keydown', 'keyup', 'wheel'])
+            host.addEventListener(type, (e) => e.stopPropagation(), { passive: true })
+    }
+
+    // While an element is fullscreen, everything outside it is inert: shown when in the top layer, but deaf to mouse and
+    // keyboard. So the panel moves into that element.
+    function placePlayerPanel(host) {
+        let box = document.fullscreenElement
+        while (box && box.shadowRoot && box.shadowRoot.fullscreenElement) box = box.shadowRoot.fullscreenElement
+        if (!box || box.localName === 'video') box = document.body || document.documentElement
+        if (host.parentNode !== box) box.appendChild(host)
+    }
+
+    // Entering or leaving fullscreen with a panel open.
+    function replacePlayerPanel() {
+        const { host, root } = openPanel
+        const list = root.querySelector('.list')
+        const top = list ? list.scrollTop : 0
+        const focused = root.activeElement
+        placePlayerPanel(host)
+        bringToTop(host)
+        if (list) list.scrollTop = top
+        if (focused) focused.focus({ preventScroll: true })
+    }
+
+    const isPlayerPanelOpen = () => !!openPanel && openPanel.host.isConnected && openPanel.host.matches(':popover-open')
+
+    function renderPlayerPanel() {
+        if (!openPanel) return
+        const { host, root } = openPanel
+        const box = root.querySelector('.panel')
+        host.dir = uiDir()
+        box.style.fontFamily = uiFont()
+        box.setAttribute('aria-label', openPanel.label())
+        root.querySelector('h2').textContent = openPanel.label()
+        openPanel.render(root)
+    }
+
+    function positionPlayerPanel() {
+        if (!panelAnchor) return
+        const a = panelAnchor.getBoundingClientRect()
+        const p = openPanel.host.getBoundingClientRect()
+        const left = Math.min(Math.max(12, a.left + a.width / 2 - p.width / 2), innerWidth - p.width - 12)
+        const top = Math.max(12, a.top - p.height - 18)
+        openPanel.host.style.left = `${left}px`
+        openPanel.host.style.top = `${top}px`
+    }
+
+    function openPlayerPanel(panel, anchor) {
+        closePlayerPanel()
+        // Disney+'s settings dialog counts too: close it if it is open.
+        for (const m of settingsModals(collectRoots())) {
+            try { if (m.controller.isModalOpen) m.controller.closeModal() } catch (_) { }
+        }
+        if (!panel.host) buildPlayerPanel(panel)
+        placePlayerPanel(panel.host)
+        openPanel = panel
+        panelAnchor = anchor
+        panelUsed = Date.now()
+        renderPlayerPanel()
+        bringToTop(panel.host)
+        positionPlayerPanel()
+        panel.opened(panel.root)
+    }
+
+    function closePlayerPanel() {
+        if (!openPanel) return
+        try { openPanel.host.hidePopover() } catch (_) { }
+        openPanel = null
+        panelAnchor = null
+    }
+
+    function togglePlayerPanel(panel, anchor) {
+        if (isPlayerPanelOpen() && openPanel === panel && panelAnchor === anchor) closePlayerPanel()
+        else openPlayerPanel(panel, anchor)
+    }
+
+    // Close the panel when clicking elsewhere or when the player controls go away.
+    document.addEventListener('pointerdown', (e) => {
+        if (!isPlayerPanelOpen()) return
+        const path = e.composedPath()
+        if (!path.includes(openPanel.host) && !path.includes(panelAnchor)) closePlayerPanel()
+    }, true)
+
+    function checkPlayerPanel() {
+        if (!isPlayerPanelOpen()) return
+        const anchorShown = panelAnchor && panelAnchor.isConnected &&
+            panelAnchor.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+        if (!anchorShown || !inPlayer()) { closePlayerPanel(); return }
+        positionPlayerPanel()
+        if (openPanel.stays && Date.now() - panelUsed < PANEL_STAYS_MS) wakeControls()
+    }
+
+    // "1x (Normal)" / "1x（正常）": no space before full-width brackets.
+    const speedLabel = (s) => {
+        if (s !== 1) return `${s}x`
+        const normal = t('normal')
+        return normal.startsWith('（') ? `1x${normal}` : `1x ${normal}`
+    }
+
+    const speedPanel = {
+        css: `
+.panel { padding: 22px 34px 24px; }
+h2 { margin: 0 0 22px; }
 .track { position: relative; display: grid; grid-template-columns: repeat(${SPEEDS.length}, minmax(92px, 1fr)); }
 .track::before { content: ''; position: absolute; left: ${50 / SPEEDS.length}%; right: ${50 / SPEEDS.length}%;
   top: 13px; height: 2px; background: #8c8c8c; }
@@ -2444,108 +2675,40 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
 .label { font-size: 15px; color: #b3b3b3; white-space: nowrap; }
 .stop:hover .label { color: #e5e5e5; }
 .stop[aria-checked="true"] .label { color: #ffffff; font-weight: 700; }
-.stop:focus-visible .dot { outline: 2px solid #ffffff; outline-offset: 4px; }`
-
-    let speedHost = null
-    let speedRoot = null
-    let speedAnchor = null
-
-    // "1x (Normal)" / "1x（正常）": no space before full-width brackets.
-    const speedLabel = (s) => {
-        if (s !== 1) return `${s}x`
-        const normal = t('normal')
-        return normal.startsWith('（') ? `1x${normal}` : `1x ${normal}`
-    }
-
-    function buildSpeedPanel() {
-        speedHost = document.createElement('div')
-        speedHost.setAttribute('popover', 'manual')
-        speedHost.style.cssText = 'position:fixed;inset:auto;margin:0;padding:0;border:0;background:transparent;overflow:visible;color-scheme:dark'
-        speedRoot = speedHost.attachShadow({ mode: 'open' })
-        speedRoot.innerHTML = `<style>${SPEED_PANEL_CSS}</style>
-<div class="panel" role="dialog"><h2></h2><div class="track" role="radiogroup">${SPEEDS.map((s) =>
-            `<button class="stop" role="radio" data-speed="${s}"><span class="dot"></span><span class="label"></span></button>`).join('')}</div></div>`
-        speedRoot.addEventListener('click', (e) => {
-            const stop = e.target.closest('[data-speed]')
-            if (stop) setSpeed(Number(stop.dataset.speed))
-        })
-        speedRoot.addEventListener('keydown', (e) => {
-            const step = ({ ArrowLeft: -1, ArrowRight: 1 })[e.key]
-            if (!step) return
-            // The track follows the reading direction (right to left in Arabic and Hebrew), so the arrows do too.
-            const next = SPEEDS[SPEEDS.indexOf(speed) + (uiDir() === 'rtl' ? -step : step)]
-            if (next === undefined) return
-            setSpeed(next)
-            e.preventDefault()
-            speedRoot.querySelector('[aria-checked="true"]')?.focus()
-        })
-        // Disney+ hides its controls (and so this panel) when it sees no pointer activity, and activity over the
-        // panel happens outside its player: pass it on so the panel stays while it is being used.
-        let lastWake = 0
-        const keepControlsAwake = () => {
-            if (Date.now() - lastWake < 500) return
-            lastWake = Date.now()
-            safely(wakeControls)
-        }
-        for (const type of ['pointermove', 'keydown', 'wheel']) speedHost.addEventListener(type, keepControlsAwake)
-        // Keep clicks and keys away from the player underneath.
-        for (const type of ['click', 'pointerdown', 'mousedown', 'dblclick', 'keydown', 'keyup', 'wheel'])
-            speedHost.addEventListener(type, (e) => e.stopPropagation())
-        ;(document.body || document.documentElement).appendChild(speedHost)
-    }
-
-    function renderSpeedPanel() {
-        if (!speedRoot) return
-        speedHost.dir = uiDir()
-        speedRoot.querySelector('.panel').style.fontFamily = uiFont()
-        speedRoot.querySelector('h2').textContent = t('speed')
-        speedRoot.querySelector('.panel').setAttribute('aria-label', t('speed'))
-        for (const stop of speedRoot.querySelectorAll('[data-speed]')) {
-            const s = Number(stop.dataset.speed)
-            stop.setAttribute('aria-checked', String(s === speed))
-            stop.querySelector('.label').textContent = speedLabel(s)
-        }
-    }
-
-    const isSpeedPanelOpen = () => !!speedHost && speedHost.isConnected && speedHost.matches(':popover-open')
-
-    function positionSpeedPanel() {
-        if (!speedAnchor) return
-        const a = speedAnchor.getBoundingClientRect()
-        const p = speedHost.getBoundingClientRect()
-        const left = Math.min(Math.max(12, a.left + a.width / 2 - p.width / 2), innerWidth - p.width - 12)
-        const top = Math.max(12, a.top - p.height - 18)
-        speedHost.style.left = `${left}px`
-        speedHost.style.top = `${top}px`
-    }
-
-    function openSpeedPanel(anchor) {
-        // One popup at a time, like Netflix: close Disney+'s settings dialog if it is open.
-        for (const m of settingsModals(collectRoots())) {
-            try { if (m.controller.isModalOpen) m.controller.closeModal() } catch (_) { }
-        }
-        if (!speedHost || !speedHost.isConnected) buildSpeedPanel()
-        speedAnchor = anchor
-        renderSpeedPanel()
-        bringToTop(speedHost)
-        positionSpeedPanel()
-        speedRoot.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true })
-    }
-
-    function closeSpeedPanel() {
-        try { speedHost?.hidePopover() } catch (_) { }
-        speedAnchor = null
-    }
-
-    function toggleSpeedPanel(anchor) {
-        if (isSpeedPanelOpen() && speedAnchor === anchor) closeSpeedPanel()
-        else openSpeedPanel(anchor)
+.stop:focus-visible .dot { outline: 2px solid #ffffff; outline-offset: 4px; }`,
+        html: `<h2></h2><div class="track" role="radiogroup">${SPEEDS.map((s) =>
+            `<button class="stop" role="radio" data-speed="${s}"><span class="dot"></span><span class="label"></span></button>`).join('')}</div>`,
+        label: () => t('speed'),
+        wire(root) {
+            root.addEventListener('click', (e) => {
+                const stop = e.target.closest('[data-speed]')
+                if (stop) setSpeed(Number(stop.dataset.speed))
+            })
+            root.addEventListener('keydown', (e) => {
+                const step = ({ ArrowLeft: -1, ArrowRight: 1 })[e.key]
+                if (!step) return
+                // The track follows the reading direction (right to left in Arabic and Hebrew), so the arrows do too.
+                const next = SPEEDS[SPEEDS.indexOf(speed) + (uiDir() === 'rtl' ? -step : step)]
+                if (next === undefined) return
+                setSpeed(next)
+                e.preventDefault()
+                root.querySelector('[aria-checked="true"]')?.focus()
+            })
+        },
+        render(root) {
+            for (const stop of root.querySelectorAll('[data-speed]')) {
+                const s = Number(stop.dataset.speed)
+                stop.setAttribute('aria-checked', String(s === speed))
+                stop.querySelector('.label').textContent = speedLabel(s)
+            }
+        },
+        opened(root) { root.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true }) },
     }
 
     function setSpeed(s) {
         speed = s
         if (lastVideo) lastVideo.playbackRate = speed
-        renderSpeedPanel()
+        renderPlayerPanel()
     }
 
     // Keep the speed applied (Disney+ may reset it when it swaps the video for the next episode).
@@ -2554,19 +2717,377 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         if (lastVideo && Math.abs(lastVideo.playbackRate - speed) > 0.001) lastVideo.playbackRate = speed
     }
 
-    // Close the picker when clicking elsewhere or when the player controls go away.
-    document.addEventListener('pointerdown', (e) => {
-        if (!isSpeedPanelOpen()) return
-        const path = e.composedPath()
-        if (!path.includes(speedHost) && !path.includes(speedAnchor)) closeSpeedPanel()
-    }, true)
+    // ------------------------------------------------------------------ episode picker
+    //
+    // While an episode plays, a button next to the speed button lists the series' episodes by season, with picture, length,
+    // synopsis and how far each was watched. The lists and the watch progress come from the API Disney+'s own series page
+    // uses, asked for only when the picker is opened. Picking one starts it the way Disney+ starts the next episode: its
+    // own router changes the address, so nothing is reloaded and the speed stays. It resumes where it was left.
 
-    function checkSpeedPanel() {
-        if (!isSpeedPanelOpen()) return
-        const anchorShown = speedAnchor && speedAnchor.isConnected &&
-            speedAnchor.checkVisibility({ visibilityProperty: true, opacityProperty: true })
-        if (!anchorShown || !inPlayer()) closeSpeedPanel()
-        else positionSpeedPanel()
+    function playId() { return (/\/play\/([^/?#]+)/.exec(location.pathname) || [])[1] || '' }
+    const seriesOf = new Map() // id in /play/<id> → { series, season: number }, from every answer that has a play button
+    let episodesWord = { lang: '', text: '' } // what Disney+ calls the list on its series pages
+
+    function rememberEpisode(action) {
+        const series = action.partnerFeed && action.partnerFeed.evaSeriesEntityId
+        if (!series || !action.deeplinkId || /^(live|linear)$/.test(action.contentType || '')) return
+        seriesOf.delete(action.deeplinkId)
+        seriesOf.set(action.deeplinkId, {
+            series, season: Number((/ - s(\d+)e\d+/i.exec(action.internalTitle || '') || [])[1]) || 0, // "9-1-1 - s1e7 - mediaId:…"
+        })
+        if (seriesOf.size > MAX_TITLES) seriesOf.delete(seriesOf.keys().next().value)
+    }
+
+    function rememberEpisodesName(box) {
+        if (box.visuals && typeof box.visuals.name === 'string' && box.visuals.name) episodesWord = { lang: locale(), text: box.visuals.name }
+    }
+
+    const currentSeries = () => seriesOf.get(playId()) || null
+
+    // ---- the lists
+    const SERIES_KEPT_MS = 30 * 60000
+    const seriesLists = new Map() // series and language → { at, focus, seasons: [{ id, name, episodes, after, more }] }
+
+    function toEpisode(item) {
+        const v = item && item.visuals
+        const action = ((item && item.actions) || []).find((a) => a && a.type === 'playback' && a.deeplinkId)
+        if (!v || !(action || item.id)) return null
+        if (action) rememberEpisode(action)
+        const about = v.description || {}
+        const art = v.artwork && v.artwork.standard && v.artwork.standard.thumbnail
+        const picture = art && (art['1.78'] || Object.values(art)[0])
+        const title = v.episodeTitle || v.title || ''
+        return {
+            id: action ? action.deeplinkId : item.id,
+            pid: (item.personalization && item.personalization.pid) || '',
+            title: v.episodeNumber ? `${v.episodeNumber}. ${title}` : title, // Disney+'s own pattern, the same in every language
+            runtimeMs: v.durationMs || (v.metastringParts && v.metastringParts.runtime && v.metastringParts.runtime.runtimeMs) || 0,
+            about: about.brief || about.medium || about.full || '',
+            picture: (picture && picture.imageId) || '',
+            playable: !!action && !v.isUnavailable,
+            watched: 0, // per cent
+        }
+    }
+
+    function addEpisodes(season, answer) {
+        const added = []
+        for (const item of answer.items || []) {
+            const episode = toEpisode(item)
+            if (!episode || season.episodes.some((e) => e.id === episode.id)) continue
+            season.episodes.push(episode)
+            added.push(episode)
+        }
+        season.after = (answer.cursorPagination && answer.cursorPagination.next) || ''
+        season.more = !!(answer.pagination && answer.pagination.hasMore) && (!season.episodes.length || (added.length > 0 && !!season.after))
+        return added
+    }
+
+    async function loadSeries(series) {
+        const key = `${series} ${locale()}`
+        const kept = seriesLists.get(key)
+        if (kept && Date.now() - kept.at < SERIES_KEPT_MS) return kept
+        const json = await exploreGet(`page/entity-${series}?disableSmartFocus=true&enhancedContainersLimit=15&limit=15`)
+        const page = json && json.data && json.data.page
+        const box = ((page && page.containers) || []).find((c) => c && c.type === 'episodes' && Array.isArray(c.seasons))
+        if (!box) return null
+        rememberEpisodesName(box)
+        const list = {
+            at: Date.now(), focus: (box.focus && box.focus.seasonId) || '',
+            seasons: box.seasons.filter((s) => s && s.id).map((s) => {
+                const season = { id: s.id, name: (s.visuals && s.visuals.name) || '', episodes: [], after: '', more: false }
+                addEpisodes(season, s)
+                return season
+            }),
+        }
+        seriesLists.set(key, list)
+        return list
+    }
+
+    async function loadMoreEpisodes(season) {
+        const json = await exploreGet(`season/${season.id}?${season.after ? `after=${encodeURIComponent(season.after)}&limit=24` : 'limit=15'}`)
+        const answer = json && json.data && json.data.season
+        if (!answer) throw new Error('no episode list')
+        const added = addEpisodes(season, answer)
+        if (!added.length) season.more = false // whatever it says: asking again would give the same
+        return added
+    }
+
+    async function loadWatched(episodes) {
+        const pids = episodes.map((e) => e.pid).filter(Boolean)
+        const json = pids.length ? await exploreGet('userState', { pids }) : null
+        const states = json && json.data && json.data.entityStates
+        if (!states) return
+        for (const e of episodes) {
+            const progress = states[e.pid] && states[e.pid].progress
+            e.watched = progress ? Math.max(0, Math.min(100, Number(progress.progressPercentage) || 0)) : 0
+        }
+    }
+
+    // The season being watched: the one that has the episode, else by its number, else Disney+'s choice.
+    function seasonPlaying(list, playing) {
+        const id = playId()
+        return list.seasons.find((s) => s.episodes.some((e) => e.id === id)) ||
+            (playing.season && (list.seasons.find((s) => Number((/\d+/.exec(s.name) || [])[0]) === playing.season) || list.seasons[playing.season - 1])) ||
+            list.seasons.find((s) => s.id === list.focus) || list.seasons[0]
+    }
+
+    // ---- the panel
+    const picker = { list: null, season: null, state: 'loading', run: 0 } // state: loading, ready, failed
+
+    async function fillEpisodes(wanted = null) {
+        const run = ++picker.run
+        const stale = () => run !== picker.run || !isPlayerPanelOpen() || openPanel !== episodesPanel
+        const show = (state) => { picker.state = state; renderPlayerPanel(); positionPlayerPanel() }
+        const playing = currentSeries()
+        try {
+            if (!wanted) { picker.list = null; picker.season = null }
+            show('loading')
+            const list = wanted ? picker.list : playing && await loadSeries(playing.series)
+            if (stale()) return
+            if (!list || !list.seasons.length) throw new Error('no seasons')
+            picker.list = list
+            const season = picker.season = wanted || seasonPlaying(list, playing)
+            let fresh = season.episodes.slice() // already loaded: shown at once, then their watch progress
+            for (;;) {
+                show(season.more ? 'loading' : 'ready')
+                if (fresh.length) {
+                    await loadWatched(fresh).catch(() => { })
+                    if (stale()) return
+                    show(picker.state)
+                }
+                if (!season.more) break
+                fresh = await loadMoreEpisodes(season)
+                if (stale()) return
+            }
+            if (!season.episodes.length) throw new Error('no episodes')
+            show('ready')
+        } catch (e) {
+            if (stale()) return
+            console.warn('[Disney+ Desktop] episode list', e)
+            show('failed')
+        }
+    }
+
+    const episodePicture = (id) =>
+        `https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/${encodeURIComponent(id)}/compose?format=webp&label=standard_regular_list_178&width=800`
+
+    const episodeRow = (e) =>
+        `<button type="button" class="episode" data-id="${html(e.id)}"${e.playable ? '' : ' disabled'}><span class="picture">` +
+        (e.picture ? `<img alt="" loading="lazy" src="${html(episodePicture(e.picture))}">` : '') +
+        '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>' +
+        '<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="watched" hidden><i></i></span></span>' +
+        `<span class="text"><span class="name">${html(e.title)}</span>` +
+        (e.runtimeMs ? `<span class="length">${html(runtimeText(e.runtimeMs))}</span>` : '') +
+        (e.about ? `<span class="about">${html(e.about)}</span>` : '') + '</span></button>'
+
+    const episodesPanel = {
+        stays: true,
+        css: `${MENU_CSS}
+[hidden] { display: none !important; }
+.panel { display: flex; flex-direction: column; width: min(660px, calc(100vw - 24px)); max-height: min(680px, calc(100vh - 150px)); overflow: hidden; }
+.head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 78px; padding: 16px 28px; }
+h2 { white-space: nowrap; }
+select { max-width: 340px; }
+.season { font-size: 16px; color: #cacaca; }
+.list { flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 14px; scrollbar-width: thin; scrollbar-color: #6a6a6a transparent; }
+.episode { all: unset; box-sizing: border-box; display: flex; gap: 18px; width: 100%; padding: 10px 16px; border-radius: 6px; cursor: pointer; }
+.episode:hover { background: rgba(255,255,255,.1); }
+.episode[aria-current] { background: rgba(255,255,255,.16); }
+.episode:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
+.episode[disabled] { opacity: .45; cursor: default; background: none; }
+.picture { position: relative; flex: none; align-self: flex-start; width: 176px; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #3a3b43; }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.play, .bars { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.62); opacity: 0; transition: opacity .12s; }
+.play { padding: 9px; }
+.episode:not([disabled], [aria-current]):hover .play, .episode:not([aria-current]):focus-visible .play { opacity: 1; }
+.bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 13px 0; }
+.bars i { width: 4px; height: 100%; border-radius: 2px; background: #ffffff; transform-origin: bottom; animation: bar 1s ease-in-out infinite alternate; }
+.bars i:nth-child(2) { animation-delay: -.45s; }
+.bars i:nth-child(3) { animation-delay: -.8s; }
+@keyframes bar { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .bars i { animation: none; } .bars i:nth-child(2) { transform: scaleY(.6); } }
+.episode[aria-current] .bars { opacity: 1; }
+.watched { position: absolute; inset-inline: 8px; bottom: 8px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.4); overflow: hidden; }
+.watched i { display: block; height: 100%; background: #ffffff; }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.name { font-size: 16px; line-height: 22px; font-weight: 700; overflow-wrap: anywhere; }
+.length { font-size: 13px; line-height: 18px; color: #b3b3b3; }
+.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 3px; font-size: 14px; line-height: 20px; color: #cacaca; }
+.more { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 64px; padding: 4px 28px 22px; text-align: center; font-size: 15px; line-height: 22px; color: #cacaca; }
+.busy { width: 26px; height: 26px; border: 3px solid rgba(255,255,255,.25); border-top-color: #f9f9f9; border-radius: 50%; animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+.retry { all: unset; padding: 9px 22px; border-radius: 4px; background: #ffffff; color: #16171d; font-weight: 700; cursor: pointer; }
+.retry:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }`,
+        html: '<div class="head"><h2></h2><select hidden></select><span class="season" hidden></span></div><div class="list" hidden></div>' +
+            '<div class="more" role="status"><span class="busy"></span><span class="failed" hidden></span><button type="button" class="retry" hidden></button></div>',
+        label: () => (episodesWord.lang === locale() && episodesWord.text) || t('episodes'),
+        wire(root) {
+            root.addEventListener('click', (e) => {
+                if (e.target.closest('.retry')) { fillEpisodes(picker.season); return }
+                const row = e.target.closest('.episode')
+                if (!row || row.disabled) return
+                if (row.dataset.id === playId()) closePlayerPanel()
+                else playEpisode(row.dataset.id)
+            })
+            root.querySelector('select').addEventListener('change', (e) => {
+                const season = picker.list && picker.list.seasons.find((s) => s.id === e.target.value)
+                if (season) fillEpisodes(season)
+            })
+            root.addEventListener('keydown', (e) => {
+                const row = e.target.closest('.episode')
+                if (!row) return
+                const rows = [...root.querySelectorAll('.episode:not([disabled])')]
+                const to = { ArrowDown: rows.indexOf(row) + 1, ArrowUp: rows.indexOf(row) - 1, Home: 0, End: rows.length - 1 }[e.key]
+                if (to === undefined) return
+                e.preventDefault()
+                if (rows[to]) rows[to].focus()
+            })
+        },
+        render(root) {
+            const { list, season, state } = picker
+            const many = !!list && list.seasons.length > 1
+            const menu = root.querySelector('select')
+            const only = root.querySelector('.season')
+            menu.hidden = !many
+            only.hidden = !list || many
+            if (many) {
+                const options = list.seasons.map((s) => `<option value="${html(s.id)}">${html(s.name)}</option>`).join('')
+                if (menu.dataset.key !== options) { menu.innerHTML = options; menu.dataset.key = options }
+                if (season && menu.value !== season.id) menu.value = season.id
+                menu.setAttribute('aria-label', season ? season.name : '')
+            } else if (list && season) {
+                only.textContent = season.name
+            }
+            root.querySelector('.busy').hidden = state !== 'loading'
+            root.querySelector('.more').hidden = state === 'ready'
+            const failed = root.querySelector('.failed')
+            const retry = root.querySelector('.retry')
+            failed.hidden = retry.hidden = state !== 'failed'
+            failed.textContent = t('loadFailed')
+            retry.textContent = t('retry')
+            this.renderRows(root, season)
+        },
+        // Rows are only added: what is there keeps its place, focus and pictures while the rest of a long season arrives.
+        renderRows(root, season) {
+            const box = root.querySelector('.list')
+            const episodes = season ? season.episodes : []
+            const key = season ? `${season.id} ${locale()}` : ''
+            if (box.dataset.key !== key) { box.innerHTML = ''; box.dataset.key = key; box.scrollTop = 0 }
+            box.hidden = !episodes.length
+            const first = !box.children.length && episodes.length > 0
+            if (episodes.length > box.children.length) box.insertAdjacentHTML('beforeend', episodes.slice(box.children.length).map(episodeRow).join(''))
+            const id = playId()
+            episodes.forEach((e, i) => {
+                const row = box.children[i]
+                if (e.id === id) row.setAttribute('aria-current', 'true')
+                else row.removeAttribute('aria-current')
+                const bar = row.querySelector('.watched')
+                bar.hidden = !(e.watched > 0)
+                bar.firstElementChild.style.width = `${e.watched}%`
+            })
+            const current = box.querySelector('[aria-current]')
+            if (current && (first || current.dataset.shown !== id)) {
+                current.dataset.shown = id
+                box.scrollTop = current.offsetTop - box.offsetTop - (box.clientHeight - current.offsetHeight) / 2
+                if (!root.activeElement || root.activeElement.classList.contains('panel')) current.focus({ preventScroll: true })
+            }
+        },
+        opened(root) {
+            root.querySelector('.panel').focus({ preventScroll: true })
+            nextEpisodeNotice() // looked up now, so that it is there when an episode is picked
+            fillEpisodes()
+        },
+    }
+
+    // ---- starting another episode
+    const SPEED_KEPT_KEY = 'dpd.speed' // sessionStorage: { id, speed } over the page load that starts an episode
+    let episodeSwitch = 0
+    let playbackAsked = 0 // performance.now() when the player last asked Disney+ for a video
+
+    function keptSpeed() {
+        try {
+            const kept = JSON.parse(sessionStorage.getItem('dpd.speed') || 'null')
+            sessionStorage.removeItem('dpd.speed')
+            if (kept && kept.id === playId() && SPEEDS.includes(kept.speed)) return kept.speed
+        } catch (_) { }
+        return 1
+    }
+
+    // The web app's router (React Router), from the React tree it put on the page: { basename, navigator }.
+    function appRouter() {
+        const seen = new Set()
+        for (const el of document.querySelectorAll('body *')) {
+            const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'))
+            for (let fiber = key && el[key]; fiber && !seen.has(fiber); fiber = fiber.return) {
+                seen.add(fiber)
+                const value = fiber.memoizedProps && fiber.memoizedProps.value
+                if (value && value.navigator && typeof value.navigator.replace === 'function') return value
+            }
+        }
+        return null
+    }
+
+    // When a player page goes away, Disney+'s app stops the video and leaves the player, unless it was told which video
+    // comes next. The function it tells itself with has no name to go by, so it is recognised by what it does: one
+    // function stores an id and exactly one other says whether a given id differs from the stored one.
+    let noticeLookup = null
+
+    function nextEpisodeNotice() {
+        noticeLookup = noticeLookup || (async () => {
+            const file = document.querySelector('link[href*="/assets/App-"][href$=".js"], script[src*="/assets/App-"]')
+            if (!file) return null
+            const functions = Object.values(await import(file.href || file.src)).filter((f) => typeof f === 'function').map((f) => [f, String(f)])
+            const asks = functions.map(([, code]) => /^function [\w$]+\(([\w$]+)\)\{return ([\w$]+)!==void 0&&\2!==\1\}$/.exec(code)).filter(Boolean)
+            if (asks.length !== 1) return null
+            const stores = functions.filter(([, code]) => {
+                const m = /^function [\w$]+\(([\w$]+)\)\{([\w$]+)=\1\}$/.exec(code)
+                return m && m[2] === asks[0][2]
+            })
+            return stores.length === 1 ? stores[0][0] : null
+        })().catch(() => null)
+        return noticeLookup
+    }
+
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+
+    async function playEpisode(id) {
+        const run = ++episodeSwitch
+        const kept = speed
+        closePlayerPanel()
+        const notice = await Promise.race([nextEpisodeNotice(), pause(500)])
+        if (run !== episodeSwitch || !playId()) return
+        const since = performance.now()
+        const before = lastVideo && lastVideo.src
+        const started = () => playbackAsked > since ||
+            (!!lastVideo && !!lastVideo.src && lastVideo.src !== before && lastVideo.readyState >= 2)
+        let router = null
+        try { router = appRouter() } catch (_) { }
+        if (router) {
+            const base = router.basename && router.basename !== '/' && location.pathname.startsWith(`${router.basename}/`) ? router.basename.length : 0
+            const path = location.pathname.slice(base).replace(/[^/]+$/, id)
+            const go = () => router.navigator.replace(path, {})
+            let again = false
+            try {
+                if (notice) notice(id)
+                go()
+                while (performance.now() - since < 10000) {
+                    await pause(50)
+                    if (run !== episodeSwitch) return
+                    if (playId() === id) {
+                        if (!started()) continue
+                        if (speed !== kept) setSpeed(kept)
+                        return
+                    }
+                    if (performance.now() - since > 2000) return // the viewer went elsewhere
+                    // Without the notice Disney+ has now left the player; nothing is playing any more, so go there again.
+                    if (again) break
+                    again = true
+                    go()
+                }
+            } catch (e) { console.warn('[Disney+ Desktop] episode by a page load', e) }
+        }
+        try { sessionStorage.setItem(SPEED_KEPT_KEY, JSON.stringify({ id, speed: kept })) } catch (_) { }
+        location.assign(`${localePrefix()}/play/${id}`)
     }
 
     // ------------------------------------------------------------------ high quality (1080p / 4K HDR)
@@ -2945,6 +3466,8 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         const walk = (node, short) => {
             if (!node || typeof node !== 'object') return
             if (Array.isArray(node)) { for (const item of node) walk(item, false); return }
+            if (node.type === 'playback') safely(rememberEpisode, node)
+            else if (node.type === 'episodes') safely(rememberEpisodesName, node)
             if (typeof node.id === 'string' && Array.isArray(node.actions)) {
                 if (node.visuals && node.visuals.title) safely(rememberTitle, node)
                 if (Array.isArray(node.items) && node.pagination) lists.set(node.id, { total: node.pagination.totalCount || 0, more: !!node.pagination.hasMore })
@@ -3000,10 +3523,21 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
 
     // Ask Disney+'s own page API for more about a title, the way its web app does: same address and headers.
     let explore = null // { base, headers } of the web app's latest request
+    const exploreVersion = (base) => { const m = /\/v(\d+)(?:\.(\d+))?/.exec(base) || []; return (Number(m[1]) || 0) * 1000 + (Number(m[2]) || 0) }
 
-    async function exploreGet(path) {
+    // The player itself uses an older version of this API: keep to the web app's, with the latest sign-in token of both.
+    function rememberExplore(request) {
+        const token = request.headers.authorization
+        if (!explore || exploreVersion(request.base) >= exploreVersion(explore.base)) explore = request
+        else if (token) explore = { base: explore.base, headers: { ...explore.headers, authorization: token } }
+    }
+
+    async function exploreGet(path, body = null) {
         if (!explore) return null
-        const response = await nativeFetch.call(window, explore.base + path, { headers: { ...explore.headers, 'x-request-id': crypto.randomUUID() } })
+        const headers = { ...explore.headers, 'x-request-id': crypto.randomUUID() }
+        const response = await nativeFetch.call(window, explore.base + path, body
+            ? { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body) }
+            : { headers })
         return response.ok ? response.json() : null
     }
 
@@ -3075,7 +3609,9 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         }
         const post = String(method).toUpperCase() === 'POST'
         if (post && !licenceChecked && LICENCE_URL.test(String(url))) safely(licenceSdkCheck, String(url))
-        this.__dpdPlayback = rewriting() && post && PLAYBACK_URL.test(String(url))
+        const playback = post && PLAYBACK_URL.test(String(url))
+        if (playback) playbackAsked = performance.now()
+        this.__dpdPlayback = playback && rewriting()
         // Registered before the player's own handlers, so the reaction comes before its retry.
         if (hq.active && post && !this.__dpdLicence && LICENCE_URL.test(String(url))) {
             this.__dpdLicence = true
@@ -3089,19 +3625,18 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
         return nativeSetRequestHeader.apply(this, arguments)
     }
     XMLHttpRequest.prototype.send = function (body) {
-        if (this.__dpdExplore) explore = this.__dpdExplore
+        if (this.__dpdExplore) safely(rememberExplore, this.__dpdExplore)
         return nativeXhrSend.call(this, this.__dpdPlayback ? hqRequestBody(body) : body)
     }
 
     const nativeFetch = window.fetch
     window.fetch = async function (input, init) {
-        if (!licenceChecked) {
-            try {
-                const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input && input.url) || ''
-                const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase()
-                if (method === 'POST' && LICENCE_URL.test(url)) safely(licenceSdkCheck, url)
-            } catch (_) { }
-        }
+        try {
+            const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input && input.url) || ''
+            const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase()
+            if (method === 'POST' && PLAYBACK_URL.test(url)) playbackAsked = performance.now()
+            if (method === 'POST' && !licenceChecked && LICENCE_URL.test(url)) safely(licenceSdkCheck, url)
+        } catch (_) { }
         let licence = false
         if (hq.active) {
             try {
@@ -3524,6 +4059,7 @@ h2 { margin: 0 0 22px; font-size: 22px; font-weight: 700; letter-spacing: .01em;
 
     const PAGE_CSS = `
 :host { display: block; margin-top: 64px; color: #f9f9f9; }
+.arrow { font-family: "Segoe UI", "Segoe UI Symbol", sans-serif; }
 * { box-sizing: border-box; }
 section { margin: 0 0 52px; scroll-margin-top: 96px; }
 .legend { margin: 0; padding: 0 0 8px; font-size: 13px; font-weight: 400; line-height: 19px; color: #cacaca;
@@ -3664,7 +4200,7 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
 
     // Its own section, spaced like the others (a small heading right under the buttons was too close to them).
     function keysSection() {
-        return `<section data-section="keys"><h2 class="legend">${html(t('shortcuts'))}</h2><p class="keys">${html(t('helpKeys'))}</p></section>`
+        return `<section data-section="keys"><h2 class="legend">${html(t('shortcuts'))}</h2><p class="keys">${html(t('helpKeys'))}</p><p class="keys">${html(t('playerKeys'))}</p></section>`
     }
 
     function renderSettingsPage() {
@@ -3672,7 +4208,9 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
         pageSignature = settingsPageState()
         const focused = pageRoot.activeElement && pageRoot.activeElement.dataset.focus
         pageHost.dir = uiDir()
-        pageRoot.innerHTML = `<style>${PAGE_CSS}</style>` + environmentSection() + styleSection() + wideSection() + appSection() + keysSection()
+        // Disney+'s font, which this page uses, draws "←" as an arrow to the right.
+        const sections = (environmentSection() + styleSection() + wideSection() + appSection() + keysSection()).replace(/[←→↑↓]/g, '<span class="arrow">$&</span>')
+        pageRoot.innerHTML = `<style>${PAGE_CSS}</style>` + sections
         if (focused) { const el = pageRoot.querySelector(`[data-focus="${CSS.escape(focused)}"]`); if (el) el.focus({ preventScroll: true }) }
         renderUsageNote()
     }
@@ -3998,39 +4536,22 @@ p { font-size: 14px; line-height: 21px; }
     const LIST_GRID = '[data-testid="set-grid"]'
     const LIST_SPY = 'grid-pagination-spy' // Disney+ loads the next part when this card (the last one) comes near the window
     const LIST_STALLED_MS = 10000
-    const LIST_CSS = `
+    const LIST_CSS = `${MENU_CSS}
 :host { display: block; margin: -8px 0 14px; color: #f9f9f9; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; line-height: 20px; }
-.find, select, .clear { height: 42px; border: 1px solid rgba(255,255,255,.1); border-radius: 21px; background-color: #26272d; color: #f9f9f9;
+.find, .clear { height: 42px; border: 1px solid rgba(255,255,255,.1); border-radius: 21px; background-color: #26272d; color: #f9f9f9;
   font: inherit; font-weight: 700; transition: background-color .15s; }
 .find { display: flex; align-items: center; width: 270px; padding: 0 6px 0 14px; gap: 8px; cursor: text; }
 .find svg { flex: none; width: 18px; height: 18px; }
 input { flex: 1; min-width: 0; height: 38px; padding: 0; border: 0; background: none; color: inherit; font: inherit; outline: none; text-overflow: ellipsis; }
 input::placeholder { color: #cacaca; opacity: 1; font-weight: 400; }
 input::-webkit-search-cancel-button { filter: invert(1) grayscale(1); cursor: pointer; }
-select { appearance: none; max-width: 300px; padding-block: 0; padding-inline: 18px 40px; cursor: pointer; outline: none; color-scheme: dark;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23f9f9f9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
-:host([dir="rtl"]) select { background-position-x: 16px; }
 .find:hover, select:hover, .clear:hover { background-color: #3a3b43; }
 select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9f9;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2316171d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .find:focus-within, select:focus-visible, .clear:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
-option { background: #26272d; color: #f9f9f9; font-weight: 400; }
-@supports (appearance: base-select) {
-  select, ::picker(select) { appearance: base-select; }
-  select { display: inline-flex; align-items: center; }
-  select::picker-icon { display: none; }
-  ::picker(select) { margin-block: 6px; max-height: min(60vh, 560px); padding: 6px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
-    background: #1b1c23; color: #f9f9f9; box-shadow: 0 12px 36px rgba(0,0,0,.6); scrollbar-width: thin; scrollbar-color: #5a5b63 transparent; }
-  option { min-height: 38px; padding: 8px 14px; border-radius: 6px; background: none; cursor: pointer; }
-  option:hover, option:focus { background: rgba(255,255,255,.14); outline: none; }
-  option:checked { font-weight: 700; }
-  option::checkmark { order: 1; margin-inline-start: auto; padding-inline-start: 18px; }
-  option.part { padding-inline-start: 30px; }
-}
 .state { display: flex; align-items: center; gap: 10px; padding-inline-start: 6px; color: #cacaca; font-variant-numeric: tabular-nums; }
 .busy { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.25); border-top-color: #f9f9f9; border-radius: 50%; animation: turn .8s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
@@ -4250,7 +4771,7 @@ option { background: #26272d; color: #f9f9f9; font-weight: 400; }
         }
         safely(applyWide, roots)
         safely(applySpeed)
-        safely(checkSpeedPanel)
+        safely(checkPlayerPanel)
         safely(prunePointerHoles)
         safely(watchSessionLog)
         safely(enhanceSettingsPage)
@@ -4280,10 +4801,11 @@ option { background: #26272d; color: #f9f9f9; font-weight: 400; }
     // ------------------------------------------------------------------ hotkeys & lifecycle
 
     addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isSpeedPanelOpen()) {
+        if (e.key === 'Escape' && isPlayerPanelOpen()) {
+            if (menuOpen(openPanel.root)) return // Escape closes the season menu first
             e.preventDefault()
             e.stopImmediatePropagation()
-            closeSpeedPanel()
+            closePlayerPanel()
             return
         }
         let cmd = null
@@ -4305,7 +4827,7 @@ option { background: #26272d; color: #f9f9f9; font-weight: 400; }
     // Entering fullscreen puts the player on top of the top layer; lift our overlays back above it.
     document.addEventListener('fullscreenchange', () => {
         if (toastEl && toastEl.matches(':popover-open')) bringToTop(toastEl)
-        if (isSpeedPanelOpen()) bringToTop(speedHost)
+        if (openPanel) replacePlayerPanel()
         tick()
     })
 
