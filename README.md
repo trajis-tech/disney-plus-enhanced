@@ -89,7 +89,7 @@ Below it, the app adds these sections in the same style. Their changes apply imm
   <img src="docs/screenshots/settings-app.png" alt="Settings page: the Subtitle Styling, Widescreen fill, Disney+ Desktop and Keyboard shortcuts sections" width="400" align="top">
 </p>
 
-*This environment check is from a PC with an NVIDIA RTX 5070 Ti, where 4K HDR crashes the graphics driver, so the highest quality is 1080p (see [NVIDIA RTX 50](#nvidia-rtx-50-4k-hdr-crash-and-0x8004cd22)).*
+*This environment check is from a PC where 4K HDR crashes the graphics driver, so the highest quality is 1080p.*
 
 ## Version and updates
 
@@ -169,22 +169,15 @@ When the PC can't reach the chosen quality, the app shows the reason and what he
 
 | Situation | Hint |
 | --- | --- |
-| The graphics card fails Disney+'s output protection (`0x8004CD22`) | Known NVIDIA RTX 50-series driver issue. If the CPU has integrated graphics, connect the monitor to the motherboard's video output. After a driver update, choose Check again on the Settings page |
-| 4K HDR crashes the graphics driver | 1080p is used. Seen with NVIDIA RTX 50-series cards. If the CPU has integrated graphics, connect the monitor to the motherboard's video output. After a driver update, choose Check again on the Settings page |
+| The graphics card fails Disney+'s output protection (`0x8004CD22`) | If the CPU has integrated graphics, connect the monitor to the motherboard's video output. After a driver update, choose Check again on the Settings page |
+| 4K HDR crashes the graphics driver | 1080p is used. If the CPU has integrated graphics, connect the monitor to the motherboard's video output. After a driver update, choose Check again on the Settings page |
 | No hardware PlayReady | The graphics don't support hardware DRM, so the maximum is 720p |
 | No HDCP | Remote desktop, capture cards, splitters and some docks cause this: connect the monitor directly |
 | 4K HDR without HDCP 2.2 | Use a monitor, cable and port that support HDCP 2.2 (1080p is used meanwhile) |
 | 4K HDR without HEVC 10-bit decoding | Update the graphics driver or install "HEVC Video Extensions" from the Microsoft Store |
 | 4K HDR on a display without HDR | Turn on Windows HDR: Settings → System → Display → Use HDR |
 
-### NVIDIA RTX 50: 4K HDR crash and `0x8004CD22`
-
-Two hardware DRM problems have been seen on NVIDIA RTX 50-series cards. Both are on the graphics-driver side, and the app can't work around them.
-
-- **4K HDR crashes the graphics driver.** Tested on an RTX 5070 Ti with driver 621.47 (December 2026): as Disney+'s 4K HDR starts, the NVIDIA driver resets the GPU, the screen and other apps' windows go black for a moment, and Disney+ would end in error 83. 1080p plays normally on the same card, and so does the same 4K HDR with the monitor on Intel integrated graphics. Disney+ offers 4K only in HDR10, so there is no 4K without HDR to use instead. An HDR10 test clip with a licence from Microsoft's PlayReady test server also failed in Edge on that card (it hung, or the Windows desktop window manager crashed), while the same clip in SDR played. So the problem is the driver's handling of protected HDR10 video, not Disney+ or the app. Turning Windows HDR off doesn't help. The app uses 1080p instead and remembers it for that graphics card.
-- **`0x8004CD22` at 1080p.** `0x8004CD22` is `DRM_E_TEE_OUTPUT_PROTECTION_REQUIREMENTS_NOT_MET`: the display output can't meet the protection the licence requires. It was reported with earlier NVIDIA drivers for hardware PlayReady licences that carry an analog-output restriction, as Disney+'s 1080p licences do, and Disney+ then plays 720p. It didn't occur with driver 621.47 in the test above.
-- **Workaround:** if the CPU has integrated graphics, connect the monitor to the motherboard's video output. Verified: the RTX 5070 Ti PC moved to Intel UHD Graphics 770 played 1080p and 4K HDR. Games can still run on the NVIDIA card: in Settings → System → Display → Graphics, set them to "High performance".
-- **Otherwise, try:** updating the graphics driver (then choose **Check again** on the Settings page), unplugging other monitors and turning off virtual displays, and connecting the monitor directly (no dock, KVM or capture card).
+Test results with NVIDIA graphics cards are in [this discussion](https://github.com/trajis-tech/disney-plus-enhanced/discussions/3).
 
 ### Quality labels
 
