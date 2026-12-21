@@ -147,10 +147,10 @@ The quality follows Disney+'s own **Data Usage** setting on the Settings page:
 
 | Level | How | Requirements |
 | --- | --- | --- |
-| 1080p | Uses the Edge PlayReady profile built into Disney+'s own player (H.264) | Graphics with hardware DRM (PlayReady SL3000); HDCP 1.4 on the display connection |
+| 1080p | Uses the Edge PlayReady profile built into Disney+'s own player (H.264) | Graphics with hardware DRM (PlayReady SL3000); HDCP 1.x or later on the display connection |
 | 4K HDR | As 1080p, plus HEVC/HDR10, and asks Disney+ for its HEVC HDR10 stream | The above plus HDCP 2.2 and HEVC 10-bit decoding. A Disney+ plan that includes 4K, and a title that has a 4K version. Windows HDR turned on to see real HDR |
 
-- **Environment check.** The app checks hardware PlayReady, HDCP 1.4/2.2, HEVC 10-bit decoding and HDR when it starts. The Settings page shows each result and the highest quality this PC can play. Remote desktop, for example, has no HDCP.
+- **Environment check.** The app checks hardware PlayReady, HDCP 1.x/2.2, HEVC 10-bit decoding and HDR when it starts. The Settings page shows each result and the highest quality this PC can play. Remote desktop, for example, has no HDCP.
 - **Decided before a video starts, never switched while it plays.** The level is chosen when a video starts, so a change to Data Usage applies from the next video. The player's Settings menu only shows what the video plays at.
 - **Disney+'s wording:** the Traditional Chinese (Taiwan) page writes "Save Data" as 「現省數據」, a typo in Disney+'s own dictionary (its Hong Kong and Simplified Chinese versions say 節省數據), so the app shows 「節省數據」.
 - **Steps down only on real failures.** If the hardware DRM output fails, a licence or its keys are refused, no usable licence key arrives within 25 seconds, no picture appears after 45 seconds of actual playback (waiting while paused, on an "up next" card or minimised doesn't count), or licences are renewed in a loop, the app drops one level (4K HDR → 1080p → default) and says so. Later videos in the same app session start at the lower level straight away.

@@ -3114,7 +3114,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     // licenses software PlayReady (SL2000) for 720p at most — its own player drops to that when hardware DRM fails.
     const HQ_ORDER = ['uhd', 'fhd']
     const HQ_PROFILES = {
-        fhd: { label: '1080p', scenario: null, resolution: '1920x1080', maxHeight: 1080, minHdcp: '1.4', filtering: {} },
+        fhd: { label: '1080p', scenario: null, resolution: '1920x1080', maxHeight: 1080, minHdcp: '1.0', filtering: {} },
         uhd: {
             label: '4K HDR', scenario: 'tv-drm-ctr-h265-hdr10-atmos', resolution: '3840x2160', maxHeight: 2160, minHdcp: '2.2',
             // Windows browsers can't decode Dolby Vision or HDR10+; everything else HEVC is allowed.
@@ -3134,6 +3134,9 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
     // The environment check: hardware PlayReady (SL3000) and which HDCP versions the display output can do.
     // It runs once per page; "Check again" on the Settings page runs it again.
+    // Windows can only tell HDCP of any version (Type 0) from HDCP 2.2 (Type 1). Since Chromium 149 the PlayReady CDM
+    // asks for Type 0 only when "1.0" is given; "1.1" to "2.2" all ask for 2.2. So "1.0" stands for HDCP 1.x
+    // (enough for Disney+'s 1080p) and "2.2" for 2.2 (needed for its 4K HDR).
     function checkHqSupport() {
         hq.checking = (async () => {
             const hdcp = {}
@@ -3146,7 +3149,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                 const keys = await access.createMediaKeys()
                 playReady = true
                 if (typeof keys.getStatusForPolicy === 'function') {
-                    for (const version of ['1.4', '2.2']) {
+                    for (const version of ['1.0', '2.2']) {
                         try { hdcp[version] = (await keys.getStatusForPolicy({ minHdcpVersion: version })) === 'usable' }
                         catch (_) { hdcp[version] = false }
                     }
@@ -3193,7 +3196,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     const hevcHdrDecodable = () => decodable('hvc1.2.4.L153.90')
     // The diagnostics flag skips the whole pre-check (Chromium also turns hardware DRM off for a while after
     // a hardware decryption failure, which would otherwise hide the path on a test PC).
-    // A usable higher HDCP version covers the lower ones (some CDMs answer "1.4" oddly while "2.2" is usable).
+    // A usable higher HDCP version covers the lower ones.
     const hdcpAtLeast = (min) => Object.entries(hq.hdcp).some(([version, usable]) => usable && parseFloat(version) >= parseFloat(min))
     const hqSupported = (level) => hqForced() || (hq.playReady && hdcpAtLeast(HQ_PROFILES[level].minHdcp))
 
@@ -3903,7 +3906,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         if (hardwareOutputFailed()) return 'tipOutput'
         if (uhdCrashed()) return 'tipUhdCrash'
         if (!hq.playReady) return 'tipNoPlayReady'
-        if (!hdcpAtLeast('1.4')) return 'tipNoHdcp'
+        if (!hdcpAtLeast('1.0')) return 'tipNoHdcp'
         if (!hevcHdrDecodable()) return 'tipNoHevc'
         if (!hdcpAtLeast('2.2')) return 'tipNoHdcp22'
         if (hqPlan() === 'uhd' && !matchMedia('(dynamic-range: high)').matches) return 'tipHdrOff'
@@ -4172,11 +4175,11 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
         if (!hq.checked) {
             body = `<p class="result">${html(t('envChecking'))}</p>`
         } else {
-            const hdcp = hdcpAtLeast('2.2') ? '2.2' : hdcpAtLeast('1.4') ? '1.4' : t('envNone')
+            const hdcp = hdcpAtLeast('2.2') ? '2.2' : hdcpAtLeast('1.0') ? '1.x' : t('envNone')
             const hdr = matchMedia('(dynamic-range: high)').matches
             body = fact(t('envGpu'), gpuLabel()) +
                 fact(t('envDrm'), hq.playReady ? t('envYes') : t('envNo'), hq.playReady ? 'ok' : 'bad') +
-                fact(t('envHdcp'), hdcp, hdcpAtLeast('1.4') ? 'ok' : 'bad') +
+                fact(t('envHdcp'), hdcp, hdcpAtLeast('1.0') ? 'ok' : 'bad') +
                 fact(t('envHevc'), hevcHdrDecodable() ? t('envYes') : t('envNo'), hevcHdrDecodable() ? 'ok' : 'bad') +
                 fact(t('envHdr'), hdr ? t('on') : t('off'), hdr ? 'ok' : '') +
                 `<p class="result">${html(t('envResult', { level: levelLabel(hqCapability()) }))}</p>`
@@ -4528,9 +4531,16 @@ p { font-size: 14px; line-height: 21px; }
         if (infoHost) infoHost.removeAttribute('data-shown')
     }
 
-    addEventListener('pointerover', (e) => {
-        const card = e.pointerType === 'mouse' && e.target instanceof Element && e.target.closest('a[data-item-id], [data-testid="cw-set-item-metadata"]')
-        if ((card || null) === infoCard) return
+    // The card under the mouse (with or without an info card) and where the mouse is.
+    let hoveredCard = null
+    let pointer = null
+    let settleTimer = 0
+    const INFO_SETTLE_MS = 150
+    const cardAt = (el) => (el instanceof Element && el.closest('a[data-item-id], [data-testid="cw-set-item-metadata"]')) || null
+
+    function hoverCard(card) {
+        if (card === hoveredCard) return
+        hoveredCard = card
         hideInfo()
         if (!card || inPlayer()) return
         // "Continue watching" has the title's text in a second link under its picture.
@@ -4540,9 +4550,36 @@ p { font-size: 14px; line-height: 21px; }
         if (!info || card.closest('[data-set-style="hero_carousel"]') || card.offsetWidth > innerWidth / 2) return
         infoCard = card
         infoTimer = setTimeout(() => safely(showInfo, card, info), INFO_DELAY_MS)
-    }, true)
-    for (const type of ['pointerdown', 'keydown', 'scroll', 'blur', 'wheel']) addEventListener(type, hideInfo, { capture: true, passive: true })
-    document.addEventListener('mouseleave', hideInfo)
+    }
+
+    // Hides the info card. The card under the mouse gets it again when the mouse moves or, with `settle`, once scrolling
+    // has stopped (the mouse often rests on a card while the page scrolls under it).
+    function dismissInfo(settle) {
+        hideInfo()
+        hoveredCard = null
+        clearTimeout(settleTimer)
+        if (settle) settleTimer = setTimeout(() => {
+            if (pointer && !inPlayer()) safely(hoverCard, cardAt(document.elementFromPoint(pointer.x, pointer.y)))
+        }, INFO_SETTLE_MS)
+    }
+
+    const trackPointer = (e) => {
+        if (e.pointerType !== 'mouse') return
+        pointer = { x: e.clientX, y: e.clientY }
+        hoverCard(cardAt(e.target))
+    }
+    addEventListener('pointerover', trackPointer, true)
+    addEventListener('pointermove', trackPointer, { capture: true, passive: true })
+    // Only scrolling that moves the card under the mouse counts. The carousel at the top of the home page turns by itself
+    // every few seconds, even when it's out of view, and used to hide the info card or keep it from showing.
+    addEventListener('scroll', (e) => {
+        if (e.target === document || (hoveredCard && e.target instanceof Node && e.target.contains(hoveredCard))) dismissInfo(true)
+    }, { capture: true, passive: true })
+    addEventListener('wheel', () => dismissInfo(true), { capture: true, passive: true })
+    for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => dismissInfo(false), { capture: true, passive: true })
+    // The window losing focus (not an element inside it, which Disney+ moves around by itself).
+    addEventListener('blur', (e) => { if (e.target === window) dismissInfo(false) }, true)
+    document.addEventListener('mouseleave', () => { pointer = null; dismissInfo(false) })
 
     // ------------------------------------------------------------------ list tools
     //
@@ -4794,7 +4831,8 @@ select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9
         safely(enhanceSettingsPage)
         if (!inPlayer()) safely(fitRows, document, true)
         safely(checkList)
-        if (infoCard && (!infoCard.isConnected || inPlayer())) hideInfo()
+        // Disney+ sometimes draws a card again: look at what is under the mouse now.
+        if (hoveredCard && (!hoveredCard.isConnected || inPlayer())) dismissInfo(!inPlayer())
     }
 
     function commit() {
