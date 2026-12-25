@@ -31,10 +31,12 @@ internal sealed class MainForm : Form
     private static readonly TimeSpan FirstUpdateCheck = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(24);
 
+    private static readonly TimeSpan BrowserExitLimit = TimeSpan.FromSeconds(10);
+
     private static readonly string[] HiddenContextMenuItems =
         ["saveAs", "print", "createQrCode", "share", "webCapture", "openLinkInNewWindow"];
 
-    private readonly WebView2 _web;
+    private WebView2 _web;
     private readonly AppSettings _settings;
     private readonly string _startUrl;
     private readonly string _pageScriptTemplate;
@@ -54,6 +56,13 @@ internal sealed class MainForm : Form
     private bool _updateBusy;
     private UpdateInfo? _pendingUpdate;
     private readonly PlayerSdk _playerSdk = new();
+    private bool _drmKnown;     // the hardware DRM check of this browser process is done
+    private bool _drmFound;     // and it found hardware DRM
+    private bool _drmRestarted; // the browser process was already restarted for it
+    private CancellationTokenSource _drmCheck = new();
+    private bool _restarting;
+    private int _browserRestarts;
+    private bool _showEnvironment; // scroll to the environment check once the page is back
 
     public MainForm(string? startUrl)
     {
@@ -70,11 +79,13 @@ internal sealed class MainForm : Form
         KeyPreview = true;
         ApplySavedBounds();
 
-        _web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
+        _web = CreateWebView();
         Controls.Add(_web);
 
         Shown += async (_, _) => await InitializeAsync();
     }
+
+    private static WebView2 CreateWebView() => new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
 
     public static bool IsDisneyHost(Uri uri)
     {
@@ -102,6 +113,18 @@ internal sealed class MainForm : Form
 
     private async Task InitializeAsync()
     {
+        if (!await StartBrowserAsync(_startUrl))
+            return;
+
+        _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(manual: false);
+        _updateTimer.Start();
+        await Task.Delay(Updater.TestVersion is null ? FirstUpdateCheck : TimeSpan.FromSeconds(5));
+        await CheckForUpdatesAsync(manual: false);
+    }
+
+    /// <summary>Starts WebView2 in the current control and opens a page. False if it can't (the window then closes).</summary>
+    private async Task<bool> StartBrowserAsync(string url)
+    {
         try
         {
             _env = await CoreWebView2Environment.CreateAsync(null, AppPaths.UserData);
@@ -109,10 +132,12 @@ internal sealed class MainForm : Form
         }
         catch (Exception ex)
         {
+            if (IsDisposed)
+                return false; // the window was closed meanwhile
             MessageBox.Show(this, Strings.StartFailed + "\n" + ex.Message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error,
                 MessageBoxDefaultButton.Button1, Strings.BoxOptions);
             Close();
-            return;
+            return false;
         }
 
         var core = _web.CoreWebView2;
@@ -132,12 +157,150 @@ internal sealed class MainForm : Form
         _playerSdk.Attach(core, _env!);
 
         _pageScriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(BuildPageScript());
-        core.Navigate(_startUrl);
+        core.Navigate(url);
+        _ = CheckHardwareDrmAsync(_env!);
+        return true;
+    }
 
-        _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(manual: false);
-        _updateTimer.Start();
-        await Task.Delay(Updater.TestVersion is null ? FirstUpdateCheck : TimeSpan.FromSeconds(5));
-        await CheckForUpdatesAsync(manual: false);
+    // ------------------------------------------------------------------ hardware DRM check
+    //
+    // The browser looks for hardware DRM once and keeps the answer until its process ends, a wrong "not supported" too
+    // (Issue #12). So the app asks first, the safe way (HardwareDrm.cs), and Disney+ pages wait for that. If the answer is
+    // still no, only a new browser process looks again: the app starts one by itself once per launch, and whenever
+    // "Check again" is chosen on the Settings page.
+
+    private async Task CheckHardwareDrmAsync(CoreWebView2Environment env)
+    {
+        var answer = await HardwareDrm.AskAsync(env, Handle, _drmCheck.Token);
+        if (IsDisposed || env != _env)
+            return; // closed, or a new browser process has its own check
+        if (answer is { } drm)
+        {
+            var pc = $"{drm.Gpu} | WebView2 {env.BrowserVersionString}";
+            if (drm.Found)
+            {
+                RememberNoHardwareDrm(null);
+            }
+            else if (_drmRestarted)
+            {
+                RememberNoHardwareDrm(pc); // not in a new browser process either
+            }
+            else if (_settings.NoHardwareDrm != pc && !IsWatching() && CanRestartBrowser())
+            {
+                _drmRestarted = true;
+                await RestartBrowserAsync();
+                return;
+            }
+        }
+        _drmFound = answer is { Found: true };
+        _drmKnown = true;
+        RunPageApi("hardwareDrmKnown()");
+    }
+
+    /// <summary>In the player, unless the app was opened on that video just now.</summary>
+    private bool IsWatching() => IsInPlayer() && _web.CoreWebView2?.Source != _startUrl;
+
+    /// <summary>
+    /// From the page: "known?" (is our check done?), "recheck" ("Check again" was chosen), or the result of its own
+    /// environment check ({ ok, stay }).
+    /// </summary>
+    private void OnHardwareDrm(JsonElement drm)
+    {
+        if (drm.ValueKind == JsonValueKind.String)
+        {
+            switch (drm.GetString())
+            {
+                case "known?" when _drmKnown:
+                    RunPageApi("hardwareDrmKnown()");
+                    break;
+                case "recheck" when CanRestartBrowser():
+                    _drmRestarted = true;
+                    _showEnvironment = true;
+                    BeginInvoke(() => { _ = RestartBrowserAsync(); });
+                    break;
+                case "recheck":
+                    RunPageApi("checkEnvironment()");
+                    break;
+            }
+            return;
+        }
+        // The page was told "not supported" although the browser has found hardware DRM: a new browser process helps too.
+        if (_drmFound && !_drmRestarted && drm.ValueKind == JsonValueKind.Object &&
+            drm.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.False &&
+            drm.TryGetProperty("stay", out var stay) && stay.ValueKind == JsonValueKind.False && CanRestartBrowser())
+        {
+            _drmRestarted = true;
+            BeginInvoke(() => { _ = RestartBrowserAsync(); });
+        }
+    }
+
+    private void RememberNoHardwareDrm(string? pc)
+    {
+        if (_settings.NoHardwareDrm == pc)
+            return;
+        _settings.NoHardwareDrm = pc;
+        _settings.Save();
+    }
+
+    /// <summary>Not while another window of the app is open: they share the browser process, so it would keep running.</summary>
+    private bool CanRestartBrowser()
+    {
+        if (_restarting || _web.CoreWebView2 is null)
+            return false;
+        using var self = Process.GetCurrentProcess();
+        var copies = Process.GetProcessesByName(self.ProcessName);
+        try
+        {
+            return copies.Count(p => p.SessionId == self.SessionId) <= 1;
+        }
+        finally
+        {
+            foreach (var p in copies)
+                p.Dispose();
+        }
+    }
+
+    /// <summary>Ends the browser process and opens the current page in a new one. The sign-in is kept (same profile).</summary>
+    private async Task RestartBrowserAsync()
+    {
+        if (_restarting || IsDisposed || _env is not { } env || _web.CoreWebView2 is not { } core)
+            return;
+        _restarting = true;
+        try
+        {
+            var url = Uri.TryCreate(core.Source, UriKind.Absolute, out var page) && IsDisneyHost(page) ? page.AbsoluteUri : _startUrl;
+            if (_saveTimer.Enabled)
+            {
+                _saveTimer.Stop();
+                _settings.Save();
+            }
+            bool focused = ContainsFocus;
+            var exited = new TaskCompletionSource();
+            env.BrowserProcessExited += (_, _) => exited.TrySetResult();
+            core.ProcessFailed -= OnProcessFailed;
+
+            _drmCheck.Cancel();
+            _drmCheck = new CancellationTokenSource();
+            _drmKnown = _drmFound = false;
+            var old = _web;
+            _pageScriptId = null;
+            _web = CreateWebView();
+            Controls.Remove(old);
+            old.Dispose();
+            Controls.Add(_web);
+            UpdateFullscreen(); // the player's own fullscreen ended with its page
+
+            await Task.WhenAny(exited.Task, Task.Delay(BrowserExitLimit));
+            if (IsDisposed)
+                return;
+            _browserRestarts++;
+            if (await StartBrowserAsync(url) && focused)
+                _web.Focus();
+        }
+        finally
+        {
+            _restarting = false;
+        }
     }
 
     /// <summary>player.js with the saved settings and the app version baked in (re-registered whenever they change).</summary>
@@ -147,8 +310,10 @@ internal sealed class MainForm : Form
             .Replace(VersionToken, JsonSerializer.Serialize(AppVersion.Display))
             .Replace(AppToken, AppStateJson());
 
-    /// <summary>The window's own settings that Disney+'s Settings page shows (see setAppState in player.js).</summary>
-    private string AppStateJson() => JsonSerializer.Serialize(new { autoUpdate = _settings.AutoUpdate });
+    /// <summary>The window's own settings that Disney+'s Settings page shows (see setAppState in player.js), and how often
+    /// the browser process was restarted for the hardware DRM check (for diagnostics).</summary>
+    private string AppStateJson() =>
+        JsonSerializer.Serialize(new { autoUpdate = _settings.AutoUpdate, browserRestarts = _browserRestarts });
 
     /// <summary>Auto update changed (window menu or the Settings page): save it and keep the page and menu in step.</summary>
     private void SetAutoUpdate(bool on)
@@ -166,8 +331,8 @@ internal sealed class MainForm : Form
         _settings.Save();
 
         var core = _web.CoreWebView2;
-        if (core is null)
-            return;
+        if (core is null || _restarting)
+            return; // a restarting browser gets the latest settings anyway
         // New documents (reloads, new tabs of the SPA) start with the latest settings.
         if (_pageScriptId is not null)
             core.RemoveScriptToExecuteOnDocumentCreated(_pageScriptId);
@@ -181,6 +346,12 @@ internal sealed class MainForm : Form
         {
             core.Navigate(_startUrl);
             return;
+        }
+        if (_showEnvironment && e.IsSuccess)
+        {
+            _showEnvironment = false;
+            if (Uri.TryCreate(core.Source, UriKind.Absolute, out var page) && page.AbsolutePath.TrimEnd('/').EndsWith("/app-settings"))
+                RunPageApi("openSettingsPage('env')");
         }
         if (!e.IsSuccess || _settings.HintShown ||
             !Uri.TryCreate(core.Source, UriKind.Absolute, out var source) || !IsDisneyHost(source))
@@ -494,6 +665,10 @@ internal sealed class MainForm : Form
             {
                 // A playback SDK script the player loaded, on a PC that plays high quality: see whether it can.
                 _ = _playerSdk.CheckScriptAsync(page, script.GetString()!);
+            }
+            else if (root.TryGetProperty("drm", out var drm))
+            {
+                OnHardwareDrm(drm);
             }
             else if (root.TryGetProperty("app", out var app) && app.ValueKind == JsonValueKind.Object &&
                      app.TryGetProperty("autoUpdate", out var autoUpdate) &&

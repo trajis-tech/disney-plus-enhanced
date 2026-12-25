@@ -28,6 +28,12 @@ internal sealed class AppSettings
     /// <summary>Check GitHub for a newer version automatically (title-bar menu).</summary>
     public bool AutoUpdate { get; set; } = true;
 
+    /// <summary>
+    /// The graphics card and WebView2 version that had no hardware DRM even in a new browser process, so the app doesn't
+    /// start one again on every launch. Forgotten as soon as hardware DRM is found.
+    /// </summary>
+    public string? NoHardwareDrm { get; set; }
+
     /// <summary>Subtitle / widescreen settings, owned and validated by player.js.</summary>
     public JsonObject? Player { get; set; }
 

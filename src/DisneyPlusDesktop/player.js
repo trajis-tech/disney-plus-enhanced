@@ -22,7 +22,7 @@
 
     const SAVED = __DPD_SETTINGS__
     const APP_VERSION = __DPD_VERSION__
-    // Window-level settings the host app owns (shown on Disney+'s Settings page): { autoUpdate }.
+    // Window-level settings the host app owns (shown on Disney+'s Settings page): { autoUpdate, browserRestarts }.
     let appState = __DPD_APP__
 
     // ------------------------------------------------------------------ language
@@ -50,7 +50,7 @@
             openHint: 'While a video is playing, open {settings} (⚙) at the bottom right of the player → {style}.',
             speed: 'Playback speed', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Full screen    F5  Reload    F1  Help',
-            tipNoPlayReady: 'Disney+ goes above its default quality (up to 720p) only with hardware DRM (PlayReady SL3000), which this PC’s graphics don’t support.',
+            tipNoPlayReady: 'Disney+ goes above its default quality (up to 720p) only with hardware DRM (PlayReady SL3000), which wasn’t detected on this PC. If its graphics support it, close the app completely and open it again.',
             tipNoHdcp: 'The display connection doesn’t report HDCP, so Disney+ plays at its default quality (up to 720p). Remote desktop, capture cards, splitters and some docks cause this: connect the monitor directly to the PC.',
             tipNoHdcp22: '4K HDR needs HDCP 2.2 on the display connection, so 1080p is used. Use a monitor, cable and port that support HDCP 2.2.',
             tipNoHevc: '4K HDR needs hardware HEVC 10-bit decoding, which this PC doesn’t report, so 1080p is used. Update the graphics driver or install “HEVC Video Extensions” from the Microsoft Store.',
@@ -74,7 +74,7 @@
             openHint: '播放影片時，按播放器右下角的「{settings}（⚙）→ {style}」即可調整字幕。',
             speed: '播放速度', normal: '（正常）',
             helpKeys: 'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全螢幕　　F5　重新整理　　F1　說明',
-            tipNoPlayReady: 'Disney+ 要有硬體 DRM（PlayReady SL3000）才會提供高於預設的畫質（預設最高 720p），但這台電腦的顯示卡不支援。',
+            tipNoPlayReady: 'Disney+ 要有硬體 DRM（PlayReady SL3000）才會提供高於預設的畫質（預設最高 720p），但目前偵測不到。如果這台電腦的顯示卡有支援，請完全關閉程式後重新開啟。',
             tipNoHdcp: '畫面輸出沒有 HDCP，Disney+ 只會以預設畫質（最高 720p）播放。遠端桌面、擷取卡、切換器和部分擴充座都會造成這個情況，請把螢幕直接接到電腦。',
             tipNoHdcp22: '4K HDR 需要畫面輸出支援 HDCP 2.2，目前改用 1080p。請使用支援 HDCP 2.2 的螢幕、線材和輸出埠。',
             tipNoHevc: '4K HDR 需要硬體 HEVC 10-bit 解碼，這台電腦沒有回報支援，目前改用 1080p。請更新顯示卡驅動程式，或從 Microsoft Store 安裝「HEVC 視訊延伸模組」。',
@@ -98,7 +98,7 @@
             openHint: '播放视频时，点击播放器右下角的“{settings}（⚙）→ {style}”即可调整字幕。',
             speed: '播放速度', normal: '（正常）',
             helpKeys: 'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全屏　　F5　刷新　　F1　说明',
-            tipNoPlayReady: 'Disney+ 需要硬件 DRM（PlayReady SL3000）才会提供高于默认的画质（默认最高 720p），但这台电脑的显卡不支持。',
+            tipNoPlayReady: 'Disney+ 需要硬件 DRM（PlayReady SL3000）才会提供高于默认的画质（默认最高 720p），但目前检测不到。如果这台电脑的显卡支持，请完全关闭程序后重新打开。',
             tipNoHdcp: '画面输出没有 HDCP，Disney+ 只会以默认画质（最高 720p）播放。远程桌面、采集卡、切换器和部分扩展坞都会导致这种情况，请把显示器直接连接到电脑。',
             tipNoHdcp22: '4K HDR 需要画面输出支持 HDCP 2.2，目前改用 1080p。请使用支持 HDCP 2.2 的显示器、线材和接口。',
             tipNoHevc: '4K HDR 需要硬件 HEVC 10-bit 解码，这台电脑没有报告支持，目前改用 1080p。请更新显卡驱动程序，或从 Microsoft Store 安装“HEVC 视频扩展”。',
@@ -122,7 +122,7 @@
             openHint: '再生中にプレーヤー右下の「{settings}（⚙）→ {style}」から調整できます。',
             speed: '再生速度', normal: '（標準）',
             helpKeys: 'Ctrl+Shift+S　{style}\nCtrl+Shift+W　{wide}\nF11　全画面　　F5　再読み込み　　F1　ヘルプ',
-            tipNoPlayReady: 'Disney+ で標準（最大 720p）より高い画質を再生するにはハードウェア DRM（PlayReady SL3000）が必要ですが、この PC のグラフィックスは対応していません。',
+            tipNoPlayReady: 'Disney+ で標準（最大 720p）より高い画質を再生するにはハードウェア DRM（PlayReady SL3000）が必要ですが、検出できませんでした。この PC のグラフィックスが対応している場合は、アプリを完全に終了してから開き直してください。',
             tipNoHdcp: '画面出力で HDCP が確認できないため、Disney+ は標準の画質（最大 720p）で再生されます。リモート デスクトップ、キャプチャー カード、分配器、一部のドッキング ステーションが原因になります。モニターを PC に直接接続してください。',
             tipNoHdcp22: '4K HDR には画面出力の HDCP 2.2 が必要なため、1080p で再生しています。HDCP 2.2 対応のモニター、ケーブル、端子を使用してください。',
             tipNoHevc: '4K HDR にはハードウェアによる HEVC 10 ビットのデコードが必要ですが、この PC は対応を報告していないため、1080p で再生しています。グラフィックス ドライバーを更新するか、Microsoft Store から「HEVC ビデオ拡張機能」をインストールしてください。',
@@ -146,7 +146,7 @@
             openHint: '재생 중 플레이어 오른쪽 아래의 {settings}(⚙) → {style}에서 조정하세요.',
             speed: '재생 속도', normal: '(보통)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  전체 화면    F5  새로 고침    F1  도움말',
-            tipNoPlayReady: 'Disney+는 하드웨어 DRM(PlayReady SL3000)이 있어야 기본 화질(최대 720p)보다 높은 화질을 제공하는데, 이 PC의 그래픽은 이를 지원하지 않습니다.',
+            tipNoPlayReady: 'Disney+는 하드웨어 DRM(PlayReady SL3000)이 있어야 기본 화질(최대 720p)보다 높은 화질을 제공하는데, 이 PC에서 감지되지 않았습니다. 그래픽이 지원하는 경우 앱을 완전히 닫았다가 다시 여세요.',
             tipNoHdcp: '디스플레이 연결에서 HDCP가 확인되지 않아 Disney+가 기본 화질(최대 720p)로 재생됩니다. 원격 데스크톱, 캡처 카드, 분배기, 일부 도킹 스테이션이 원인이 되니 모니터를 PC에 직접 연결하세요.',
             tipNoHdcp22: '4K HDR에는 디스플레이 연결의 HDCP 2.2가 필요해 1080p로 재생합니다. HDCP 2.2를 지원하는 모니터, 케이블, 포트를 사용하세요.',
             tipNoHevc: '4K HDR에는 하드웨어 HEVC 10비트 디코딩이 필요한데 이 PC에서 지원이 확인되지 않아 1080p로 재생합니다. 그래픽 드라이버를 업데이트하거나 Microsoft Store에서 "HEVC 비디오 확장"을 설치하세요.',
@@ -170,7 +170,7 @@
             openHint: 'Durante la reproducción, abre {settings} (⚙) abajo a la derecha del reproductor → {style}.',
             speed: 'Velocidad de reproducción', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Pantalla completa    F5  Recargar    F1  Ayuda',
-            tipNoPlayReady: 'Disney+ solo supera su calidad predeterminada (hasta 720p) con DRM por hardware (PlayReady SL3000), y la gráfica de este PC no lo admite.',
+            tipNoPlayReady: 'Disney+ solo supera su calidad predeterminada (hasta 720p) con DRM por hardware (PlayReady SL3000), que no se ha detectado en este PC. Si la gráfica lo admite, cierra la aplicación por completo y vuelve a abrirla.',
             tipNoHdcp: 'La conexión de la pantalla no informa HDCP, así que Disney+ se reproduce en su calidad predeterminada (hasta 720p). Lo causan el escritorio remoto, las capturadoras, los divisores y algunos docks: conecta el monitor directamente al PC.',
             tipNoHdcp22: '4K HDR requiere HDCP 2.2 en la conexión de la pantalla, así que se usa 1080p. Usa un monitor, un cable y un puerto compatibles con HDCP 2.2.',
             tipNoHevc: '4K HDR requiere decodificación HEVC de 10 bits por hardware y este PC no la indica, así que se usa 1080p. Actualiza el controlador gráfico o instala «Extensiones de vídeo HEVC» desde Microsoft Store.',
@@ -194,7 +194,7 @@
             openHint: 'Pendant la lecture, ouvrez {settings} (⚙) en bas à droite du lecteur → {style}.',
             speed: 'Vitesse de lecture', normal: '(Normale)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Plein écran    F5  Actualiser    F1  Aide',
-            tipNoPlayReady: 'Disney+ ne dépasse sa qualité par défaut (jusqu’à 720p) qu’avec un DRM matériel (PlayReady SL3000), que la carte graphique de ce PC ne prend pas en charge.',
+            tipNoPlayReady: 'Disney+ ne dépasse sa qualité par défaut (jusqu’à 720p) qu’avec un DRM matériel (PlayReady SL3000), qui n’a pas été détecté sur ce PC. Si la carte graphique le prend en charge, fermez complètement l’application, puis rouvrez-la.',
             tipNoHdcp: 'La connexion de l’écran ne signale pas de HDCP : Disney+ est lu dans sa qualité par défaut (jusqu’à 720p). Le bureau à distance, les cartes d’acquisition, les répartiteurs et certaines stations d’accueil en sont la cause : branchez l’écran directement sur le PC.',
             tipNoHdcp22: 'La 4K HDR exige le HDCP 2.2 sur la connexion de l’écran ; la 1080p est utilisée. Utilisez un écran, un câble et un port compatibles HDCP 2.2.',
             tipNoHevc: 'La 4K HDR exige un décodage HEVC 10 bits matériel que ce PC ne signale pas ; la 1080p est utilisée. Mettez à jour le pilote graphique ou installez « Extensions vidéo HEVC » depuis le Microsoft Store.',
@@ -218,7 +218,7 @@
             openHint: 'Während der Wiedergabe unten rechts im Player {settings} (⚙) → {style} öffnen.',
             speed: 'Wiedergabegeschwindigkeit', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Vollbild    F5  Neu laden    F1  Hilfe',
-            tipNoPlayReady: 'Disney+ liefert mehr als die Standardqualität (bis 720p) nur mit Hardware-DRM (PlayReady SL3000), das die Grafik dieses PCs nicht unterstützt.',
+            tipNoPlayReady: 'Disney+ liefert mehr als die Standardqualität (bis 720p) nur mit Hardware-DRM (PlayReady SL3000), das auf diesem PC nicht erkannt wurde. Wenn die Grafik es unterstützt, schließe die App vollständig und öffne sie erneut.',
             tipNoHdcp: 'Die Bildschirmverbindung meldet kein HDCP, daher spielt Disney+ in Standardqualität (bis 720p). Ursache sind Remotedesktop, Capture-Karten, Splitter und manche Docks: Schließe den Monitor direkt an den PC an.',
             tipNoHdcp22: '4K HDR braucht HDCP 2.2 auf der Bildschirmverbindung, daher wird 1080p verwendet. Verwende Monitor, Kabel und Anschluss mit HDCP 2.2.',
             tipNoHevc: '4K HDR braucht HEVC-10-Bit-Hardwaredecodierung, die dieser PC nicht meldet, daher wird 1080p verwendet. Aktualisiere den Grafiktreiber oder installiere „HEVC-Videoerweiterungen“ aus dem Microsoft Store.',
@@ -242,7 +242,7 @@
             openHint: 'Durante la riproduzione, apri {settings} (⚙) in basso a destra nel player → {style}.',
             speed: 'Velocità di riproduzione', normal: '(Normale)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Schermo intero    F5  Ricarica    F1  Guida',
-            tipNoPlayReady: 'Disney+ supera la qualità predefinita (fino a 720p) solo con il DRM hardware (PlayReady SL3000), che la grafica di questo PC non supporta.',
+            tipNoPlayReady: 'Disney+ supera la qualità predefinita (fino a 720p) solo con il DRM hardware (PlayReady SL3000), che non è stato rilevato su questo PC. Se la grafica lo supporta, chiudi completamente l’app e riaprila.',
             tipNoHdcp: 'La connessione dello schermo non segnala l’HDCP, quindi Disney+ viene riprodotto nella qualità predefinita (fino a 720p). La causa sono desktop remoto, schede di acquisizione, splitter e alcune docking station: collega il monitor direttamente al PC.',
             tipNoHdcp22: 'Il 4K HDR richiede l’HDCP 2.2 sulla connessione dello schermo, quindi viene usato il 1080p. Usa monitor, cavo e porta compatibili con HDCP 2.2.',
             tipNoHevc: 'Il 4K HDR richiede la decodifica hardware HEVC a 10 bit, che questo PC non segnala, quindi viene usato il 1080p. Aggiorna il driver grafico o installa “Estensioni video HEVC” dal Microsoft Store.',
@@ -266,7 +266,7 @@
             openHint: 'Durante a reprodução, abra {settings} (⚙) no canto inferior direito do player → {style}.',
             speed: 'Velocidade de reprodução', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Tela cheia    F5  Recarregar    F1  Ajuda',
-            tipNoPlayReady: 'O Disney+ só passa da qualidade padrão (até 720p) com DRM por hardware (PlayReady SL3000), que a placa de vídeo deste PC não oferece.',
+            tipNoPlayReady: 'O Disney+ só passa da qualidade padrão (até 720p) com DRM por hardware (PlayReady SL3000), que não foi detectado neste PC. Se a placa de vídeo for compatível, feche o aplicativo por completo e abra-o de novo.',
             tipNoHdcp: 'A conexão da tela não informa HDCP, então o Disney+ reproduz na qualidade padrão (até 720p). Isso acontece com área de trabalho remota, placas de captura, divisores e algumas docks: conecte o monitor diretamente ao PC.',
             tipNoHdcp22: '4K HDR exige HDCP 2.2 na conexão da tela, então é usado 1080p. Use monitor, cabo e porta compatíveis com HDCP 2.2.',
             tipNoHevc: '4K HDR exige decodificação HEVC de 10 bits por hardware, que este PC não informa, então é usado 1080p. Atualize o driver de vídeo ou instale "Extensões de Vídeo HEVC" na Microsoft Store.',
@@ -290,7 +290,7 @@
             openHint: 'Durante a reprodução, abra {settings} (⚙) no canto inferior direito do leitor → {style}.',
             speed: 'Velocidade de reprodução', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Ecrã inteiro    F5  Recarregar    F1  Ajuda',
-            tipNoPlayReady: 'O Disney+ só ultrapassa a qualidade predefinida (até 720p) com DRM por hardware (PlayReady SL3000), que a placa gráfica deste PC não suporta.',
+            tipNoPlayReady: 'O Disney+ só ultrapassa a qualidade predefinida (até 720p) com DRM por hardware (PlayReady SL3000), que não foi detetado neste PC. Se a placa gráfica o suportar, feche a aplicação por completo e volte a abri-la.',
             tipNoHdcp: 'A ligação do ecrã não indica HDCP, por isso o Disney+ é reproduzido na qualidade predefinida (até 720p). Isto acontece com o ambiente de trabalho remoto, placas de captura, divisores e algumas docks: ligue o monitor diretamente ao PC.',
             tipNoHdcp22: 'O 4K HDR exige HDCP 2.2 na ligação do ecrã, por isso é utilizado 1080p. Utilize um monitor, um cabo e uma porta compatíveis com HDCP 2.2.',
             tipNoHevc: 'O 4K HDR exige descodificação HEVC de 10 bits por hardware, que este PC não indica, por isso é utilizado 1080p. Atualize o controlador gráfico ou instale "Extensões de Vídeo HEVC" a partir da Microsoft Store.',
@@ -314,7 +314,7 @@
             openHint: 'Open tijdens het afspelen {settings} (⚙) rechtsonder in de speler → {style}.',
             speed: 'Afspeelsnelheid', normal: '(Normaal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Volledig scherm    F5  Opnieuw laden    F1  Help',
-            tipNoPlayReady: 'Disney+ gaat alleen boven de standaardkwaliteit (tot 720p) met hardware-DRM (PlayReady SL3000), en de grafische kaart van deze pc ondersteunt dat niet.',
+            tipNoPlayReady: 'Disney+ gaat alleen boven de standaardkwaliteit (tot 720p) met hardware-DRM (PlayReady SL3000), en dat is op deze pc niet gedetecteerd. Ondersteunt de grafische kaart het wel, sluit de app dan volledig af en open hem opnieuw.',
             tipNoHdcp: 'De beeldschermverbinding meldt geen HDCP, dus Disney+ speelt af in de standaardkwaliteit (tot 720p). Dit komt door extern bureaublad, capturekaarten, splitters en sommige docks: sluit de monitor rechtstreeks op de pc aan.',
             tipNoHdcp22: '4K HDR vereist HDCP 2.2 op de beeldschermverbinding, dus 1080p wordt gebruikt. Gebruik een monitor, kabel en poort met HDCP 2.2.',
             tipNoHevc: '4K HDR vereist hardwarematige HEVC-decodering in 10 bit, die deze pc niet meldt, dus 1080p wordt gebruikt. Werk het grafische stuurprogramma bij of installeer "HEVC-video-uitbreidingen" uit de Microsoft Store.',
@@ -338,7 +338,7 @@
             openHint: 'Podczas odtwarzania otwórz {settings} (⚙) w prawym dolnym rogu odtwarzacza → {style}.',
             speed: 'Szybkość odtwarzania', normal: '(Normalna)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Pełny ekran    F5  Odśwież    F1  Pomoc',
-            tipNoPlayReady: 'Disney+ przekracza domyślną jakość (do 720p) tylko ze sprzętowym DRM (PlayReady SL3000), którego karta graficzna tego komputera nie obsługuje.',
+            tipNoPlayReady: 'Disney+ przekracza domyślną jakość (do 720p) tylko ze sprzętowym DRM (PlayReady SL3000), którego nie wykryto na tym komputerze. Jeśli karta graficzna go obsługuje, całkowicie zamknij aplikację i otwórz ją ponownie.',
             tipNoHdcp: 'Połączenie z ekranem nie zgłasza HDCP, więc Disney+ odtwarza w domyślnej jakości (do 720p). Powodują to pulpit zdalny, karty przechwytujące, rozgałęźniki i niektóre stacje dokujące: podłącz monitor bezpośrednio do komputera.',
             tipNoHdcp22: '4K HDR wymaga HDCP 2.2 na połączeniu z ekranem, więc używana jest rozdzielczość 1080p. Użyj monitora, kabla i portu obsługujących HDCP 2.2.',
             tipNoHevc: '4K HDR wymaga sprzętowego dekodowania HEVC 10-bit, którego ten komputer nie zgłasza, więc używana jest rozdzielczość 1080p. Zaktualizuj sterownik grafiki lub zainstaluj „Rozszerzenia wideo HEVC” ze sklepu Microsoft Store.',
@@ -362,7 +362,7 @@
             openHint: 'Oynatma sırasında oynatıcının sağ altındaki {settings} (⚙) → {style} bölümünü açın.',
             speed: 'Oynatma hızı', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Tam ekran    F5  Yenile    F1  Yardım',
-            tipNoPlayReady: 'Disney+ varsayılan kalitenin (720p’ye kadar) üstüne yalnızca donanım DRM’siyle (PlayReady SL3000) çıkar; bu bilgisayarın grafik birimi bunu desteklemiyor.',
+            tipNoPlayReady: 'Disney+ varsayılan kalitenin (720p’ye kadar) üstüne yalnızca donanım DRM’siyle (PlayReady SL3000) çıkar; bu bilgisayarda donanım DRM’si algılanmadı. Grafik birimi destekliyorsa uygulamayı tamamen kapatıp yeniden açın.',
             tipNoHdcp: 'Ekran bağlantısı HDCP bildirmiyor, bu yüzden Disney+ varsayılan kalitede (720p’ye kadar) oynatılıyor. Uzak masaüstü, yakalama kartları, çoklayıcılar ve bazı yerleştirme istasyonları buna yol açar: monitörü doğrudan bilgisayara bağlayın.',
             tipNoHdcp22: '4K HDR için ekran bağlantısında HDCP 2.2 gerekir, bu yüzden 1080p kullanılıyor. HDCP 2.2 destekli monitör, kablo ve bağlantı noktası kullanın.',
             tipNoHevc: '4K HDR için donanımla HEVC 10 bit kod çözme gerekir ve bu bilgisayar bunu bildirmiyor, bu yüzden 1080p kullanılıyor. Grafik sürücüsünü güncelleyin veya Microsoft Store’dan "HEVC Video Uzantıları"nı yükleyin.',
@@ -386,7 +386,7 @@
             openHint: 'Öppna {settings} (⚙) längst ned till höger i spelaren under uppspelning → {style}.',
             speed: 'Uppspelningshastighet', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Helskärm    F5  Läs in igen    F1  Hjälp',
-            tipNoPlayReady: 'Disney+ ger högre än standardkvalitet (upp till 720p) bara med hårdvaru-DRM (PlayReady SL3000), som grafiken i den här datorn inte har stöd för.',
+            tipNoPlayReady: 'Disney+ ger högre än standardkvalitet (upp till 720p) bara med hårdvaru-DRM (PlayReady SL3000), som inte hittades på den här datorn. Om grafiken har stöd för det stänger du appen helt och öppnar den igen.',
             tipNoHdcp: 'Skärmanslutningen rapporterar ingen HDCP, så Disney+ spelas upp i standardkvalitet (upp till 720p). Fjärrskrivbord, inspelningskort, splitters och vissa dockor orsakar detta: anslut skärmen direkt till datorn.',
             tipNoHdcp22: '4K HDR kräver HDCP 2.2 på skärmanslutningen, så 1080p används. Använd skärm, kabel och port med stöd för HDCP 2.2.',
             tipNoHevc: '4K HDR kräver hårdvaruavkodning av HEVC i 10 bitar, vilket den här datorn inte rapporterar, så 1080p används. Uppdatera grafikdrivrutinen eller installera ”HEVC-videotillägg” från Microsoft Store.',
@@ -410,7 +410,7 @@
             openHint: 'Åbn {settings} (⚙) nederst til højre i afspilleren under afspilning → {style}.',
             speed: 'Afspilningshastighed', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Fuld skærm    F5  Genindlæs    F1  Hjælp',
-            tipNoPlayReady: 'Disney+ giver kun mere end standardkvaliteten (op til 720p) med hardware-DRM (PlayReady SL3000), som grafikken i denne pc ikke understøtter.',
+            tipNoPlayReady: 'Disney+ giver kun mere end standardkvaliteten (op til 720p) med hardware-DRM (PlayReady SL3000), som ikke blev fundet på denne pc. Hvis grafikken understøtter det, skal du lukke appen helt og åbne den igen.',
             tipNoHdcp: 'Skærmforbindelsen rapporterer ikke HDCP, så Disney+ afspilles i standardkvalitet (op til 720p). Fjernskrivebord, capturekort, splittere og nogle docks er årsagen: tilslut skærmen direkte til pc’en.',
             tipNoHdcp22: '4K HDR kræver HDCP 2.2 på skærmforbindelsen, så 1080p bruges. Brug en skærm, et kabel og en port, der understøtter HDCP 2.2.',
             tipNoHevc: '4K HDR kræver hardwareafkodning af HEVC i 10 bit, som denne pc ikke rapporterer, så 1080p bruges. Opdater grafikdriveren, eller installer "HEVC-videoudvidelser" fra Microsoft Store.',
@@ -434,7 +434,7 @@
             openHint: 'Åpne {settings} (⚙) nederst til høyre i avspilleren under avspilling → {style}.',
             speed: 'Avspillingshastighet', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Fullskjerm    F5  Last inn på nytt    F1  Hjelp',
-            tipNoPlayReady: 'Disney+ gir bare høyere enn standardkvalitet (opptil 720p) med maskinvare-DRM (PlayReady SL3000), som grafikken i denne PC-en ikke støtter.',
+            tipNoPlayReady: 'Disney+ gir bare høyere enn standardkvalitet (opptil 720p) med maskinvare-DRM (PlayReady SL3000), som ikke ble funnet på denne PC-en. Hvis grafikken støtter det, lukker du appen helt og åpner den igjen.',
             tipNoHdcp: 'Skjermtilkoblingen rapporterer ikke HDCP, så Disney+ spilles av i standardkvalitet (opptil 720p). Eksternt skrivebord, opptakskort, splittere og enkelte dokker forårsaker dette: koble skjermen direkte til PC-en.',
             tipNoHdcp22: '4K HDR krever HDCP 2.2 på skjermtilkoblingen, så 1080p brukes. Bruk skjerm, kabel og port som støtter HDCP 2.2.',
             tipNoHevc: '4K HDR krever maskinvaredekoding av HEVC i 10 bit, som denne PC-en ikke rapporterer, så 1080p brukes. Oppdater grafikkdriveren eller installer «HEVC-videoutvidelser» fra Microsoft Store.',
@@ -458,7 +458,7 @@
             openHint: 'Avaa toiston aikana soittimen oikeasta alakulmasta {settings} (⚙) → {style}.',
             speed: 'Toistonopeus', normal: '(Normaali)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Koko näyttö    F5  Lataa uudelleen    F1  Ohje',
-            tipNoPlayReady: 'Disney+ tarjoaa oletuslaatua (enintään 720p) parempaa kuvaa vain laitteistopohjaisella DRM:llä (PlayReady SL3000), jota tämän tietokoneen näytönohjain ei tue.',
+            tipNoPlayReady: 'Disney+ tarjoaa oletuslaatua (enintään 720p) parempaa kuvaa vain laitteistopohjaisella DRM:llä (PlayReady SL3000), jota ei havaittu tässä tietokoneessa. Jos näytönohjain tukee sitä, sulje sovellus kokonaan ja avaa se uudelleen.',
             tipNoHdcp: 'Näyttöliitäntä ei ilmoita HDCP:tä, joten Disney+ toistetaan oletuslaadulla (enintään 720p). Syynä ovat etätyöpöytä, kaappauskortit, jakimet ja jotkin telakat: liitä näyttö suoraan tietokoneeseen.',
             tipNoHdcp22: '4K HDR vaatii näyttöliitännältä HDCP 2.2:n, joten käytetään 1080p:tä. Käytä HDCP 2.2:ta tukevaa näyttöä, kaapelia ja liitäntää.',
             tipNoHevc: '4K HDR vaatii laitteistopohjaisen 10-bittisen HEVC-dekoodauksen, jota tämä tietokone ei ilmoita, joten käytetään 1080p:tä. Päivitä näytönohjaimen ajuri tai asenna Microsoft Storesta ”HEVC-videolaajennukset”.',
@@ -482,7 +482,7 @@
             openHint: 'Během přehrávání otevřete vpravo dole v přehrávači {settings} (⚙) → {style}.',
             speed: 'Rychlost přehrávání', normal: '(Normální)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Celá obrazovka    F5  Načíst znovu    F1  Nápověda',
-            tipNoPlayReady: 'Disney+ nabízí vyšší než výchozí kvalitu (až 720p) jen s hardwarovým DRM (PlayReady SL3000), které grafika tohoto počítače nepodporuje.',
+            tipNoPlayReady: 'Disney+ nabízí vyšší než výchozí kvalitu (až 720p) jen s hardwarovým DRM (PlayReady SL3000), které v tomto počítači nebylo zjištěno. Pokud ho grafika podporuje, aplikaci úplně zavřete a znovu otevřete.',
             tipNoHdcp: 'Připojení displeje nehlásí HDCP, takže Disney+ hraje ve výchozí kvalitě (až 720p). Způsobuje to vzdálená plocha, záznamové karty, rozbočovače a některé dokovací stanice: připojte monitor přímo k počítači.',
             tipNoHdcp22: '4K HDR vyžaduje HDCP 2.2 na připojení displeje, proto se používá 1080p. Použijte monitor, kabel a port s podporou HDCP 2.2.',
             tipNoHevc: '4K HDR vyžaduje hardwarové dekódování HEVC v 10 bitech, které tento počítač nehlásí, proto se používá 1080p. Aktualizujte grafický ovladač nebo nainstalujte „Rozšíření videa HEVC“ z Microsoft Storu.',
@@ -506,7 +506,7 @@
             openHint: 'Počas prehrávania otvorte vpravo dole v prehrávači {settings} (⚙) → {style}.',
             speed: 'Rýchlosť prehrávania', normal: '(Normálna)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Celá obrazovka    F5  Znova načítať    F1  Pomocník',
-            tipNoPlayReady: 'Disney+ ponúka vyššiu ako predvolenú kvalitu (do 720p) len s hardvérovým DRM (PlayReady SL3000), ktoré grafika tohto počítača nepodporuje.',
+            tipNoPlayReady: 'Disney+ ponúka vyššiu ako predvolenú kvalitu (do 720p) len s hardvérovým DRM (PlayReady SL3000), ktoré v tomto počítači nebolo zistené. Ak ho grafika podporuje, aplikáciu úplne zatvorte a znova otvorte.',
             tipNoHdcp: 'Pripojenie displeja nehlási HDCP, preto Disney+ prehráva v predvolenej kvalite (do 720p). Spôsobuje to vzdialená pracovná plocha, záznamové karty, rozbočovače a niektoré doky: pripojte monitor priamo k počítaču.',
             tipNoHdcp22: '4K HDR vyžaduje HDCP 2.2 na pripojení displeja, preto sa používa 1080p. Použite monitor, kábel a port s podporou HDCP 2.2.',
             tipNoHevc: '4K HDR vyžaduje hardvérové dekódovanie HEVC v 10 bitoch, ktoré tento počítač nehlási, preto sa používa 1080p. Aktualizujte grafický ovládač alebo nainštalujte „Rozšírenia videa HEVC“ z Microsoft Store.',
@@ -530,7 +530,7 @@
             openHint: 'Lejátszás közben a lejátszó jobb alsó sarkában: {settings} (⚙) → {style}.',
             speed: 'Lejátszási sebesség', normal: '(Normál)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Teljes képernyő    F5  Újratöltés    F1  Súgó',
-            tipNoPlayReady: 'A Disney+ csak hardveres DRM-mel (PlayReady SL3000) ad az alapértelmezettnél (legfeljebb 720p) jobb minőséget, ezt pedig a számítógép grafikus vezérlője nem támogatja.',
+            tipNoPlayReady: 'A Disney+ csak hardveres DRM-mel (PlayReady SL3000) ad az alapértelmezettnél (legfeljebb 720p) jobb minőséget, ez azonban nem észlelhető ezen a számítógépen. Ha a grafikus vezérlő támogatja, zárja be teljesen az alkalmazást, majd nyissa meg újra.',
             tipNoHdcp: 'A kijelzőkapcsolat nem jelez HDCP-t, ezért a Disney+ alapértelmezett minőségben (legfeljebb 720p) játszik le. Ezt a távoli asztal, a rögzítőkártyák, az elosztók és egyes dokkolók okozzák: csatlakoztassa a monitort közvetlenül a számítógéphez.',
             tipNoHdcp22: 'A 4K HDR-hez HDCP 2.2 szükséges a kijelzőkapcsolaton, ezért 1080p-t használ. Használjon HDCP 2.2-t támogató monitort, kábelt és csatlakozót.',
             tipNoHevc: 'A 4K HDR-hez hardveres 10 bites HEVC-dekódolás kell, amelyet ez a számítógép nem jelez, ezért 1080p-t használ. Frissítse a grafikus illesztőprogramot, vagy telepítse a „HEVC-videobővítmények” csomagot a Microsoft Store-ból.',
@@ -554,7 +554,7 @@
             openHint: 'În timpul redării, deschide {settings} (⚙) din dreapta jos a playerului → {style}.',
             speed: 'Viteză de redare', normal: '(Normală)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Ecran complet    F5  Reîncarcă    F1  Ajutor',
-            tipNoPlayReady: 'Disney+ oferă mai mult decât calitatea implicită (până la 720p) doar cu DRM hardware (PlayReady SL3000), pe care placa grafică a acestui PC nu îl acceptă.',
+            tipNoPlayReady: 'Disney+ oferă mai mult decât calitatea implicită (până la 720p) doar cu DRM hardware (PlayReady SL3000), care nu a fost detectat pe acest PC. Dacă placa grafică îl acceptă, închide complet aplicația și deschide-o din nou.',
             tipNoHdcp: 'Conexiunea afișajului nu raportează HDCP, așa că Disney+ redă la calitatea implicită (până la 720p). Cauza sunt desktopul la distanță, plăcile de captură, splitterele și unele docuri: conectează monitorul direct la PC.',
             tipNoHdcp22: '4K HDR necesită HDCP 2.2 pe conexiunea afișajului, așa că se folosește 1080p. Folosește un monitor, un cablu și un port compatibile cu HDCP 2.2.',
             tipNoHevc: '4K HDR necesită decodare HEVC pe 10 biți prin hardware, pe care acest PC nu o raportează, așa că se folosește 1080p. Actualizează driverul plăcii grafice sau instalează „Extensii video HEVC” din Microsoft Store.',
@@ -578,7 +578,7 @@
             openHint: 'Tijekom reprodukcije otvorite {settings} (⚙) dolje desno u playeru → {style}.',
             speed: 'Brzina reprodukcije', normal: '(Normalno)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Cijeli zaslon    F5  Ponovno učitaj    F1  Pomoć',
-            tipNoPlayReady: 'Disney+ daje kvalitetu iznad zadane (do 720p) samo uz hardverski DRM (PlayReady SL3000), a grafika ovog računala ga ne podržava.',
+            tipNoPlayReady: 'Disney+ daje kvalitetu iznad zadane (do 720p) samo uz hardverski DRM (PlayReady SL3000), koji na ovom računalu nije otkriven. Ako ga grafika podržava, potpuno zatvorite aplikaciju i ponovno je otvorite.',
             tipNoHdcp: 'Veza sa zaslonom ne prijavljuje HDCP pa Disney+ reproducira u zadanoj kvaliteti (do 720p). Uzrok su udaljena radna površina, kartice za snimanje, razdjelnici i neke priključne stanice: spojite monitor izravno na računalo.',
             tipNoHdcp22: '4K HDR zahtijeva HDCP 2.2 na vezi sa zaslonom pa se koristi 1080p. Koristite monitor, kabel i priključak s podrškom za HDCP 2.2.',
             tipNoHevc: '4K HDR zahtijeva hardversko dekodiranje HEVC-a u 10 bita, koje ovo računalo ne prijavljuje, pa se koristi 1080p. Ažurirajte upravljački program grafike ili instalirajte „HEVC Video Extensions” iz trgovine Microsoft Store.',
@@ -602,7 +602,7 @@
             openHint: 'Κατά την αναπαραγωγή, ανοίξτε {settings} (⚙) κάτω δεξιά στο πρόγραμμα αναπαραγωγής → {style}.',
             speed: 'Ταχύτητα αναπαραγωγής', normal: '(Κανονική)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Πλήρης οθόνη    F5  Επαναφόρτωση    F1  Βοήθεια',
-            tipNoPlayReady: 'Το Disney+ δίνει ποιότητα πάνω από την προεπιλεγμένη (έως 720p) μόνο με DRM υλικού (PlayReady SL3000), το οποίο δεν υποστηρίζουν τα γραφικά αυτού του υπολογιστή.',
+            tipNoPlayReady: 'Το Disney+ δίνει ποιότητα πάνω από την προεπιλεγμένη (έως 720p) μόνο με DRM υλικού (PlayReady SL3000), το οποίο δεν εντοπίστηκε σε αυτόν τον υπολογιστή. Αν τα γραφικά το υποστηρίζουν, κλείστε εντελώς την εφαρμογή και ανοίξτε την ξανά.',
             tipNoHdcp: 'Η σύνδεση της οθόνης δεν αναφέρει HDCP, οπότε το Disney+ αναπαράγεται στην προεπιλεγμένη ποιότητα (έως 720p). Αυτό προκαλείται από απομακρυσμένη επιφάνεια εργασίας, κάρτες λήψης, διαχωριστές και ορισμένους σταθμούς σύνδεσης: συνδέστε την οθόνη απευθείας στον υπολογιστή.',
             tipNoHdcp22: 'Το 4K HDR απαιτεί HDCP 2.2 στη σύνδεση της οθόνης, οπότε χρησιμοποιείται 1080p. Χρησιμοποιήστε οθόνη, καλώδιο και θύρα με υποστήριξη HDCP 2.2.',
             tipNoHevc: 'Το 4K HDR απαιτεί αποκωδικοποίηση HEVC 10 bit μέσω υλικού, την οποία αυτός ο υπολογιστής δεν αναφέρει, οπότε χρησιμοποιείται 1080p. Ενημερώστε το πρόγραμμα οδήγησης γραφικών ή εγκαταστήστε τις «Επεκτάσεις βίντεο HEVC» από το Microsoft Store.',
@@ -626,7 +626,7 @@
             openHint: 'ระหว่างเล่นวิดีโอ ให้เปิด {settings} (⚙) ที่มุมขวาล่างของเครื่องเล่น → {style}',
             speed: 'ความเร็วในการเล่น', normal: '(ปกติ)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  เต็มจอ    F5  โหลดใหม่    F1  วิธีใช้',
-            tipNoPlayReady: 'Disney+ จะให้คุณภาพสูงกว่าค่าเริ่มต้น (สูงสุด 720p) เฉพาะเมื่อมี DRM แบบฮาร์ดแวร์ (PlayReady SL3000) ซึ่งกราฟิกของพีซีเครื่องนี้ไม่รองรับ',
+            tipNoPlayReady: 'Disney+ จะให้คุณภาพสูงกว่าค่าเริ่มต้น (สูงสุด 720p) เฉพาะเมื่อมี DRM แบบฮาร์ดแวร์ (PlayReady SL3000) ซึ่งตรวจไม่พบในพีซีเครื่องนี้ หากกราฟิกรองรับ ให้ปิดแอปให้สนิทแล้วเปิดใหม่',
             tipNoHdcp: 'การเชื่อมต่อจอภาพไม่รายงาน HDCP Disney+ จึงเล่นที่คุณภาพเริ่มต้น (สูงสุด 720p) สาเหตุมาจากรีโมตเดสก์ท็อป การ์ดจับภาพ ตัวแยกสัญญาณ และด็อกบางรุ่น โปรดต่อจอภาพเข้ากับพีซีโดยตรง',
             tipNoHdcp22: '4K HDR ต้องใช้ HDCP 2.2 ในการเชื่อมต่อจอภาพ จึงใช้ 1080p แทน โปรดใช้จอภาพ สาย และพอร์ตที่รองรับ HDCP 2.2',
             tipNoHevc: '4K HDR ต้องถอดรหัส HEVC 10 บิตด้วยฮาร์ดแวร์ ซึ่งพีซีเครื่องนี้ไม่ได้รายงานว่ารองรับ จึงใช้ 1080p แทน โปรดอัปเดตไดรเวอร์กราฟิก หรือติดตั้ง "HEVC Video Extensions" จาก Microsoft Store',
@@ -650,7 +650,7 @@
             openHint: 'Saat video diputar, buka {settings} (⚙) di kanan bawah pemutar → {style}.',
             speed: 'Kecepatan putar', normal: '(Normal)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Layar penuh    F5  Muat ulang    F1  Bantuan',
-            tipNoPlayReady: 'Disney+ hanya memberi kualitas di atas bawaan (hingga 720p) dengan DRM perangkat keras (PlayReady SL3000), yang tidak didukung grafis PC ini.',
+            tipNoPlayReady: 'Disney+ hanya memberi kualitas di atas bawaan (hingga 720p) dengan DRM perangkat keras (PlayReady SL3000), yang tidak terdeteksi di PC ini. Jika grafisnya mendukung, tutup aplikasi sepenuhnya lalu buka lagi.',
             tipNoHdcp: 'Sambungan layar tidak melaporkan HDCP, jadi Disney+ diputar dengan kualitas bawaan (hingga 720p). Penyebabnya desktop jarak jauh, kartu penangkap, splitter, dan beberapa dok: sambungkan monitor langsung ke PC.',
             tipNoHdcp22: '4K HDR memerlukan HDCP 2.2 pada sambungan layar, jadi 1080p digunakan. Gunakan monitor, kabel, dan port yang mendukung HDCP 2.2.',
             tipNoHevc: '4K HDR memerlukan dekode HEVC 10-bit dengan perangkat keras, yang tidak dilaporkan PC ini, jadi 1080p digunakan. Perbarui driver grafis atau instal "HEVC Video Extensions" dari Microsoft Store.',
@@ -674,7 +674,7 @@
             openHint: 'Semasa video dimainkan, buka {settings} (⚙) di kanan bawah pemain → {style}.',
             speed: 'Kelajuan main balik', normal: '(Biasa)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  Skrin penuh    F5  Muat semula    F1  Bantuan',
-            tipNoPlayReady: 'Disney+ hanya memberikan kualiti melebihi lalai (sehingga 720p) dengan DRM perkakasan (PlayReady SL3000), yang tidak disokong oleh grafik PC ini.',
+            tipNoPlayReady: 'Disney+ hanya memberikan kualiti melebihi lalai (sehingga 720p) dengan DRM perkakasan (PlayReady SL3000), yang tidak dikesan pada PC ini. Jika grafiknya menyokong, tutup aplikasi sepenuhnya dan buka semula.',
             tipNoHdcp: 'Sambungan paparan tidak melaporkan HDCP, jadi Disney+ dimainkan pada kualiti lalai (sehingga 720p). Puncanya desktop jauh, kad tangkap, pemisah dan sesetengah dok: sambungkan monitor terus ke PC.',
             tipNoHdcp22: '4K HDR memerlukan HDCP 2.2 pada sambungan paparan, jadi 1080p digunakan. Gunakan monitor, kabel dan port yang menyokong HDCP 2.2.',
             tipNoHevc: '4K HDR memerlukan penyahkodan HEVC 10-bit perkakasan, yang tidak dilaporkan oleh PC ini, jadi 1080p digunakan. Kemas kini pemacu grafik atau pasang "HEVC Video Extensions" dari Microsoft Store.',
@@ -698,7 +698,7 @@
             openHint: 'أثناء تشغيل الفيديو، افتح {settings} (⚙) أسفل المشغّل ← {style}.',
             speed: 'سرعة التشغيل', normal: '(عادية)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  ملء الشاشة    F5  إعادة التحميل    F1  المساعدة',
-            tipNoPlayReady: 'لا يقدّم Disney+ جودة أعلى من الجودة الافتراضية (حتى 720p) إلا مع إدارة الحقوق الرقمية عبر العتاد (PlayReady SL3000)، ورسومات هذا الكمبيوتر لا تدعمها.',
+            tipNoPlayReady: 'لا يقدّم Disney+ جودة أعلى من الجودة الافتراضية (حتى 720p) إلا مع إدارة الحقوق الرقمية عبر العتاد (PlayReady SL3000)، ولم يتم اكتشافها على هذا الكمبيوتر. إذا كانت الرسومات تدعمها، فأغلق التطبيق تمامًا ثم افتحه من جديد.',
             tipNoHdcp: 'لا يُبلغ اتصال الشاشة عن HDCP، لذا يُشغَّل Disney+ بالجودة الافتراضية (حتى 720p). يحدث هذا بسبب سطح المكتب البعيد وبطاقات الالتقاط والموزّعات وبعض محطات الإرساء: صِل الشاشة بالكمبيوتر مباشرةً.',
             tipNoHdcp22: 'تتطلب دقة 4K HDR وجود HDCP 2.2 في اتصال الشاشة، لذا تُستخدم دقة 1080p. استخدم شاشة وكابلاً ومنفذاً تدعم HDCP 2.2.',
             tipNoHevc: 'تتطلب دقة 4K HDR فك ترميز HEVC بعمق 10 بت عبر العتاد، ولا يُبلغ هذا الكمبيوتر عن دعمه، لذا تُستخدم دقة 1080p. حدّث برنامج تشغيل الرسومات أو ثبّت "HEVC Video Extensions" من Microsoft Store.',
@@ -722,7 +722,7 @@
             openHint: 'בזמן הפעלת סרטון, פתחו את {settings} (⚙) בתחתית הנגן ← {style}.',
             speed: 'מהירות הפעלה', normal: '(רגילה)',
             helpKeys: 'Ctrl+Shift+S  {style}\nCtrl+Shift+W  {wide}\nF11  מסך מלא    F5  טעינה מחדש    F1  עזרה',
-            tipNoPlayReady: 'Disney+ מספק איכות גבוהה מברירת המחדל (עד 720p) רק עם DRM בחומרה (PlayReady SL3000), והגרפיקה של המחשב הזה לא תומכת בו.',
+            tipNoPlayReady: 'Disney+ מספק איכות גבוהה מברירת המחדל (עד 720p) רק עם DRM בחומרה (PlayReady SL3000), שלא זוהה במחשב הזה. אם הגרפיקה תומכת בו, סגרו את האפליקציה לגמרי ופתחו אותה מחדש.',
             tipNoHdcp: 'חיבור המסך לא מדווח על HDCP, לכן Disney+ מופעל באיכות ברירת המחדל (עד 720p). הגורמים לכך הם שולחן עבודה מרוחק, כרטיסי לכידה, מפצלים וחלק מתחנות העגינה: חברו את המסך ישירות למחשב.',
             tipNoHdcp22: '4K HDR דורש HDCP 2.2 בחיבור המסך, לכן נעשה שימוש ב-1080p. השתמשו במסך, בכבל וביציאה שתומכים ב-HDCP 2.2.',
             tipNoHevc: '4K HDR דורש פענוח HEVC של 10 ביט בחומרה, והמחשב הזה לא מדווח עליו, לכן נעשה שימוש ב-1080p. עדכנו את מנהל ההתקן של הגרפיקה או התקינו את "HEVC Video Extensions" מ-Microsoft Store.',
@@ -3127,20 +3127,31 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
     // `restricted`: the player has capped this session's quality itself (see hqTrouble), so requests stay as it makes them.
     const hq = {
-        checked: false, checking: null, playReady: false, hdcp: {},
+        checked: false, checking: null, playReady: false, drmError: null, hdcp: {},
         active: null, restricted: false, askedHeight: 0, since: 0, height: 0, timer: 0, licences: [], keyAsked: 0, keyUsable: false, failing: false, diag: null,
     }
     const HQ_FAILURES_KEY = 'dpd.hq.failures' // sessionStorage: why each level stepped down, by level
 
     // The environment check: hardware PlayReady (SL3000) and which HDCP versions the display output can do.
-    // It runs once per page; "Check again" on the Settings page runs it again.
+    // It runs once per page.
+    // The browser looks for hardware DRM only once, and a page asking too early, or replaced by the next one while it
+    // looks, can leave a lasting "not supported" on a PC that has it (Issue #12). So the host app asks first from a page of
+    // its own (HardwareDrm.cs), and nothing on this page asks before that is done (hardwareDrmReady).
     // Windows can only tell HDCP of any version (Type 0) from HDCP 2.2 (Type 1). Since Chromium 149 the PlayReady CDM
     // asks for Type 0 only when "1.0" is given; "1.1" to "2.2" all ask for 2.2. So "1.0" stands for HDCP 1.x
     // (enough for Disney+'s 1080p) and "2.2" for 2.2 (needed for its 4K HDR).
+    let hardwareDrmKnown = () => { }
+    const hardwareDrmReady = appState
+        ? new Promise((resolve) => { hardwareDrmKnown = resolve; setTimeout(resolve, 10000) })
+        : Promise.resolve()
+    if (appState) post({ drm: 'known?' }) // the host app answers with hardwareDrmKnown, now or once it is done
+
     function checkHqSupport() {
         hq.checking = (async () => {
+            await hardwareDrmReady
             const hdcp = {}
             let playReady = false
+            let drmError = null
             try {
                 const access = await nativeRequestMediaKeySystemAccess('com.microsoft.playready.recommendation', [{
                     initDataTypes: ['cenc'], distinctiveIdentifier: 'not-allowed',
@@ -3154,11 +3165,14 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                         catch (_) { hdcp[version] = false }
                     }
                 }
-            } catch (_) { }
+            } catch (e) { drmError = `${(e && e.name) || 'Error'}: ${(e && e.message) || e}` }
             hq.playReady = playReady
+            hq.drmError = drmError
             hq.hdcp = hdcp
             hq.checked = true
             hq.checking = null
+            // stay: the page must not be reopened, as a video was asked for or a level failed in this app session.
+            post({ drm: { ok: playReady, stay: hq.since > 0 || !!hqFailed() || gpuCrashed() } })
             safely(renderSettingsPage)
         })()
         return hq.checking
@@ -3678,9 +3692,10 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     }
 
     // PlayReady in Edge's recommendation flow runs without a distinctive identifier.
-    navigator.requestMediaKeySystemAccess = function (keySystem, configurations) {
+    navigator.requestMediaKeySystemAccess = async function (keySystem, configurations) {
         if (hq.active && /playready/i.test(keySystem) && Array.isArray(configurations))
             configurations = configurations.map((c) => ({ ...c, distinctiveIdentifier: 'not-allowed' }))
+        await hardwareDrmReady
         return nativeRequestMediaKeySystemAccess(keySystem, configurations)
     }
 
@@ -3960,7 +3975,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     }
 
     // "Check again" on the Settings page: forget remembered failures and run the environment check again
-    // (e.g. after a driver update or moving the monitor to another output).
+    // (e.g. after a driver update or moving the monitor to another output). The host app does it in a new browser
+    // process and comes back to this page; when it can't, it calls checkEnvironment.
     async function recheckEnvironment() {
         try {
             for (const key of [HQ_FAILED_KEY, HQ_FAILURES_KEY, HQ_NOTICE_KEY]) sessionStorage.removeItem(key)
@@ -3970,7 +3986,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         gpu = undefined
         hq.checked = false
         safely(renderSettingsPage)
-        await checkHqSupport()
+        if (appState) post({ drm: 'recheck' })
+        else await checkHqSupport()
     }
 
     // ------------------------------------------------------------------ playback start times
@@ -4894,6 +4911,8 @@ select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9
             toggleWide,
             openSettingsPage,
             reportGpuCrash,
+            checkEnvironment: () => { checkHqSupport() },
+            hardwareDrmKnown: () => hardwareDrmKnown(),
             // The host app reports its own settings (e.g. auto update toggled from the window menu).
             setAppState: (state) => { if (state && typeof state === 'object') { appState = { ...(appState || {}), ...state }; safely(renderSettingsPage) } },
             getSettings: () => ({ ...settings }),
@@ -4901,7 +4920,8 @@ select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9
             qualityInfo: () => ({
                 appVersion: APP_VERSION,
                 dataUsage: dataUsage(), checked: hq.checked,
-                hardwarePlayReady: hq.playReady, hdcp: { ...hq.hdcp }, capability: hqCapability(),
+                hardwarePlayReady: hq.playReady, drmError: hq.drmError, browserRestarts: (appState && appState.browserRestarts) || 0,
+                hdcp: { ...hq.hdcp }, capability: hqCapability(),
                 nextSession: hqPlan(), activeSession: hq.active, playerCappedQuality: hq.restricted,
                 steppedDownFrom: hqFailed(), failures: hqFailures(), blocked: hqBlocked(), tip: qualityTip(), playerSdk: { scripts: sdkScripts.map((s) => s.url.split("/").slice(-4, -2).join("/")), problem: sdkProblem, reported: sdkReported },
                 language: `${locale()} → ${lang()}`,

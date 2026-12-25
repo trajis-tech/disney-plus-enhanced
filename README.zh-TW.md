@@ -152,7 +152,7 @@ Disney+ 原生的「**設定**」頁面（個人頭像 → 設定）最上方是
 | 1080p | 改用 Disney+ 播放器內建的 Edge PlayReady 設定（H.264） | 顯示卡支援硬體 DRM（PlayReady SL3000）；畫面輸出有 HDCP 1.x 以上 |
 | 4K HDR | 同 1080p，再開放 HEVC／HDR10，並向 Disney+ 要求 HEVC HDR10 串流 | 上述條件加上 HDCP 2.2 和 HEVC 10-bit 解碼；Disney+ 方案包含 4K，且片子本身有 4K 版本；要看到真正的 HDR，Windows 須開啟 HDR |
 
-- **環境偵測：** 程式啟動時會檢查硬體 PlayReady、HDCP 1.x／2.2、HEVC 10-bit 解碼和 HDR，並在「設定」頁面列出每一項結果和這台電腦能播放的最高畫質。例如透過遠端桌面操作時沒有 HDCP。
+- **環境偵測：** 程式啟動時會檢查硬體 PlayReady、HDCP 1.x／2.2、HEVC 10-bit 解碼和 HDR，並在「設定」頁面列出每一項結果和這台電腦能播放的最高畫質。例如透過遠端桌面操作時沒有 HDCP。如果一開始偵測不到硬體 PlayReady，程式會自動重新載入一次再檢查；「**重新偵測**」也是這樣做。
 - **播放前決定，播放中不切換：** 畫質在影片開始播放時決定，所以變更數據用量後，從下一部影片開始套用。播放器的「設定」選單只顯示目前影片的畫質。
 - **Disney+ 的用字：** 台灣繁中頁面把「Save Data」寫成「現省數據」，這是 Disney+ 字典本身的錯字（香港繁中和簡中都是「節省數據」），程式會改顯示為「節省數據」。
 - **只在真的失敗時降級：** 遇到硬體 DRM 輸出失敗、授權或金鑰被拒、25 秒內拿不到可用的授權金鑰、實際播放 45 秒仍沒有畫面（暫停、「下一集」卡片或視窗最小化時的等待不算），或授權不斷重來，就會自動降一級（4K HDR → 1080p → 一般）並提示。同一次開啟程式期間，之後的影片直接從較低的檔位開始。
@@ -173,7 +173,7 @@ Disney+ 原生的「**設定**」頁面（個人頭像 → 設定）最上方是
 | --- | --- |
 | 顯示卡沒有通過 Disney+ 的輸出保護（`0x8004CD22`） | CPU 有內顯的話，把螢幕改接到主機板的影像輸出；更新驅動程式後，到「設定」頁面按「重新偵測」 |
 | 4K HDR 讓顯示卡驅動當機 | 改用 1080p。CPU 有內顯的話，把螢幕改接到主機板的影像輸出；更新驅動程式後，到「設定」頁面按「重新偵測」 |
-| 沒有硬體 PlayReady | 顯示卡不支援硬體 DRM，最高只能 720p |
+| 沒有硬體 PlayReady | 沒有硬體 DRM 時最高只有 720p。如果顯示卡其實支援，到「設定」頁面按「重新偵測」，或關閉程式後重新開啟 |
 | 沒有 HDCP | 遠端桌面、擷取卡、切換器和部分擴充座會造成這個情況，請把螢幕直接接到電腦 |
 | 4K HDR 但沒有 HDCP 2.2 | 請使用支援 HDCP 2.2 的螢幕、線材和輸出埠（期間以 1080p 播放） |
 | 4K HDR 但不能解 HEVC 10-bit | 更新顯示卡驅動程式，或從 Microsoft Store 安裝「HEVC 視訊延伸模組」 |
@@ -314,6 +314,7 @@ copy(JSON.stringify(__dpd.qualityInfo(), null, 1))
 | --- | --- |
 | `src\DisneyPlusDesktop\player.js` | 注入 Disney+ 頁面：字幕樣式、設定頁面與設定選單整合、環境偵測、寬螢幕填滿、播放速度、選集、資訊卡、清單工具、每列作品數、高畫質、畫質標示、提示、翻譯 |
 | `src\DisneyPlusDesktop\MainForm.cs` | 視窗、WebView2、全螢幕、選單、快捷鍵、設定儲存 |
+| `src\DisneyPlusDesktop\HardwareDrm.cs` | 啟動時先向瀏覽器查詢硬體 DRM，之後才輪到 Disney+ 頁面 |
 | `src\DisneyPlusDesktop\Strings.cs` | 各支援語言的視窗文字 |
 | `src\DisneyPlusDesktop\Updater.cs` | 版本、向 GitHub 發行版檢查更新、下載並核對 SHA-256、靜默安裝 |
 | `src\DisneyPlusDesktop\app.ico` | 圓角程式圖示，取自 disneyplus.com 網頁應用程式資訊清單（manifest）裡的 Disney+ Windows 應用程式圖示 |
