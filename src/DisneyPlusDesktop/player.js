@@ -1568,12 +1568,16 @@
     const RTL_LANGS = new Set(['ar', 'he'])
 
     // Disney+ UI locale, lower case: <html lang>, else the locale in the URL (/zh-hant/…), else the system language.
+    // The public country pages only say "zh", "es", "pt"… there; which one it is, is in their URL (/zh-tw, /pt-pt).
     function locale() {
-        const segment = location.pathname.split('/')[1] || ''
+        const segment = (location.pathname.split('/')[1] || '').toLowerCase()
+        const fromUrl = /^[a-z]{2}(-[a-z0-9]{2,4})?$/.test(segment) ? segment : ''
+        const system = (navigator.language || 'en').toLowerCase()
         // This script runs before <html> exists, so documentElement can still be null.
-        return ((document.documentElement && document.documentElement.lang) ||
-            (/^[a-z]{2}(-[a-z0-9]{2,4})?$/i.test(segment) ? segment : '') ||
-            navigator.language || 'en').toLowerCase()
+        const page = ((document.documentElement && document.documentElement.lang) || '').toLowerCase()
+        if (page && fromUrl.startsWith(`${page}-`)) return fromUrl
+        const found = page || fromUrl || system
+        return found === 'zh' && system.startsWith('zh-') ? system : found // Traditional or Simplified
     }
 
     // Our table for the Disney+ UI language (English when we don't have it).
@@ -3129,6 +3133,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     const hq = {
         checked: false, checking: null, playReady: false, drmError: null, hdcp: {},
         active: null, restricted: false, askedHeight: 0, since: 0, height: 0, timer: 0, licences: [], keyAsked: 0, keyUsable: false, failing: false, diag: null,
+        session: null, at: 0, atPath: '',
     }
     const HQ_FAILURES_KEY = 'dpd.hq.failures' // sessionStorage: why each level stepped down, by level
 
@@ -3183,7 +3188,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     // remembered for this graphics card for a week instead of being retried (and reloading the player) on every
     // launch. "Check again" on the Settings page, e.g. after a driver update, forgets them.
     // level 'fhd': hardware DRM fails at all (so 4K HDR too); level 'uhd': only 4K HDR fails.
-    // cause 'output' (hardware DRM output protection error), 'keys' (licence keys output-restricted) or 'decode'.
+    // cause 'output' (hardware DRM output protection error), 'keys' (licence keys output-restricted), 'gpu' (the
+    // graphics process crashed) or 'decode' (media or DRM errors until the player gave up).
     const HQ_BLOCKED_KEY = 'dpd.hq.blocked' // localStorage: { gpu, since, reason, level, cause }
     const HQ_BLOCK_MS = 7 * 24 * 3600 * 1000
     let gpu
@@ -3335,7 +3341,12 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
             } else {
                 hqStart(null)
             }
-            return create.call(this, options, ...rest)
+            const diag = hq.diag // of this session: another one may be asked for before the player answers
+            const session = await create.call(this, options, ...rest)
+            safely(watchPlayerErrors, session, level, diag)
+            if (hq.diag === diag) hq.session = session
+            safely(startWhereItWas, session)
+            return session
         }
     }
 
@@ -3722,10 +3733,52 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         if (HARDWARE_DRM_ERRORS.test(error.message || '')) hqTrouble(`hardware DRM output protection failed: ${text}`, 'output')
     }
 
+    // Disney+'s player handles trouble by itself for some seconds (an error is cleared, the stream set up again). When
+    // it gives up, its session changes to the ERROR state and the web app shows an error message (83 for most).
+    // Every failure ends there, also one after the picture has started, so this is what a high quality level is
+    // stepped down on; the timers in hqStart are for a player that hangs without giving up.
+    // `internalCode` tells what went wrong. A lower quality doesn't help against network, account and service errors.
+    const NOT_ABOUT_QUALITY = new RegExp('^(?:PBO_(?!MEDIA_RIGHTS_(?:BAD|UNKNOWN)|OTHER)' +
+        '|LICENSE_(?:AGE|AUTH|BLACKOUT|HEADERS|KIDS|NETWORK|NOT_|PARENTAL|PIN_|PLATFORM|PROFILE|REQUEST_ABORT|SERVER)' +
+        '|(?!DRM_)\\w+_(?:REQUEST_ERROR|RESPONSE_NOT_OK|RESPONSE_TEXT_ERROR|WHILE_FETCHING)$)')
+    // The stream itself can't be shown on this PC; as 4K HDR starts, that happens the same way every time.
+    const STREAM_REFUSED = new RegExp('^(?:MEDIAELEMENT_ERROR|INCOMPATIBLE_CODECS_ERROR|PLAYBACK_DECODING_ERROR' +
+        '|SOURCE_BUFFER_(?:APPEND_ERROR|ERROR_EVENT|INVALID_STATE_ERROR)' +
+        '|DRM_(?:CDM_INTERNAL_ERROR|DECRYPTION_INIT_FAILED|HDCP_ERROR)|LICENSE_(?:DOWNGRADED|INSUFFICIENT_SECURITY_LEVEL))$')
+    const STARTING_MS = 60000 // later than this, it did play: maybe a one-off (e.g. the PC slept), so not remembered
+    const PLAYER_ERROR_KEY = 'dpd.player.error' // sessionStorage: the last time the player gave up, for qualityInfo
+
+    const lastPlayerError = () => { try { return JSON.parse(sessionStorage.getItem(PLAYER_ERROR_KEY) || 'null') } catch (_) { return null } }
+
+    function watchPlayerErrors(session, level, diag) {
+        if (!session || typeof session.on !== 'function') return
+        const started = Date.now()
+        session.on('PLAYBACK_STATE_CHANGED', (change) => {
+            if (!change || change.newState !== 'ERROR' || (change.error && change.error.isStreamFailover)) return
+            safely(playerGaveUp, change.error || {}, level, diag, Date.now() - started)
+        })
+    }
+
+    function playerGaveUp(error, level, diag, after) {
+        const code = String(error.internalCode || error.code || 'unknown')
+        const detail = String(error.trace || '').replace(/\bhttps?:\S+/g, '(url)').slice(0, 200)
+        const about = detail && detail !== code ? `${code}: ${detail}` : code
+        const seconds = Math.round(after / 1000)
+        try { sessionStorage.setItem(PLAYER_ERROR_KEY, JSON.stringify({ level: level || null, code, detail, afterSeconds: seconds })) } catch (_) { }
+        console.warn('[Disney+ Desktop] the player gave up', level, about)
+        if (!level || !inPlayer() || hq.active !== level || hq.diag !== diag) return // default quality, or no longer this video
+        const refused = STREAM_REFUSED.test(code)
+        if (NOT_ABOUT_QUALITY.test(code) || (!refused && !navigator.onLine)) return
+        const lasting = level === 'uhd' && refused && after < STARTING_MS
+        hqFail(level, `player gave up after ${seconds} s: ${about}`, gpuCrashed() ? 'crash' : lasting ? (code === 'DRM_HDCP_ERROR' ? 'keys' : 'decode') : null)
+    }
+
     // Watch the session. It works once the encrypted picture actually advances (or is decoded and paused by the user);
     // the intro before it isn't encrypted, so it says nothing about that, but time spent showing it isn't waiting.
-    // Trouble the player handles itself is in hqTrouble. The session has failed on a media error that lasts 8 s,
-    // when no picture comes after 45 s of actually trying to play, or when the player renews licences in a loop.
+    // Trouble the player handles itself is in hqTrouble, a player that gives up in playerGaveUp. Without either, the
+    // session has failed on a media error that lasts 8 s, when no picture comes after 45 s of actually trying to play,
+    // or when the player renews licences in a loop. The first of these is watched for the whole video: the player clears
+    // an error within about 7 s, but after a second one it may stand still without ever giving up.
     // Waiting that isn't a failure doesn't count: a paused player, an "up next" card, a "still watching?"
     // prompt, or a minimised window (failing there used to reload the player and drop the quality by mistake).
     function hqStart(level) {
@@ -3738,13 +3791,17 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         hq.keyAsked = 0
         hq.keyUsable = false
         hq.failing = false
+        hq.session = null
+        hq.at = 0
         hq.since = Date.now()
         hq.diag = level ? { level, started: Date.now(), sourceBuffers: [], keyStatuses: [], mediaErrors: [] } : null
         if (!level) return
         let source = null
         let firstTime = null
         let pausedSince = 0
-        let errorSince = 0
+        let errorFor = 0
+        let works = false // the picture did advance: from then on only an error that stays counts
+        let paused = false // by the user, before any error
         let waited = 0
         let last = Date.now()
         hq.timer = setInterval(() => {
@@ -3756,15 +3813,20 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
             const error = v && v.error
             if (error) {
                 const text = `media error ${error.code} ${error.message || ''}`.trim()
-                if (!errorSince) {
-                    errorSince = now
+                if (!errorFor) {
                     if (hq.diag.mediaErrors.length < 4 && !hq.diag.mediaErrors.includes(text)) hq.diag.mediaErrors.push(text)
                 }
+                paused = paused && v.paused
+                if (works && paused) return // nobody is waiting for it, and a reload would start playing
+                errorFor += Math.min(step, 2000) // (one long step: the PC slept)
                 // 4K HDR that the graphics can't decode (or isn't allowed to) fails the same way every time.
-                if (now - errorSince > 8000) hqFail(level, text, level === 'uhd' && (error.code === 3 || error.code === 4) ? 'decode' : null)
+                const lasting = level === 'uhd' && (error.code === 3 || error.code === 4) && (!works || now - hq.diag.started < STARTING_MS)
+                if (errorFor > 8000) hqFail(level, text, lasting ? 'decode' : null)
                 return
             }
-            errorSince = 0
+            errorFor = 0
+            paused = !!v && v.paused
+            if (works) { if (v && v.readyState >= 2) safely(notePosition); return }
             if (v && v.src !== source) { source = v.src; firstTime = null; pausedSince = 0 } // the intro, then the video itself
             if (v && v.readyState >= 2 && v.videoHeight > 0) {
                 if (firstTime === null) firstTime = v.currentTime
@@ -3772,7 +3834,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                 if (v.currentTime - firstTime >= 2 || (pausedSince && now - pausedSince > 5000)) {
                     if (hq.keyUsable && v.mediaKeys) {
                         hq.height = v.videoHeight
-                        clearInterval(hq.timer)
+                        works = true
                         return
                     }
                     firstTime = v.currentTime
@@ -3860,12 +3922,40 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         console.warn('[Disney+ Desktop] high quality did not hold; stepping down from', level, failure)
     }
 
+    // Stepping down loads the page again, and Disney+ then goes on from the position it saved last: minutes away right
+    // after a seek. So the position goes along, and the next session starts there instead of at Disney+'s bookmark.
+    const HQ_RESUME_KEY = 'dpd.hq.resume' // sessionStorage: { path, at (ms), time }
+
+    function notePosition() {
+        const timeline = hq.session && hq.session.timeline
+        if (!timeline || timeline.type !== 'VOD' || !(timeline.playheadPositionMs > 0)) return
+        hq.at = Math.floor(timeline.playheadPositionMs)
+        hq.atPath = location.pathname
+    }
+
+    function startWhereItWas(session) {
+        const saved = JSON.parse(sessionStorage.getItem(HQ_RESUME_KEY) || 'null')
+        sessionStorage.removeItem(HQ_RESUME_KEY)
+        if (!saved || saved.path !== location.pathname || Date.now() - saved.time > 60000) return
+        const { prepare, start } = session
+        if (typeof prepare !== 'function' || typeof start !== 'function') return
+        hq.at = saved.at // in case this session doesn't get to a picture either
+        hq.atPath = saved.path
+        const from = (own) => function (type, authorization, at, ...rest) {
+            if (own === start) Object.assign(session, { prepare, start }) // only this once
+            return type === 'BOOKMARK' ? own.call(this, 'POSITION', authorization, saved.at, ...rest) : own.call(this, type, authorization, at, ...rest)
+        }
+        session.prepare = from(prepare)
+        session.start = from(start)
+    }
+
     // Give up on this level and reload into the next one (once: the failure is recorded, so the reloaded player
     // and the next episodes start at the lower level straight away). `cause`: see hqTrouble.
     function hqFail(level, reason, cause = null) {
         if (hq.failing) return
         hq.failing = true
         clearInterval(hq.timer)
+        try { if (hq.at > 0 && hq.atPath === location.pathname) sessionStorage.setItem(HQ_RESUME_KEY, JSON.stringify({ path: hq.atPath, at: hq.at, time: Date.now() })) } catch (_) { }
         // After a graphics crash hardware DRM is gone for every level until the app restarts, so skip straight to
         // Disney+'s default; it isn't a fault of this PC's setup, so it isn't remembered beyond this app session.
         if (cause === 'crash') { level = 'fhd'; cause = null }
@@ -3908,8 +3998,9 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     }
 
     // 4K HDR stepped down because the graphics process crashed as it started (an RTX 5070 Ti on driver 621.47: the
-    // NVIDIA driver resets the GPU on protected HDR10 video, while 1080p plays). 'crash' entries come from 1.0.2 builds
-    // before this was told apart.
+    // NVIDIA driver resets the GPU on a licence that asks for both HDCP 2.2 and the analog TV output rule, as Disney+'s
+    // 4K HDR ones do; its 1080p licences don't ask for HDCP 2.2). 'crash' entries come from 1.0.2 builds before this
+    // was told apart.
     const uhdCrashed = () => {
         const block = hqBlocked()
         return (!!block && block.level === 'uhd' && (block.cause === 'gpu' || block.cause === 'crash')) ||
@@ -4063,6 +4154,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
     // Open the Settings page (optionally at one of our sections), the way Disney+'s profile menu does.
     function openSettingsPage(section) {
+        sectionShown = 0
         try { if (section) sessionStorage.setItem(PENDING_SECTION_KEY, JSON.stringify({ section, since: Date.now() })) } catch (_) { }
         if (onSettingsPage()) { scrollToPendingSection(); return }
         const path = `${localePrefix()}/app-settings`
@@ -4077,21 +4169,31 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     }
 
     // Disney+ fills its page in steps, which moves our sections down; keep the section in place for a moment
-    // (re-checked on every tick) instead of scrolling once.
+    // (re-checked on every tick) instead of scrolling once. That moment starts when the section is there: the page
+    // itself can take a while to load. It ends as soon as the user scrolls, clicks or presses a key.
+    let sectionShown = 0 // since when, on this page (after a reload it starts again)
     function scrollToPendingSection() {
         let pending = null
         try { pending = JSON.parse(sessionStorage.getItem(PENDING_SECTION_KEY) || 'null') } catch (_) { }
         if (!pending) return
-        if (Date.now() - pending.since > 4000) { try { sessionStorage.removeItem(PENDING_SECTION_KEY) } catch (_) { } return }
+        if (sectionShown ? Date.now() - sectionShown > 4000 : Date.now() - pending.since > 30000) { dropPendingSection(); return }
         const target = pageRoot && pageHost.isConnected && pageRoot.querySelector(`[data-section="${pending.section}"]`)
         if (!target) return
         const top = target.getBoundingClientRect().top
         if (top < 0 || top > 160) target.scrollIntoView({ block: 'start' })
-        if (!pending.focused) {
-            const first = target.querySelector('button')
-            if (first) first.focus({ preventScroll: true })
-            try { sessionStorage.setItem(PENDING_SECTION_KEY, JSON.stringify({ ...pending, focused: true })) } catch (_) { }
-        }
+        if (sectionShown) return
+        sectionShown = Date.now()
+        const first = target.querySelector('button')
+        if (first) first.focus({ preventScroll: true })
+    }
+
+    function dropPendingSection() {
+        sectionShown = 0
+        try { sessionStorage.removeItem(PENDING_SECTION_KEY) } catch (_) { }
+    }
+
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+        addEventListener(type, () => { if (sectionShown) dropPendingSection() }, { capture: true, passive: true })
     }
 
     const PAGE_CSS = `
@@ -4927,6 +5029,7 @@ select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9
                 language: `${locale()} → ${lang()}`,
                 playbackStarts: playbackStarts(),
                 currentSession: hq.diag ? { ...hq.diag, started: undefined, licenceSessions: hq.licences.length } : null,
+                playerError: lastPlayerError(),
                 playing: lastVideo ? `${lastVideo.videoWidth}x${lastVideo.videoHeight}` : null,
                 environment: {
                     gpu: gpuOnce(),
