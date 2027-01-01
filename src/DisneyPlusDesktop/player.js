@@ -10,7 +10,8 @@
 //        > dialog.settingsModal-dialog > <main-settings-view> | <caption-settings-view> | …
 //  • Disney+'s own Settings page (/app-settings) gets the app's sections: playback quality with the environment
 //    check that decides it, subtitle styling, widescreen fill and the app's update settings.
-//  • High quality (1080p / 4K HDR) where the PC really supports it, decided once per video.
+//  • High quality (1080p / 4K HDR) where the PC really supports it, decided once per video. The player Settings menu
+//    can try 4K HDR again for the current video, from the position already reached.
 //  • Playback speed (Netflix-style): a speed button next to the settings button opens a 5-step speed picker.
 //  • Widescreen fill: scales the playing <video> so a 2.39:1 film fills a 21:9 window.
 //  • Toasts and app hotkeys. All text follows the Disney+ UI language (English fallback).
@@ -741,7 +742,7 @@
             qOff: 'Disney+ default', usageName: 'Data Usage',
             usageAuto: 'On this PC: {level} (see the environment check below)',
             usageOther: 'With this choice, Disney+ chooses the quality (up to 720p in a browser).',
-            qNote: 'Changes apply from the next video you start. A video that is playing keeps its quality.',
+            qNote: 'Changes apply from the next video you start. A video that is playing keeps its quality, unless you choose Try 4K again in the player Settings menu.',
             envGpu: 'Graphics', envDrm: 'Hardware DRM (PlayReady SL3000)', envHdcp: 'Output protection (HDCP)',
             envHevc: 'HEVC 10-bit decoding (4K HDR)', envHdr: 'HDR display',
             envYes: 'Supported', envNo: 'Not supported', envNone: 'Not reported', envChecking: 'Checking…',
@@ -756,6 +757,9 @@
             checkUpdates: 'Check for updates', autoUpdate: 'Check for updates automatically',
             'usage.auto': 'Automatic', 'usage.moderate': 'Moderate', 'usage.saveData': 'Save Data',
             hqGpuCrash: 'The graphics process crashed, so Disney+’s default quality is used. Restart the app to get high quality back.',
+            tryUhd: 'Try 4K again', tryUhdSub: 'Reload this video at 4K HDR from the current position',
+            tryUhdUnavailable: '4K HDR is not available on this PC right now.',
+            tryUhdNeedsAuto: '4K HDR follows Automatic under Data Usage. This setting was left unchanged.',
         },
         'zh-Hant': {
             pageQuality: '播放畫質', pageEnv: '環境偵測',
@@ -777,6 +781,9 @@
             checkUpdates: '檢查更新', autoUpdate: '自動檢查更新',
             'usage.auto': '自動', 'usage.moderate': '中等', 'usage.saveData': '節省數據',
             hqGpuCrash: '顯示卡程序剛才當機，已改用 Disney+ 預設畫質。重新開啟程式即可恢復高畫質。',
+            tryUhd: '再次嘗試 4K', tryUhdSub: '從目前位置以 4K HDR 重新載入這部影片',
+            tryUhdUnavailable: '這台電腦目前無法使用 4K HDR。',
+            tryUhdNeedsAuto: '4K HDR 需要將「數據用量」設為自動。此設定未被更改。',
         },
         'zh-Hans': {
             pageQuality: '播放画质', pageEnv: '环境检测',
@@ -798,6 +805,9 @@
             checkUpdates: '检查更新', autoUpdate: '自动检查更新',
             'usage.auto': '自动', 'usage.moderate': '中等', 'usage.saveData': '节省数据',
             hqGpuCrash: '显卡进程刚才崩溃，已改用 Disney+ 默认画质。重新打开程序即可恢复高画质。',
+            tryUhd: '再次尝试 4K', tryUhdSub: '从当前位置以 4K HDR 重新加载这部视频',
+            tryUhdUnavailable: '这台电脑目前无法使用 4K HDR。',
+            tryUhdNeedsAuto: '4K HDR 需要将“数据使用”设为自动。此设置未被更改。',
         },
         ja: {
             pageQuality: '再生画質', pageEnv: '環境チェック',
@@ -819,6 +829,9 @@
             checkUpdates: '更新を確認', autoUpdate: '更新を自動的に確認',
             'usage.auto': '自動', 'usage.moderate': '適度なデータ使用量を維持', 'usage.saveData': 'データ使用量を節約',
             hqGpuCrash: 'グラフィックス プロセスがクラッシュしたため、Disney+ の標準画質に切り替えました。アプリを再起動すると高画質に戻ります。',
+            tryUhd: '4K をもう一度試す', tryUhdSub: '現在の位置から、この動画を 4K HDR で再読み込みします',
+            tryUhdUnavailable: 'この PC では現在 4K HDR を利用できません。',
+            tryUhdNeedsAuto: '4K HDR にはデータ使用量の自動が必要です。この設定は変更していません。',
         },
         ko: {
             pageQuality: '재생 화질', pageEnv: '환경 확인',
@@ -840,6 +853,9 @@
             checkUpdates: '업데이트 확인', autoUpdate: '업데이트 자동 확인',
             'usage.auto': '자동', 'usage.moderate': '중간', 'usage.saveData': '데이터 절약',
             hqGpuCrash: '그래픽 프로세스가 중단되어 Disney+ 기본 화질로 전환했습니다. 앱을 다시 시작하면 고화질로 돌아갑니다.',
+            tryUhd: '4K 다시 시도', tryUhdSub: '현재 위치에서 이 동영상을 4K HDR로 다시 불러옵니다',
+            tryUhdUnavailable: '이 PC에서는 지금 4K HDR을 사용할 수 없습니다.',
+            tryUhdNeedsAuto: '4K HDR은 데이터 사용량을 자동으로 두어야 합니다. 이 설정은 변경하지 않았습니다.',
         },
         es: {
             pageQuality: 'Calidad de reproducción', pageEnv: 'Comprobación del equipo',
@@ -861,6 +877,9 @@
             checkUpdates: 'Buscar actualizaciones', autoUpdate: 'Buscar actualizaciones automáticamente',
             'usage.auto': 'Automático', 'usage.moderate': 'Moderado', 'usage.saveData': 'Ahorrar datos',
             hqGpuCrash: 'El proceso gráfico se bloqueó; se usa la calidad predeterminada de Disney+. Reinicia la aplicación para recuperar la alta calidad.',
+            tryUhd: 'Volver a probar 4K', tryUhdSub: 'Recargar este vídeo en 4K HDR desde la posición actual',
+            tryUhdUnavailable: '4K HDR no está disponible ahora en este PC.',
+            tryUhdNeedsAuto: '4K HDR usa Automático en Uso de datos. Ese ajuste no se ha cambiado.',
         },
         fr: {
             pageQuality: 'Qualité de lecture', pageEnv: 'Vérification du PC',
@@ -882,6 +901,9 @@
             checkUpdates: 'Rechercher des mises à jour', autoUpdate: 'Rechercher automatiquement les mises à jour',
             'usage.auto': 'Automatique', 'usage.moderate': 'Moyenne', 'usage.saveData': 'Économie des données',
             hqGpuCrash: 'Le processus graphique a planté ; la qualité par défaut de Disney+ est utilisée. Redémarrez l’application pour retrouver la haute qualité.',
+            tryUhd: 'Réessayer la 4K', tryUhdSub: 'Recharger cette vidéo en 4K HDR à partir de la position actuelle',
+            tryUhdUnavailable: 'La 4K HDR n’est pas disponible sur ce PC pour le moment.',
+            tryUhdNeedsAuto: 'La 4K HDR suit Automatique dans Utilisation des données. Ce réglage n’a pas été modifié.',
         },
         de: {
             pageQuality: 'Wiedergabequalität', pageEnv: 'Systemprüfung',
@@ -903,6 +925,9 @@
             checkUpdates: 'Nach Updates suchen', autoUpdate: 'Automatisch nach Updates suchen',
             'usage.auto': 'Automatisch', 'usage.moderate': 'Mittel', 'usage.saveData': 'Weniger Datenverbrauch',
             hqGpuCrash: 'Der Grafikprozess ist abgestürzt, daher wird die Standardqualität von Disney+ verwendet. Starte die App neu, um wieder hohe Qualität zu erhalten.',
+            tryUhd: '4K erneut versuchen', tryUhdSub: 'Dieses Video ab der aktuellen Position in 4K HDR neu laden',
+            tryUhdUnavailable: '4K HDR ist auf diesem PC gerade nicht verfügbar.',
+            tryUhdNeedsAuto: '4K HDR folgt Automatisch bei Datennutzung. Diese Einstellung wurde nicht geändert.',
         },
         it: {
             pageQuality: 'Qualità di riproduzione', pageEnv: 'Verifica del PC',
@@ -924,6 +949,9 @@
             checkUpdates: 'Controlla aggiornamenti', autoUpdate: 'Controlla automaticamente gli aggiornamenti',
             'usage.auto': 'Automatico', 'usage.moderate': 'Medio', 'usage.saveData': 'Risparmia dati',
             hqGpuCrash: 'Il processo grafico si è arrestato, quindi viene usata la qualità predefinita di Disney+. Riavvia l’app per riavere l’alta qualità.',
+            tryUhd: 'Riprova il 4K', tryUhdSub: 'Ricarica questo video in 4K HDR dalla posizione attuale',
+            tryUhdUnavailable: 'Il 4K HDR non è disponibile su questo PC in questo momento.',
+            tryUhdNeedsAuto: 'Il 4K HDR segue Automatico in Utilizzo dati. Questa impostazione non è stata modificata.',
         },
         'pt-BR': {
             pageQuality: 'Qualidade de reprodução', pageEnv: 'Verificação do PC',
@@ -945,6 +973,9 @@
             checkUpdates: 'Verificar atualizações', autoUpdate: 'Verificar atualizações automaticamente',
             'usage.auto': 'Automático', 'usage.moderate': 'Moderado', 'usage.saveData': 'Economia de dados',
             hqGpuCrash: 'O processo gráfico travou, então é usada a qualidade padrão do Disney+. Reinicie o aplicativo para voltar à alta qualidade.',
+            tryUhd: 'Tentar 4K de novo', tryUhdSub: 'Recarregar este vídeo em 4K HDR a partir da posição atual',
+            tryUhdUnavailable: 'O 4K HDR não está disponível neste PC agora.',
+            tryUhdNeedsAuto: 'O 4K HDR segue Automático em Uso de dados. Essa configuração não foi alterada.',
         },
         'pt-PT': {
             pageQuality: 'Qualidade de reprodução', pageEnv: 'Verificação do PC',
@@ -966,6 +997,9 @@
             checkUpdates: 'Procurar atualizações', autoUpdate: 'Procurar atualizações automaticamente',
             'usage.auto': 'Automática', 'usage.moderate': 'Moderada', 'usage.saveData': 'Poupar dados',
             hqGpuCrash: 'O processo gráfico falhou, por isso é usada a qualidade predefinida do Disney+. Reinicie a aplicação para voltar à alta qualidade.',
+            tryUhd: 'Tentar 4K novamente', tryUhdSub: 'Recarregar este vídeo em 4K HDR a partir da posição atual',
+            tryUhdUnavailable: 'O 4K HDR não está disponível neste PC neste momento.',
+            tryUhdNeedsAuto: 'O 4K HDR segue Automático em Utilização de dados. Esta definição não foi alterada.',
         },
         nl: {
             pageQuality: 'Afspeelkwaliteit', pageEnv: 'Systeemcontrole',
@@ -987,6 +1021,9 @@
             checkUpdates: 'Controleren op updates', autoUpdate: 'Automatisch controleren op updates',
             'usage.auto': 'Automatisch', 'usage.moderate': 'Gemiddeld', 'usage.saveData': 'Data besparen',
             hqGpuCrash: 'Het grafische proces is vastgelopen, dus de standaardkwaliteit van Disney+ wordt gebruikt. Start de app opnieuw om hoge kwaliteit terug te krijgen.',
+            tryUhd: '4K opnieuw proberen', tryUhdSub: 'Deze video vanaf de huidige positie opnieuw laden in 4K HDR',
+            tryUhdUnavailable: '4K HDR is nu niet beschikbaar op deze pc.',
+            tryUhdNeedsAuto: '4K HDR volgt Automatisch bij Datagebruik. Deze instelling is niet gewijzigd.',
         },
         pl: {
             pageQuality: 'Jakość odtwarzania', pageEnv: 'Sprawdzanie komputera',
@@ -1008,6 +1045,9 @@
             checkUpdates: 'Sprawdź aktualizacje', autoUpdate: 'Automatycznie sprawdzaj aktualizacje',
             'usage.auto': 'Automatyczne', 'usage.moderate': 'Średnie', 'usage.saveData': 'Oszczędzaj dane',
             hqGpuCrash: 'Proces graficzny uległ awarii, więc używana jest domyślna jakość Disney+. Uruchom aplikację ponownie, aby przywrócić wysoką jakość.',
+            tryUhd: 'Spróbuj ponownie 4K', tryUhdSub: 'Wczytaj ten film ponownie w 4K HDR od bieżącej pozycji',
+            tryUhdUnavailable: '4K HDR nie jest teraz dostępne na tym komputerze.',
+            tryUhdNeedsAuto: '4K HDR wymaga ustawienia Automatycznie w Użyciu danych. To ustawienie nie zostało zmienione.',
         },
         tr: {
             pageQuality: 'Oynatma kalitesi', pageEnv: 'Sistem denetimi',
@@ -1029,6 +1069,9 @@
             checkUpdates: 'Güncellemeleri denetle', autoUpdate: 'Güncellemeleri otomatik denetle',
             'usage.auto': 'Otomatik', 'usage.moderate': 'Orta', 'usage.saveData': 'Veri Tasarrufu',
             hqGpuCrash: 'Grafik işlemi çöktü, bu yüzden Disney+ varsayılan kalitesi kullanılıyor. Yüksek kaliteye dönmek için uygulamayı yeniden başlatın.',
+            tryUhd: '4K’yı yeniden dene', tryUhdSub: 'Bu videoyu geçerli konumdan 4K HDR olarak yeniden yükle',
+            tryUhdUnavailable: '4K HDR şu anda bu bilgisayarda kullanılamıyor.',
+            tryUhdNeedsAuto: '4K HDR, Veri Kullanımı’nda Otomatik ayarını kullanır. Bu ayar değiştirilmedi.',
         },
         sv: {
             pageQuality: 'Uppspelningskvalitet', pageEnv: 'Systemkontroll',
@@ -1050,6 +1093,9 @@
             checkUpdates: 'Sök efter uppdateringar', autoUpdate: 'Sök efter uppdateringar automatiskt',
             'usage.auto': 'Automatisk', 'usage.moderate': 'Måttlig', 'usage.saveData': 'Spara data',
             hqGpuCrash: 'Grafikprocessen kraschade, så Disney+ standardkvalitet används. Starta om appen för att få tillbaka hög kvalitet.',
+            tryUhd: 'Försök med 4K igen', tryUhdSub: 'Ladda om den här videon i 4K HDR från aktuell position',
+            tryUhdUnavailable: '4K HDR är inte tillgängligt på den här datorn just nu.',
+            tryUhdNeedsAuto: '4K HDR följer Automatiskt under Dataanvändning. Den inställningen ändrades inte.',
         },
         da: {
             pageQuality: 'Afspilningskvalitet', pageEnv: 'Systemkontrol',
@@ -1071,6 +1117,9 @@
             checkUpdates: 'Søg efter opdateringer', autoUpdate: 'Søg automatisk efter opdateringer',
             'usage.auto': 'Automatisk', 'usage.moderate': 'Moderat', 'usage.saveData': 'Spar data',
             hqGpuCrash: 'Grafikprocessen gik ned, så Disney+ standardkvalitet bruges. Genstart appen for at få høj kvalitet tilbage.',
+            tryUhd: 'Prøv 4K igen', tryUhdSub: 'Genindlæs denne video i 4K HDR fra den aktuelle position',
+            tryUhdUnavailable: '4K HDR er ikke tilgængelig på denne pc lige nu.',
+            tryUhdNeedsAuto: '4K HDR følger Automatisk under Dataforbrug. Denne indstilling blev ikke ændret.',
         },
         no: {
             pageQuality: 'Avspillingskvalitet', pageEnv: 'Systemsjekk',
@@ -1092,6 +1141,9 @@
             checkUpdates: 'Se etter oppdateringer', autoUpdate: 'Se etter oppdateringer automatisk',
             'usage.auto': 'Automatisk', 'usage.moderate': 'Moderat', 'usage.saveData': 'Spar data',
             hqGpuCrash: 'Grafikkprosessen krasjet, så Disney+ standardkvalitet brukes. Start appen på nytt for å få tilbake høy kvalitet.',
+            tryUhd: 'Prøv 4K igjen', tryUhdSub: 'Last inn denne videoen på nytt i 4K HDR fra gjeldende posisjon',
+            tryUhdUnavailable: '4K HDR er ikke tilgjengelig på denne PC-en nå.',
+            tryUhdNeedsAuto: '4K HDR følger Automatisk under Databruk. Denne innstillingen ble ikke endret.',
         },
         fi: {
             pageQuality: 'Toistolaatu', pageEnv: 'Järjestelmän tarkistus',
@@ -1113,6 +1165,9 @@
             checkUpdates: 'Tarkista päivitykset', autoUpdate: 'Tarkista päivitykset automaattisesti',
             'usage.auto': 'Automaattinen', 'usage.moderate': 'Kohtalainen', 'usage.saveData': 'Datansäästö',
             hqGpuCrash: 'Grafiikkaprosessi kaatui, joten käytetään Disney+:n oletuslaatua. Käynnistä sovellus uudelleen palataksesi korkeaan laatuun.',
+            tryUhd: 'Yritä 4K:ta uudelleen', tryUhdSub: 'Lataa tämä video uudelleen 4K HDR -laadulla nykyisestä kohdasta',
+            tryUhdUnavailable: '4K HDR ei ole juuri nyt käytettävissä tällä tietokoneella.',
+            tryUhdNeedsAuto: '4K HDR käyttää Tiedonsiirto-asetuksen Automaattinen-valintaa. Asetusta ei muutettu.',
         },
         cs: {
             pageQuality: 'Kvalita přehrávání', pageEnv: 'Kontrola počítače',
@@ -1134,6 +1189,9 @@
             checkUpdates: 'Vyhledat aktualizace', autoUpdate: 'Automaticky vyhledávat aktualizace',
             'usage.auto': 'Automaticky', 'usage.moderate': 'Střední', 'usage.saveData': 'Šetřit data',
             hqGpuCrash: 'Grafický proces selhal, proto se používá výchozí kvalita Disney+. Pro obnovení vysoké kvality restartujte aplikaci.',
+            tryUhd: 'Zkusit znovu 4K', tryUhdSub: 'Znovu načíst toto video v 4K HDR od aktuální pozice',
+            tryUhdUnavailable: '4K HDR teď na tomto PC není k dispozici.',
+            tryUhdNeedsAuto: '4K HDR vyžaduje u Využití dat volbu Automaticky. Toto nastavení se nezměnilo.',
         },
         sk: {
             pageQuality: 'Kvalita prehrávania', pageEnv: 'Kontrola počítača',
@@ -1155,6 +1213,9 @@
             checkUpdates: 'Vyhľadať aktualizácie', autoUpdate: 'Automaticky vyhľadávať aktualizácie',
             'usage.auto': 'Automaticky', 'usage.moderate': 'Obmedzené', 'usage.saveData': 'Šetriť dáta',
             hqGpuCrash: 'Grafický proces zlyhal, preto sa používa predvolená kvalita Disney+. Na obnovenie vysokej kvality reštartujte aplikáciu.',
+            tryUhd: 'Skúsiť znova 4K', tryUhdSub: 'Znova načítať toto video v 4K HDR od aktuálnej pozície',
+            tryUhdUnavailable: '4K HDR teraz nie je na tomto PC k dispozícii.',
+            tryUhdNeedsAuto: '4K HDR vyžaduje pri Využití dát voľbu Automaticky. Toto nastavenie sa nezmenilo.',
         },
         hu: {
             pageQuality: 'Lejátszási minőség', pageEnv: 'Rendszerellenőrzés',
@@ -1176,6 +1237,9 @@
             checkUpdates: 'Frissítések keresése', autoUpdate: 'Frissítések automatikus keresése',
             'usage.auto': 'Automatikus', 'usage.moderate': 'Mérsékelt', 'usage.saveData': 'Adattakarékos',
             hqGpuCrash: 'A grafikus folyamat összeomlott, ezért a Disney+ alapértelmezett minősége van használatban. A jó minőséghez indítsa újra az alkalmazást.',
+            tryUhd: '4K újrapróbálása', tryUhdSub: 'A videó újratöltése 4K HDR minőségben a jelenlegi pozíciótól',
+            tryUhdUnavailable: 'A 4K HDR jelenleg nem érhető el ezen a gépen.',
+            tryUhdNeedsAuto: 'A 4K HDR az Adathasználat Automatikus beállítását használja. Ez a beállítás nem változott.',
         },
         ro: {
             pageQuality: 'Calitatea redării', pageEnv: 'Verificarea sistemului',
@@ -1197,6 +1261,9 @@
             checkUpdates: 'Caută actualizări', autoUpdate: 'Caută automat actualizări',
             'usage.auto': 'Automat', 'usage.moderate': 'Mediu', 'usage.saveData': 'Economisește date',
             hqGpuCrash: 'Procesul grafic s-a blocat, așa că se folosește calitatea implicită Disney+. Repornește aplicația pentru a reveni la calitate înaltă.',
+            tryUhd: 'Încearcă din nou 4K', tryUhdSub: 'Reîncarcă acest videoclip în 4K HDR de la poziția curentă',
+            tryUhdUnavailable: '4K HDR nu este disponibil acum pe acest PC.',
+            tryUhdNeedsAuto: '4K HDR folosește Automat la Utilizare date. Această setare nu a fost modificată.',
         },
         hr: {
             pageQuality: 'Kvaliteta reprodukcije', pageEnv: 'Provjera sustava',
@@ -1218,6 +1285,9 @@
             checkUpdates: 'Provjeri ažuriranja', autoUpdate: 'Automatski provjeravaj ažuriranja',
             'usage.auto': 'Automatski', 'usage.moderate': 'Umjereno', 'usage.saveData': 'Uštedi podatke',
             hqGpuCrash: 'Grafički proces se srušio pa se koristi zadana kvaliteta Disney+. Ponovno pokrenite aplikaciju za povratak visoke kvalitete.',
+            tryUhd: 'Pokušaj ponovno 4K', tryUhdSub: 'Ponovno učitaj ovaj videozapis u 4K HDR od trenutačnog položaja',
+            tryUhdUnavailable: '4K HDR trenutačno nije dostupan na ovom računalu.',
+            tryUhdNeedsAuto: '4K HDR koristi Automatski u Potrošnji podataka. Ta postavka nije promijenjena.',
         },
         el: {
             pageQuality: 'Ποιότητα αναπαραγωγής', pageEnv: 'Έλεγχος συστήματος',
@@ -1239,6 +1309,9 @@
             checkUpdates: 'Έλεγχος για ενημερώσεις', autoUpdate: 'Αυτόματος έλεγχος για ενημερώσεις',
             'usage.auto': 'Αυτόματη', 'usage.moderate': 'Μέτρια', 'usage.saveData': 'Εξοικονόμηση δεδομένων',
             hqGpuCrash: 'Η διεργασία γραφικών κατέρρευσε, οπότε χρησιμοποιείται η προεπιλεγμένη ποιότητα του Disney+. Επανεκκινήστε την εφαρμογή για να επιστρέψει η υψηλή ποιότητα.',
+            tryUhd: 'Δοκιμή ξανά 4K', tryUhdSub: 'Επαναφόρτωση αυτού του βίντεο σε 4K HDR από την τρέχουσα θέση',
+            tryUhdUnavailable: 'Το 4K HDR δεν είναι διαθέσιμο αυτή τη στιγμή σε αυτόν τον υπολογιστή.',
+            tryUhdNeedsAuto: 'Το 4K HDR ακολουθεί το Αυτόματο στη Χρήση δεδομένων. Αυτή η ρύθμιση δεν άλλαξε.',
         },
         th: {
             pageQuality: 'คุณภาพการเล่น', pageEnv: 'การตรวจสอบระบบ',
@@ -1260,6 +1333,9 @@
             checkUpdates: 'ตรวจหาการอัปเดต', autoUpdate: 'ตรวจหาการอัปเดตโดยอัตโนมัติ',
             'usage.auto': 'อัตโนมัติ', 'usage.moderate': 'ปานกลาง', 'usage.saveData': 'ประหยัดข้อมูล',
             hqGpuCrash: 'กระบวนการกราฟิกขัดข้อง จึงใช้คุณภาพเริ่มต้นของ Disney+ รีสตาร์ทแอปเพื่อกลับไปใช้คุณภาพสูง',
+            tryUhd: 'ลอง 4K อีกครั้ง', tryUhdSub: 'โหลดวิดีโอนี้ใหม่เป็น 4K HDR จากตำแหน่งปัจจุบัน',
+            tryUhdUnavailable: 'ขณะนี้พีซีเครื่องนี้ใช้ 4K HDR ไม่ได้',
+            tryUhdNeedsAuto: '4K HDR ใช้ค่าอัตโนมัติในการใช้ข้อมูล การตั้งค่านี้ไม่ได้ถูกเปลี่ยน',
         },
         id: {
             pageQuality: 'Kualitas pemutaran', pageEnv: 'Pemeriksaan sistem',
@@ -1281,6 +1357,9 @@
             checkUpdates: 'Periksa pembaruan', autoUpdate: 'Periksa pembaruan secara otomatis',
             'usage.auto': 'Otomatis', 'usage.moderate': 'Medium', 'usage.saveData': 'Hemat Data',
             hqGpuCrash: 'Proses grafis mogok, jadi kualitas bawaan Disney+ digunakan. Mulai ulang aplikasi untuk mengembalikan kualitas tinggi.',
+            tryUhd: 'Coba 4K lagi', tryUhdSub: 'Muat ulang video ini dalam 4K HDR dari posisi saat ini',
+            tryUhdUnavailable: '4K HDR tidak tersedia di PC ini saat ini.',
+            tryUhdNeedsAuto: '4K HDR mengikuti Otomatis pada Penggunaan data. Pengaturan ini tidak diubah.',
         },
         ms: {
             pageQuality: 'Kualiti main balik', pageEnv: 'Semakan sistem',
@@ -1302,6 +1381,9 @@
             checkUpdates: 'Semak kemas kini', autoUpdate: 'Semak kemas kini secara automatik',
             'usage.auto': 'Automatik', 'usage.moderate': 'Sederhana', 'usage.saveData': 'Jimatkan Data',
             hqGpuCrash: 'Proses grafik ranap, jadi kualiti lalai Disney+ digunakan. Mulakan semula aplikasi untuk mendapatkan semula kualiti tinggi.',
+            tryUhd: 'Cuba 4K lagi', tryUhdSub: 'Muat semula video ini dalam 4K HDR dari kedudukan semasa',
+            tryUhdUnavailable: '4K HDR tidak tersedia pada PC ini sekarang.',
+            tryUhdNeedsAuto: '4K HDR mengikut Automatik di bawah Penggunaan data. Tetapan ini tidak diubah.',
         },
         ar: {
             pageQuality: 'جودة التشغيل', pageEnv: 'فحص النظام',
@@ -1323,6 +1405,9 @@
             checkUpdates: 'التحقق من وجود تحديثات', autoUpdate: 'التحقق من التحديثات تلقائياً',
             'usage.auto': 'تلقائي', 'usage.moderate': 'متوسط', 'usage.saveData': 'تقليل استخدام البيانات',
             hqGpuCrash: 'تعطلت عملية الرسومات، لذا تُستخدم الجودة الافتراضية لـ Disney+. أعد تشغيل التطبيق لاستعادة الجودة العالية.',
+            tryUhd: 'إعادة محاولة 4K', tryUhdSub: 'إعادة تحميل هذا الفيديو بدقة 4K HDR من الموضع الحالي',
+            tryUhdUnavailable: 'دقة 4K HDR غير متاحة على هذا الكمبيوتر الآن.',
+            tryUhdNeedsAuto: 'تتبع دقة 4K HDR الخيار تلقائي في استخدام البيانات. لم يتم تغيير هذا الإعداد.',
         },
         he: {
             pageQuality: 'איכות הפעלה', pageEnv: 'בדיקת מערכת',
@@ -1344,6 +1429,9 @@
             checkUpdates: 'בדיקת עדכונים', autoUpdate: 'בדיקת עדכונים אוטומטית',
             'usage.auto': 'אוטומטי', 'usage.moderate': 'בינוני', 'usage.saveData': 'חיסכון בנתונים',
             hqGpuCrash: 'תהליך הגרפיקה קרס, לכן נעשה שימוש באיכות ברירת המחדל של Disney+. הפעילו מחדש את האפליקציה כדי להחזיר את האיכות הגבוהה.',
+            tryUhd: 'נסה שוב 4K', tryUhdSub: 'טעינה מחדש של הסרטון ב-4K HDR מהמיקום הנוכחי',
+            tryUhdUnavailable: '4K HDR אינו זמין כרגע במחשב הזה.',
+            tryUhdNeedsAuto: '4K HDR פועל לפי אוטומטי בשימוש בנתונים. ההגדרה הזו לא שונתה.',
         },
     }
     for (const [code, table] of Object.entries(I18N_PAGE)) Object.assign(I18N[code], table)
@@ -2264,10 +2352,14 @@ option { background: #26272d; color: #f9f9f9; font-weight: 400; }
     function enhanceMainMenu(view) {
         const menu = view.shadowRoot && view.shadowRoot.querySelector('.settings-main-menu')
         if (!menu) return
-        // Quality only shows what this video plays at: switching mid-video is what used to go wrong, so it is
-        // chosen on Disney+'s Settings page and applies from the next video.
+        // Quality only shows what this video plays at. Data Usage still applies from the next video.
+        // Try 4K again is the one mid-video switch: it reloads this title at 4K HDR from the current position.
         const quality = menuItem(menu, 'dpd-quality-item', 'menuitem', () => toast(t('qualityInPlayer'), 5000))
         setMenuText(quality, t('pageQuality'), qualityLabel())
+        const retry = menuItem(menu, 'dpd-retry-uhd-item', 'menuitem', tryUhdAgain)
+        const offerRetry = uhdRetryOffered()
+        retry.hidden = !offerRetry
+        if (offerRetry) setMenuText(retry, t('tryUhd'), t('tryUhdSub'))
         const wide = menuItem(menu, 'dpd-wide-item', 'menuitemcheckbox', toggleWide)
         setMenuText(wide, t('wide'), wideLabel())
         wide.setAttribute('aria-checked', String(settings.wide))
@@ -4063,6 +4155,54 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         const label = ['auto', 'moderate', 'saveData'].includes(usage) ? t(`usage.${usage}`) : t('qOff')
         const height = lastVideo && lastVideo.videoHeight
         return height ? `${label} · ${height}p` : label
+    }
+
+    // 4K HDR can be tried again on this PC once a remembered failure is cleared. Data Usage is left as the viewer set it.
+    function uhdHardwareReady() {
+        return hq.checked && hq.playReady && hdcpAtLeast(HQ_PROFILES.uhd.minHdcp) && hevcHdrDecodable()
+    }
+
+    function playingUhd() {
+        const height = lastVideo && lastVideo.videoHeight
+        return hq.active === 'uhd' || (height >= 2160)
+    }
+
+    function uhdRetryOffered() {
+        return inPlayer() && !playingUhd() && !dataSaving() && !gpuCrashed() && uhdHardwareReady()
+    }
+
+    function currentPlayheadMs() {
+        notePosition()
+        if (hq.at > 0 && hq.atPath === location.pathname) return hq.at
+        const seconds = lastVideo && lastVideo.currentTime
+        return seconds > 0 ? Math.floor(seconds * 1000) : 0
+    }
+
+    // Forget the remembered step-down for this attempt only. A later failure still uses the automatic fallback.
+    function clearQualityFailureForRetry() {
+        try {
+            for (const key of [HQ_FAILED_KEY, HQ_FAILURES_KEY, HQ_NOTICE_KEY, PLAYER_ERROR_KEY]) sessionStorage.removeItem(key)
+            localStorage.removeItem(HQ_BLOCKED_KEY)
+        } catch (_) { }
+    }
+
+    // Player Settings menu: reload this title at 4K HDR and continue from the current position.
+    function tryUhdAgain() {
+        if (!inPlayer() || hq.failing) return
+        if (playingUhd()) return
+        if (gpuCrashed()) { toast(t('hqGpuCrash'), 6000); return }
+        if (dataSaving()) { toast(t('tryUhdNeedsAuto'), 5000); return }
+        if (!uhdHardwareReady()) {
+            const tip = qualityTip()
+            toast(tip ? tipText(tip) : t('tryUhdUnavailable'), 6000)
+            return
+        }
+        const at = currentPlayheadMs()
+        clearQualityFailureForRetry()
+        try {
+            if (at > 0) sessionStorage.setItem(HQ_RESUME_KEY, JSON.stringify({ path: location.pathname, at, time: Date.now() }))
+        } catch (_) { }
+        location.reload()
     }
 
     // "Check again" on the Settings page: forget remembered failures and run the environment check again
