@@ -4,6 +4,7 @@ namespace DisneyPlusDesktop;
 
 internal static partial class Native
 {
+    public const int WM_DISPLAYCHANGE = 0x007E;
     public const int WM_SYSCOMMAND = 0x0112;
     public const uint MF_STRING = 0x0000;
     public const uint MF_SEPARATOR = 0x0800;
@@ -30,6 +31,37 @@ internal static partial class Native
     {
         int on = 1;
         _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref on, sizeof(int));
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct DisplayDevice
+    {
+        public uint Size;
+        public fixed char Name[32];         // \\.\DISPLAY1
+        public fixed char Description[128]; // the graphics card
+        public uint State;
+        public fixed char Id[128];
+        public fixed char Key[128];
+    }
+
+    [LibraryImport("user32.dll", EntryPoint = "EnumDisplayDevicesW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static unsafe partial bool EnumDisplayDevices(char* device, uint index, DisplayDevice* found, uint flags);
+
+    /// <summary>Every display output Windows knows, in use or not, and the graphics card it is on.</summary>
+    public static unsafe List<(string Output, string Card)> DisplayOutputs()
+    {
+        var outputs = new List<(string, string)>();
+        DisplayDevice device;
+        for (uint i = 0; i < 64; i++)
+        {
+            device = default;
+            device.Size = (uint)sizeof(DisplayDevice);
+            if (!EnumDisplayDevices(null, i, &device, 0))
+                break;
+            outputs.Add((new string(device.Name), new string(device.Description)));
+        }
+        return outputs;
     }
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetLongPathNameW", StringMarshalling = StringMarshalling.Utf16)]

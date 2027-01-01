@@ -1,12 +1,13 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 namespace DisneyPlusDesktop;
 
-internal sealed class MainForm : Form
+internal sealed partial class MainForm : Form
 {
     private const string HomeUrl = "https://www.disneyplus.com/";
     private const string AppTitle = "Disney+";
@@ -47,6 +48,7 @@ internal sealed class MainForm : Form
     private bool _wide;
     private bool _userFullscreen;
     private bool _isFullscreen;
+    private bool _keptFullscreen; // _userFullscreen is only on until the player is in its own full screen again
     private Rectangle _restoreBounds;
     private FormWindowState _restoreState;
     private IntPtr _systemMenu;
@@ -63,6 +65,14 @@ internal sealed class MainForm : Form
     private bool _restarting;
     private int _browserRestarts;
     private bool _showEnvironment; // scroll to the environment check once the page is back
+    private StartingMark.Stopped? _stopped4k = StartingMark.FindLeftBehind();
+    private bool _browserGone;
+    private string _intelGraphics = "";
+    private string _screenName = ""; // the monitor this window is on
+    private string _screenCard = ""; // and the graphics card it is connected to, or "" when Windows doesn't tell
+    private string _startCard = "";  // the same when this browser process started
+    // Displays change in several steps, and HDCP needs a moment after the last one.
+    private readonly System.Windows.Forms.Timer _displayTimer = new() { Interval = 2500 };
 
     public MainForm(string? startUrl)
     {
@@ -71,6 +81,12 @@ internal sealed class MainForm : Form
         _pageScriptTemplate = EmbeddedFiles.ReadText("player.js");
         _wide = _settings.Player?["wide"]?.GetValueKind() == JsonValueKind.True;
         _saveTimer.Tick += async (_, _) => await PersistPlayerSettingsAsync();
+        _displayTimer.Tick += (_, _) =>
+        {
+            _displayTimer.Stop();
+            CheckGraphicsCards();
+            RunPageApi("displayChanged()");
+        };
 
         Text = AppTitle;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -83,6 +99,11 @@ internal sealed class MainForm : Form
         Controls.Add(_web);
 
         Shown += async (_, _) => await InitializeAsync();
+        LocationChanged += (_, _) =>
+        {
+            if (IsHandleCreated && Screen.FromControl(this).DeviceName != _screenName)
+                CheckGraphicsCards(); // on another monitor now, maybe one on the other graphics card
+        };
     }
 
     private static WebView2 CreateWebView() => new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
@@ -125,6 +146,8 @@ internal sealed class MainForm : Form
     /// <summary>Starts WebView2 in the current control and opens a page. False if it can't (the window then closes).</summary>
     private async Task<bool> StartBrowserAsync(string url)
     {
+        CheckGraphicsCards();
+        _startCard = _screenCard;
         try
         {
             _env = await CoreWebView2Environment.CreateAsync(null, AppPaths.UserData);
@@ -146,7 +169,12 @@ internal sealed class MainForm : Form
         core.Settings.IsGeneralAutofillEnabled = true;
 
         // The title bar always reads "Disney+" (set in the constructor), not the changing page title.
-        core.ContainsFullScreenElementChanged += (_, _) => UpdateFullscreen();
+        core.ContainsFullScreenElementChanged += (_, _) =>
+        {
+            if (_keptFullscreen && core.ContainsFullScreenElement)
+                _userFullscreen = _keptFullscreen = false; // the player has its own again
+            UpdateFullscreen();
+        };
         core.NewWindowRequested += OnNewWindowRequested;
         core.WebMessageReceived += OnWebMessageReceived;
         core.ContextMenuRequested += OnContextMenuRequested;
@@ -310,10 +338,45 @@ internal sealed class MainForm : Form
             .Replace(VersionToken, JsonSerializer.Serialize(AppVersion.Display))
             .Replace(AppToken, AppStateJson());
 
-    /// <summary>The window's own settings that Disney+'s Settings page shows (see setAppState in player.js), and how often
-    /// the browser process was restarted for the hardware DRM check (for diagnostics).</summary>
+    /// <summary>The window's own settings that Disney+'s Settings page shows (see setAppState in player.js), how often the
+    /// browser process was restarted for the hardware DRM check (for diagnostics), whether the PC has Intel graphics that
+    /// this window isn't shown by, the graphics card that shows it, and a 4K HDR start that stopped the PC.</summary>
     private string AppStateJson() =>
-        JsonSerializer.Serialize(new { autoUpdate = _settings.AutoUpdate, browserRestarts = _browserRestarts });
+        JsonSerializer.Serialize(new
+        {
+            autoUpdate = _settings.AutoUpdate,
+            browserRestarts = _browserRestarts,
+            intelGraphics = _intelGraphics,
+            screenCard = _screenCard,
+            startCard = _startCard,
+            stopped4k = _stopped4k is { } stopped ? new { gpu = stopped.Gpu, at = stopped.At, card = stopped.Card } : null,
+        });
+
+    /// <summary>
+    /// The graphics card of the monitor this window is on: hardware DRM runs there, whichever card the browser draws on.
+    /// And whether the PC has integrated Intel graphics: "used" for that monitor, "unused", or "". Disney+'s 4K HDR is known
+    /// to play on them, but only on a monitor connected to them. (Arc A and B are graphics cards.)
+    /// </summary>
+    private void CheckGraphicsCards()
+    {
+        var outputs = Native.DisplayOutputs();
+        _screenName = Screen.FromControl(this).DeviceName;
+        var card = outputs.Find(o => o.Output == _screenName).Card ?? "";
+        var intel = outputs.FindAll(o => o.Card.Contains("Intel", StringComparison.OrdinalIgnoreCase) && !IntelCard().IsMatch(o.Card));
+        var found = intel.Count == 0 ? "" : intel.Exists(o => o.Output == _screenName) ? "used" : "unused";
+        if (found == _intelGraphics && card == _screenCard)
+            return;
+        _intelGraphics = found;
+        _screenCard = card;
+        if (_pageScriptId is null)
+            return; // the page script isn't built yet
+        RunPageApi($"setAppState({AppStateJson()})");
+        _saveTimer.Stop();
+        _saveTimer.Start(); // re-registers the page script with the new value
+    }
+
+    [GeneratedRegex(@"Arc\S* (?:Pro )?[AB]\d", RegexOptions.IgnoreCase)]
+    private static partial Regex IntelCard();
 
     /// <summary>Auto update changed (window menu or the Settings page): save it and keep the page and menu in step.</summary>
     private void SetAutoUpdate(bool on)
@@ -583,6 +646,7 @@ internal sealed class MainForm : Form
     private void ToggleFullscreen()
     {
         var core = _web.CoreWebView2;
+        _keptFullscreen = false;
         if (core is not null && core.ContainsFullScreenElement)
         {
             // Leave the player's own fullscreen; ContainsFullScreenElementChanged restores the window.
@@ -592,6 +656,27 @@ internal sealed class MainForm : Form
         }
         _userFullscreen = !_userFullscreen;
         UpdateFullscreen();
+    }
+
+    /// <summary>The player's page is loaded again while it is in full screen (see keepFullscreen in player.js).</summary>
+    private void KeepFullscreen(string? step)
+    {
+        switch (step)
+        {
+            case "keep" when !_userFullscreen:
+                _userFullscreen = _keptFullscreen = true;
+                UpdateFullscreen();
+                break;
+            case "again" when _keptFullscreen:
+                // Counts as a click of the viewer, without which a page can't enter full screen.
+                _ = _web.CoreWebView2?.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
+                    """{"expression":"window.__dpd && window.__dpd.enterFullscreen()","userGesture":true}""");
+                break;
+            case "end" when _keptFullscreen:
+                _userFullscreen = _keptFullscreen = false;
+                UpdateFullscreen();
+                break;
+        }
     }
 
     private void UpdateFullscreen()
@@ -666,6 +751,32 @@ internal sealed class MainForm : Form
                 // A playback SDK script the player loaded, on a PC that plays high quality: see whether it can.
                 _ = _playerSdk.CheckScriptAsync(page, script.GetString()!);
             }
+            else if (root.TryGetProperty("starting4k", out var starting))
+            {
+                // A 4K HDR video is starting on this graphics card, or (null) that is over.
+                if (starting.ValueKind == JsonValueKind.String)
+                    StartingMark.Set(starting.GetString()!, _screenCard);
+                else
+                    StartingMark.Clear();
+            }
+            else if (root.TryGetProperty("stopped4k", out _))
+            {
+                StartingMark.ForgetLeftBehind();
+                if (_stopped4k is not null)
+                {
+                    _stopped4k = null;
+                    _saveTimer.Stop();
+                    _saveTimer.Start(); // the next pages aren't told again
+                }
+            }
+            else if (root.TryGetProperty("fullscreen", out var fullscreen) && fullscreen.ValueKind == JsonValueKind.String)
+            {
+                KeepFullscreen(fullscreen.GetString());
+            }
+            else if (root.TryGetProperty("sound", out _))
+            {
+                _ = TellSoundOutputAsync();
+            }
             else if (root.TryGetProperty("drm", out var drm))
             {
                 OnHardwareDrm(drm);
@@ -681,6 +792,13 @@ internal sealed class MainForm : Form
         {
             // Ignore malformed messages.
         }
+    }
+
+    private async Task TellSoundOutputAsync()
+    {
+        var kind = await Task.Run(SoundOutput.Kind);
+        if (!IsDisposed)
+            RunPageApi($"soundOutput('{kind}')");
     }
 
     private void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
@@ -732,6 +850,7 @@ internal sealed class MainForm : Form
         switch (e.ProcessFailedKind)
         {
             case CoreWebView2ProcessFailedKind.BrowserProcessExited:
+                _browserGone = true;
                 MessageBox.Show(this, Strings.Crashed, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error,
                     MessageBoxDefaultButton.Button1, Strings.BoxOptions);
                 Close();
@@ -806,6 +925,12 @@ internal sealed class MainForm : Form
             }
         }
         base.WndProc(ref m);
+        if (m.Msg == Native.WM_DISPLAYCHANGE)
+        {
+            CheckGraphicsCards();
+            _displayTimer.Stop();
+            _displayTimer.Start();
+        }
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -852,6 +977,9 @@ internal sealed class MainForm : Form
     {
         _saveTimer.Stop();
         _updateTimer.Stop();
+        _displayTimer.Stop();
+        if (!_browserGone) // that may have been 4K HDR starting
+            StartingMark.Clear();
         var bounds = _isFullscreen ? _restoreBounds : WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         var state = _isFullscreen ? _restoreState : WindowState;
         _settings.Bounds = [bounds.X, bounds.Y, bounds.Width, bounds.Height];

@@ -22,7 +22,8 @@
 
     const SAVED = __DPD_SETTINGS__
     const APP_VERSION = __DPD_VERSION__
-    // Window-level settings the host app owns (shown on Disney+'s Settings page): { autoUpdate, browserRestarts }.
+    // What the host app knows: { autoUpdate, browserRestarts, intelGraphics, screenCard, startCard, stopped4k } (see
+    // AppStateJson in MainForm.cs).
     let appState = __DPD_APP__
 
     // ------------------------------------------------------------------ language
@@ -43,7 +44,7 @@
             'position.0': 'Low', 'position.1': 'Middle', 'position.2': 'High',
             text: 'Text', background: 'Background', position: 'Position', reset: 'Reset', bgOpacity: 'Background opacity',
             wide: 'Widescreen fill', on: 'On', off: 'Off',
-            hqFellBackUhd: 'This PC can’t play 4K HDR, so 1080p is used.', hqFellBackFhd: 'This PC can’t play high quality, so Disney+’s default quality is used.',
+            hqFellBackUhd: 'The graphics card or its driver couldn’t play Disney+’s 4K HDR, so 1080p is used.', hqFellBackFhd: 'This PC can’t play high quality, so Disney+’s default quality is used.',
             wideOn: 'Widescreen fill: on ({scale}×)', wideOnLater: 'Widescreen fill: on (applies when a video plays)',
             wideOnNoZoom: 'Widescreen fill: on (no zoom needed for this window)', wideOff: 'Widescreen fill: off',
             settingsName: 'Settings', styleName: 'Subtitle Styling',
@@ -55,8 +56,10 @@
             tipNoHdcp22: '4K HDR needs HDCP 2.2 on the display connection, so 1080p is used. Use a monitor, cable and port that support HDCP 2.2.',
             tipNoHevc: '4K HDR needs hardware HEVC 10-bit decoding, which this PC doesn’t report, so 1080p is used. Update the graphics driver or install “HEVC Video Extensions” from the Microsoft Store.',
             tipHdrOff: 'To see 4K in HDR, turn on HDR in Windows: Settings → System → Display → Use HDR.',
-            tipOutput: 'The graphics card failed Disney+’s output protection, so 720p is used. This is a known NVIDIA RTX 50-series driver issue. If your CPU has integrated graphics, connect the monitor to the motherboard’s video output.',
-            tipUhdCrash: 'Starting 4K HDR made the graphics driver crash, so 1080p is used. This has been seen with NVIDIA RTX 50-series cards. If your CPU has integrated graphics, connect the monitor to the motherboard’s video output.',
+            tipOutput: 'The graphics card failed Disney+’s output protection, so 720p is used.',
+            tipUhdCrash: 'Starting 4K HDR made the graphics driver crash or the PC stop responding, so 1080p is used.',
+            tipUseIgpu: 'If your CPU has Intel integrated graphics, connect the monitor to the motherboard’s video output.',
+            tipIgpuHere: 'This PC also has Intel graphics. To use it, connect the monitor to the motherboard’s video output; on a laptop, set the graphics mode to hybrid.',
         },
         'zh-Hant': {
             'size.0': '超小', 'size.1': '小', 'size.2': '中', 'size.3': '大', 'size.4': '超大',
@@ -67,7 +70,7 @@
             'position.0': '低', 'position.1': '中', 'position.2': '高',
             text: '文字', background: '背景', position: '位置', reset: '重置', bgOpacity: '背景不透明度',
             wide: '寬螢幕填滿', on: '開啟', off: '關閉',
-            hqFellBackUhd: '這台電腦無法播放 4K HDR，已改用 1080p。', hqFellBackFhd: '這台電腦無法播放高畫質，已改用 Disney+ 預設畫質。',
+            hqFellBackUhd: '顯示卡或驅動程式無法播放 Disney+ 的 4K HDR，已改用 1080p。', hqFellBackFhd: '這台電腦無法播放高畫質，已改用 Disney+ 預設畫質。',
             wideOn: '寬螢幕填滿：開啟（放大 {scale}×）', wideOnLater: '寬螢幕填滿：開啟（播放影片時自動套用）',
             wideOnNoZoom: '寬螢幕填滿：開啟（目前視窗比例不需放大）', wideOff: '寬螢幕填滿：關閉',
             settingsName: '設定', styleName: '字幕樣式',
@@ -79,8 +82,10 @@
             tipNoHdcp22: '4K HDR 需要畫面輸出支援 HDCP 2.2，目前改用 1080p。請使用支援 HDCP 2.2 的螢幕、線材和輸出埠。',
             tipNoHevc: '4K HDR 需要硬體 HEVC 10-bit 解碼，這台電腦沒有回報支援，目前改用 1080p。請更新顯示卡驅動程式，或從 Microsoft Store 安裝「HEVC 視訊延伸模組」。',
             tipHdrOff: '要看到 4K 的 HDR 效果，請在 Windows 開啟 HDR：設定 → 系統 → 顯示器 → 使用 HDR。',
-            tipOutput: '顯示卡沒有通過 Disney+ 的輸出保護，目前以 720p 播放。這是 NVIDIA RTX 50 系列驅動程式的已知問題。如果 CPU 有內建顯示晶片，請把螢幕改接到主機板的影像輸出。',
-            tipUhdCrash: '開始播放 4K HDR 時顯示卡驅動程式當機，已改用 1080p。NVIDIA RTX 50 系列顯示卡曾發生這個問題。如果 CPU 有內建顯示晶片，請把螢幕改接到主機板的影像輸出。',
+            tipOutput: '顯示卡沒有通過 Disney+ 的輸出保護，目前以 720p 播放。',
+            tipUhdCrash: '開始播放 4K HDR 時，顯示卡驅動程式當機或電腦停止回應，已改用 1080p。',
+            tipUseIgpu: '如果 CPU 有 Intel 內建顯示晶片，請把螢幕改接到主機板的影像輸出。',
+            tipIgpuHere: '這台電腦也有 Intel 內建顯示晶片。要改用它，請把螢幕接到主機板的影像輸出；筆電請把顯示卡模式改成混合模式。',
         },
         'zh-Hans': {
             'size.0': '超小', 'size.1': '小', 'size.2': '中', 'size.3': '大', 'size.4': '超大',
@@ -91,7 +96,7 @@
             'position.0': '低', 'position.1': '中', 'position.2': '高',
             text: '文字', background: '背景', position: '位置', reset: '重置', bgOpacity: '背景不透明度',
             wide: '宽屏填充', on: '开启', off: '关闭',
-            hqFellBackUhd: '这台电脑无法播放 4K HDR，已改用 1080p。', hqFellBackFhd: '这台电脑无法播放高画质，已改用 Disney+ 默认画质。',
+            hqFellBackUhd: '显卡或驱动程序无法播放 Disney+ 的 4K HDR，已改用 1080p。', hqFellBackFhd: '这台电脑无法播放高画质，已改用 Disney+ 默认画质。',
             wideOn: '宽屏填充：开启（放大 {scale}×）', wideOnLater: '宽屏填充：开启（播放视频时自动应用）',
             wideOnNoZoom: '宽屏填充：开启（当前窗口比例无需放大）', wideOff: '宽屏填充：关闭',
             settingsName: '设置', styleName: '字幕样式',
@@ -103,8 +108,10 @@
             tipNoHdcp22: '4K HDR 需要画面输出支持 HDCP 2.2，目前改用 1080p。请使用支持 HDCP 2.2 的显示器、线材和接口。',
             tipNoHevc: '4K HDR 需要硬件 HEVC 10-bit 解码，这台电脑没有报告支持，目前改用 1080p。请更新显卡驱动程序，或从 Microsoft Store 安装“HEVC 视频扩展”。',
             tipHdrOff: '要看到 4K 的 HDR 效果，请在 Windows 中开启 HDR：设置 → 系统 → 屏幕 → 使用 HDR。',
-            tipOutput: '显卡没有通过 Disney+ 的输出保护，目前以 720p 播放。这是 NVIDIA RTX 50 系列驱动程序的已知问题。如果 CPU 有集成显卡，请把显示器改接到主板的视频输出。',
-            tipUhdCrash: '开始播放 4K HDR 时显卡驱动程序崩溃，已改用 1080p。NVIDIA RTX 50 系列显卡曾出现这个问题。如果 CPU 有集成显卡，请把显示器改接到主板的视频输出。',
+            tipOutput: '显卡没有通过 Disney+ 的输出保护，目前以 720p 播放。',
+            tipUhdCrash: '开始播放 4K HDR 时，显卡驱动程序崩溃或电脑停止响应，已改用 1080p。',
+            tipUseIgpu: '如果 CPU 有 Intel 集成显卡，请把显示器改接到主板的视频输出。',
+            tipIgpuHere: '这台电脑也有 Intel 集成显卡。要改用它，请把显示器接到主板的视频输出；笔记本电脑请把显卡模式改成混合模式。',
         },
         ja: {
             'size.0': '極小', 'size.1': '小', 'size.2': '中', 'size.3': '大', 'size.4': '特大',
@@ -115,7 +122,7 @@
             'position.0': '低', 'position.1': '中', 'position.2': '高',
             text: '文字', background: '背景', position: '位置', reset: 'リセット', bgOpacity: '背景の不透明度',
             wide: 'ワイド表示', on: 'オン', off: 'オフ',
-            hqFellBackUhd: 'この PC では 4K HDR を再生できないため、1080p に切り替えました。', hqFellBackFhd: 'この PC では高画質を再生できないため、Disney+ の標準の画質に切り替えました。',
+            hqFellBackUhd: 'グラフィックス カードまたはドライバーが Disney+ の 4K HDR を再生できなかったため、1080p に切り替えました。', hqFellBackFhd: 'この PC では高画質を再生できないため、Disney+ の標準の画質に切り替えました。',
             wideOn: 'ワイド表示：オン（{scale}× に拡大）', wideOnLater: 'ワイド表示：オン（再生時に適用）',
             wideOnNoZoom: 'ワイド表示：オン（このウィンドウでは拡大不要）', wideOff: 'ワイド表示：オフ',
             settingsName: '設定', styleName: '字幕のスタイル',
@@ -127,8 +134,10 @@
             tipNoHdcp22: '4K HDR には画面出力の HDCP 2.2 が必要なため、1080p で再生しています。HDCP 2.2 対応のモニター、ケーブル、端子を使用してください。',
             tipNoHevc: '4K HDR にはハードウェアによる HEVC 10 ビットのデコードが必要ですが、この PC は対応を報告していないため、1080p で再生しています。グラフィックス ドライバーを更新するか、Microsoft Store から「HEVC ビデオ拡張機能」をインストールしてください。',
             tipHdrOff: '4K を HDR で見るには、Windows の HDR をオンにしてください：設定 → システム → ディスプレイ → HDR を使用する。',
-            tipOutput: 'グラフィックス カードが Disney+ の出力保護を通過できなかったため、720p で再生しています。NVIDIA RTX 50 シリーズのドライバーの既知の問題です。CPU に内蔵グラフィックスがある場合は、モニターをマザーボードの映像出力に接続してください。',
-            tipUhdCrash: '4K HDR の再生を始めたときにグラフィックス ドライバーがクラッシュしたため、1080p に切り替えました。NVIDIA RTX 50 シリーズで起きている問題です。CPU に内蔵グラフィックスがある場合は、モニターをマザーボードの映像出力に接続してください。',
+            tipOutput: 'グラフィックス カードが Disney+ の出力保護を通過できなかったため、720p で再生しています。',
+            tipUhdCrash: '4K HDR の再生を始めたときにグラフィックス ドライバーがクラッシュしたか、PC が応答しなくなったため、1080p に切り替えました。',
+            tipUseIgpu: 'CPU に Intel の内蔵グラフィックスがある場合は、モニターをマザーボードの映像出力に接続してください。',
+            tipIgpuHere: 'この PC には Intel の内蔵グラフィックスもあります。使用するには、モニターをマザーボードの映像出力に接続してください。ノート PC では、グラフィックス モードをハイブリッドに切り替えてください。',
         },
         ko: {
             ...LATIN_SIZES,
@@ -139,7 +148,7 @@
             'position.0': '낮게', 'position.1': '중간', 'position.2': '높게',
             text: '텍스트', background: '배경', position: '위치', reset: '초기화', bgOpacity: '배경 불투명도',
             wide: '와이드 화면 채우기', on: '켜짐', off: '꺼짐',
-            hqFellBackUhd: '이 PC에서는 4K HDR을 재생할 수 없어 1080p로 전환했습니다.', hqFellBackFhd: '이 PC에서는 고화질을 재생할 수 없어 Disney+ 기본 화질로 전환했습니다.',
+            hqFellBackUhd: '그래픽 카드 또는 드라이버가 Disney+의 4K HDR을 재생하지 못해 1080p로 전환했습니다.', hqFellBackFhd: '이 PC에서는 고화질을 재생할 수 없어 Disney+ 기본 화질로 전환했습니다.',
             wideOn: '와이드 화면 채우기: 켜짐 ({scale}×)', wideOnLater: '와이드 화면 채우기: 켜짐 (재생 시 적용)',
             wideOnNoZoom: '와이드 화면 채우기: 켜짐 (현재 창은 확대 불필요)', wideOff: '와이드 화면 채우기: 꺼짐',
             settingsName: '설정', styleName: '자막 스타일',
@@ -151,8 +160,10 @@
             tipNoHdcp22: '4K HDR에는 디스플레이 연결의 HDCP 2.2가 필요해 1080p로 재생합니다. HDCP 2.2를 지원하는 모니터, 케이블, 포트를 사용하세요.',
             tipNoHevc: '4K HDR에는 하드웨어 HEVC 10비트 디코딩이 필요한데 이 PC에서 지원이 확인되지 않아 1080p로 재생합니다. 그래픽 드라이버를 업데이트하거나 Microsoft Store에서 "HEVC 비디오 확장"을 설치하세요.',
             tipHdrOff: '4K를 HDR로 보려면 Windows에서 HDR을 켜세요: 설정 → 시스템 → 디스플레이 → HDR 사용.',
-            tipOutput: '그래픽 카드가 Disney+의 출력 보호를 통과하지 못해 720p로 재생합니다. NVIDIA RTX 50 시리즈 드라이버의 알려진 문제입니다. CPU에 내장 그래픽이 있다면 모니터를 메인보드의 영상 출력에 연결하세요.',
-            tipUhdCrash: '4K HDR 재생을 시작할 때 그래픽 드라이버가 중단되어 1080p로 전환했습니다. NVIDIA RTX 50 시리즈에서 발생한 문제입니다. CPU에 내장 그래픽이 있다면 모니터를 메인보드의 영상 출력에 연결하세요.',
+            tipOutput: '그래픽 카드가 Disney+의 출력 보호를 통과하지 못해 720p로 재생합니다.',
+            tipUhdCrash: '4K HDR 재생을 시작할 때 그래픽 드라이버가 중단되었거나 PC가 응답하지 않아 1080p로 전환했습니다.',
+            tipUseIgpu: 'CPU에 Intel 내장 그래픽이 있다면 모니터를 메인보드의 영상 출력에 연결하세요.',
+            tipIgpuHere: '이 PC에는 Intel 내장 그래픽도 있습니다. 사용하려면 모니터를 메인보드의 영상 출력에 연결하세요. 노트북에서는 그래픽 모드를 하이브리드로 바꾸세요.',
         },
         es: {
             ...LATIN_SIZES,
@@ -163,7 +174,7 @@
             'position.0': 'Bajo', 'position.1': 'Medio', 'position.2': 'Alto',
             text: 'Texto', background: 'Fondo', position: 'Posición', reset: 'Restablecer', bgOpacity: 'Opacidad del fondo',
             wide: 'Pantalla ancha', on: 'Activado', off: 'Desactivado',
-            hqFellBackUhd: 'Este PC no puede reproducir 4K HDR; se usa 1080p.', hqFellBackFhd: 'Este PC no puede reproducir alta calidad; se usa la calidad predeterminada de Disney+.',
+            hqFellBackUhd: 'La tarjeta gráfica o su controlador no pudo reproducir el 4K HDR de Disney+; se usa 1080p.', hqFellBackFhd: 'Este PC no puede reproducir alta calidad; se usa la calidad predeterminada de Disney+.',
             wideOn: 'Pantalla ancha: activada ({scale}×)', wideOnLater: 'Pantalla ancha: activada (se aplica al reproducir)',
             wideOnNoZoom: 'Pantalla ancha: activada (esta ventana no necesita zoom)', wideOff: 'Pantalla ancha: desactivada',
             settingsName: 'Configuración', styleName: 'Estilo de los subtítulos',
@@ -175,8 +186,10 @@
             tipNoHdcp22: '4K HDR requiere HDCP 2.2 en la conexión de la pantalla, así que se usa 1080p. Usa un monitor, un cable y un puerto compatibles con HDCP 2.2.',
             tipNoHevc: '4K HDR requiere decodificación HEVC de 10 bits por hardware y este PC no la indica, así que se usa 1080p. Actualiza el controlador gráfico o instala «Extensiones de vídeo HEVC» desde Microsoft Store.',
             tipHdrOff: 'Para ver 4K en HDR, activa HDR en Windows: Configuración → Sistema → Pantalla → Usar HDR.',
-            tipOutput: 'La tarjeta gráfica no superó la protección de salida de Disney+, así que se reproduce a 720p. Es un problema conocido de los controladores de NVIDIA RTX serie 50. Si tu CPU tiene gráficos integrados, conecta el monitor a la salida de vídeo de la placa base.',
-            tipUhdCrash: 'Al iniciar 4K HDR, el controlador gráfico falló, así que se reproduce a 1080p. Se ha visto con tarjetas NVIDIA RTX serie 50. Si tu CPU tiene gráficos integrados, conecta el monitor a la salida de vídeo de la placa base.',
+            tipOutput: 'La tarjeta gráfica no superó la protección de salida de Disney+, así que se reproduce a 720p.',
+            tipUhdCrash: 'Al iniciar 4K HDR, el controlador gráfico falló o el PC dejó de responder, así que se reproduce a 1080p.',
+            tipUseIgpu: 'Si tu CPU tiene gráficos integrados Intel, conecta el monitor a la salida de vídeo de la placa base.',
+            tipIgpuHere: 'Este PC también tiene gráficos Intel. Para usarlos, conecta el monitor a la salida de vídeo de la placa base; en un portátil, pon el modo de gráficos en híbrido.',
         },
         fr: {
             ...LATIN_SIZES,
@@ -187,7 +200,7 @@
             'position.0': 'Bas', 'position.1': 'Moyen', 'position.2': 'Haut',
             text: 'Texte', background: 'Arrière-plan', position: 'Position', reset: 'Réinitialiser', bgOpacity: 'Opacité de l’arrière-plan',
             wide: 'Remplissage grand écran', on: 'Activé', off: 'Désactivé',
-            hqFellBackUhd: 'Ce PC ne peut pas lire la 4K HDR ; la 1080p est utilisée.', hqFellBackFhd: 'Ce PC ne peut pas lire la haute qualité ; la qualité par défaut de Disney+ est utilisée.',
+            hqFellBackUhd: 'La carte graphique ou son pilote n’a pas pu lire la 4K HDR de Disney+ ; la 1080p est utilisée.', hqFellBackFhd: 'Ce PC ne peut pas lire la haute qualité ; la qualité par défaut de Disney+ est utilisée.',
             wideOn: 'Remplissage grand écran : activé ({scale}×)', wideOnLater: 'Remplissage grand écran : activé (appliqué à la lecture)',
             wideOnNoZoom: 'Remplissage grand écran : activé (aucun zoom nécessaire)', wideOff: 'Remplissage grand écran : désactivé',
             settingsName: 'Paramètres', styleName: 'Style des sous-titres',
@@ -199,8 +212,10 @@
             tipNoHdcp22: 'La 4K HDR exige le HDCP 2.2 sur la connexion de l’écran ; la 1080p est utilisée. Utilisez un écran, un câble et un port compatibles HDCP 2.2.',
             tipNoHevc: 'La 4K HDR exige un décodage HEVC 10 bits matériel que ce PC ne signale pas ; la 1080p est utilisée. Mettez à jour le pilote graphique ou installez « Extensions vidéo HEVC » depuis le Microsoft Store.',
             tipHdrOff: 'Pour voir la 4K en HDR, activez le HDR dans Windows : Paramètres → Système → Écran → Utiliser HDR.',
-            tipOutput: 'La carte graphique n’a pas passé la protection de sortie de Disney+ : la lecture se fait en 720p. C’est un problème connu des pilotes NVIDIA RTX série 50. Si votre processeur a une puce graphique intégrée, branchez l’écran sur la sortie vidéo de la carte mère.',
-            tipUhdCrash: 'Le pilote graphique a planté au démarrage de la 4K HDR : la lecture se fait en 1080p. Cela a été observé avec des cartes NVIDIA RTX série 50. Si votre processeur a une puce graphique intégrée, branchez l’écran sur la sortie vidéo de la carte mère.',
+            tipOutput: 'La carte graphique n’a pas passé la protection de sortie de Disney+ : la lecture se fait en 720p.',
+            tipUhdCrash: 'Au démarrage de la 4K HDR, le pilote graphique a planté ou le PC a cessé de répondre : la lecture se fait en 1080p.',
+            tipUseIgpu: 'Si votre processeur a une puce graphique Intel intégrée, branchez l’écran sur la sortie vidéo de la carte mère.',
+            tipIgpuHere: 'Ce PC a aussi une puce graphique Intel. Pour l’utiliser, branchez l’écran sur la sortie vidéo de la carte mère ; sur un portable, passez le mode graphique en hybride.',
         },
         de: {
             ...LATIN_SIZES,
@@ -211,7 +226,7 @@
             'position.0': 'Tief', 'position.1': 'Mittel', 'position.2': 'Hoch',
             text: 'Text', background: 'Hintergrund', position: 'Position', reset: 'Zurücksetzen', bgOpacity: 'Hintergrund-Deckkraft',
             wide: 'Breitbild füllen', on: 'Ein', off: 'Aus',
-            hqFellBackUhd: 'Dieser PC kann kein 4K HDR abspielen; es wird 1080p verwendet.', hqFellBackFhd: 'Dieser PC kann keine hohe Qualität abspielen; es wird die Standardqualität von Disney+ verwendet.',
+            hqFellBackUhd: 'Die Grafikkarte oder ihr Treiber konnte das 4K HDR von Disney+ nicht abspielen; es wird 1080p verwendet.', hqFellBackFhd: 'Dieser PC kann keine hohe Qualität abspielen; es wird die Standardqualität von Disney+ verwendet.',
             wideOn: 'Breitbild füllen: ein ({scale}×)', wideOnLater: 'Breitbild füllen: ein (gilt bei Wiedergabe)',
             wideOnNoZoom: 'Breitbild füllen: ein (für dieses Fenster nicht nötig)', wideOff: 'Breitbild füllen: aus',
             settingsName: 'Einstellungen', styleName: 'Untertitel-Stil',
@@ -223,8 +238,10 @@
             tipNoHdcp22: '4K HDR braucht HDCP 2.2 auf der Bildschirmverbindung, daher wird 1080p verwendet. Verwende Monitor, Kabel und Anschluss mit HDCP 2.2.',
             tipNoHevc: '4K HDR braucht HEVC-10-Bit-Hardwaredecodierung, die dieser PC nicht meldet, daher wird 1080p verwendet. Aktualisiere den Grafiktreiber oder installiere „HEVC-Videoerweiterungen“ aus dem Microsoft Store.',
             tipHdrOff: 'Um 4K in HDR zu sehen, aktiviere HDR in Windows: Einstellungen → System → Bildschirm → HDR verwenden.',
-            tipOutput: 'Die Grafikkarte hat den Ausgabeschutz von Disney+ nicht bestanden, daher wird 720p abgespielt. Das ist ein bekanntes Problem der Treiber für NVIDIA RTX 50. Hat dein Prozessor eine integrierte Grafik, schließe den Monitor an den Videoausgang des Mainboards an.',
-            tipUhdCrash: 'Beim Start von 4K HDR ist der Grafiktreiber abgestürzt, daher wird 1080p abgespielt. Das wurde bei Karten der NVIDIA RTX 50 beobachtet. Hat dein Prozessor eine integrierte Grafik, schließe den Monitor an den Videoausgang des Mainboards an.',
+            tipOutput: 'Die Grafikkarte hat den Ausgabeschutz von Disney+ nicht bestanden, daher wird 720p abgespielt.',
+            tipUhdCrash: 'Beim Start von 4K HDR ist der Grafiktreiber abgestürzt oder der PC hat nicht mehr reagiert, daher wird 1080p abgespielt.',
+            tipUseIgpu: 'Hat dein Prozessor eine integrierte Intel-Grafik, schließe den Monitor an den Videoausgang des Mainboards an.',
+            tipIgpuHere: 'Dieser PC hat auch eine Intel-Grafik. Um sie zu nutzen, schließe den Monitor an den Videoausgang des Mainboards an; stelle bei einem Laptop den Grafikmodus auf Hybrid.',
         },
         it: {
             ...LATIN_SIZES,
@@ -235,7 +252,7 @@
             'position.0': 'Basso', 'position.1': 'Medio', 'position.2': 'Alto',
             text: 'Testo', background: 'Sfondo', position: 'Posizione', reset: 'Reimposta', bgOpacity: 'Opacità dello sfondo',
             wide: 'Riempimento widescreen', on: 'Attivo', off: 'Disattivato',
-            hqFellBackUhd: 'Questo PC non può riprodurre il 4K HDR: viene usato il 1080p.', hqFellBackFhd: 'Questo PC non può riprodurre l’alta qualità: viene usata la qualità predefinita di Disney+.',
+            hqFellBackUhd: 'La scheda grafica o il suo driver non è riuscito a riprodurre il 4K HDR di Disney+: viene usato il 1080p.', hqFellBackFhd: 'Questo PC non può riprodurre l’alta qualità: viene usata la qualità predefinita di Disney+.',
             wideOn: 'Riempimento widescreen: attivo ({scale}×)', wideOnLater: 'Riempimento widescreen: attivo (si applica durante la riproduzione)',
             wideOnNoZoom: 'Riempimento widescreen: attivo (questa finestra non richiede zoom)', wideOff: 'Riempimento widescreen: disattivato',
             settingsName: 'Impostazioni', styleName: 'Stile sottotitoli',
@@ -247,8 +264,10 @@
             tipNoHdcp22: 'Il 4K HDR richiede l’HDCP 2.2 sulla connessione dello schermo, quindi viene usato il 1080p. Usa monitor, cavo e porta compatibili con HDCP 2.2.',
             tipNoHevc: 'Il 4K HDR richiede la decodifica hardware HEVC a 10 bit, che questo PC non segnala, quindi viene usato il 1080p. Aggiorna il driver grafico o installa “Estensioni video HEVC” dal Microsoft Store.',
             tipHdrOff: 'Per vedere il 4K in HDR, attiva l’HDR in Windows: Impostazioni → Sistema → Schermo → Usa HDR.',
-            tipOutput: 'La scheda grafica non ha superato la protezione dell’uscita di Disney+, quindi la riproduzione è a 720p. È un problema noto dei driver NVIDIA RTX serie 50. Se il processore ha la grafica integrata, collega il monitor all’uscita video della scheda madre.',
-            tipUhdCrash: 'All’avvio del 4K HDR il driver grafico si è bloccato, quindi la riproduzione è a 1080p. È stato osservato con schede NVIDIA RTX serie 50. Se il processore ha la grafica integrata, collega il monitor all’uscita video della scheda madre.',
+            tipOutput: 'La scheda grafica non ha superato la protezione dell’uscita di Disney+, quindi la riproduzione è a 720p.',
+            tipUhdCrash: 'All’avvio del 4K HDR il driver grafico si è bloccato o il PC ha smesso di rispondere, quindi la riproduzione è a 1080p.',
+            tipUseIgpu: 'Se il processore ha la grafica integrata Intel, collega il monitor all’uscita video della scheda madre.',
+            tipIgpuHere: 'Questo PC ha anche la grafica Intel. Per usarla, collega il monitor all’uscita video della scheda madre; su un portatile, imposta la modalità grafica ibrida.',
         },
         'pt-BR': {
             ...LATIN_SIZES,
@@ -259,7 +278,7 @@
             'position.0': 'Baixo', 'position.1': 'Médio', 'position.2': 'Alto',
             text: 'Texto', background: 'Fundo', position: 'Posição', reset: 'Redefinir', bgOpacity: 'Opacidade do fundo',
             wide: 'Preenchimento widescreen', on: 'Ativado', off: 'Desativado',
-            hqFellBackUhd: 'Este PC não consegue reproduzir 4K HDR; será usado 1080p.', hqFellBackFhd: 'Este PC não consegue reproduzir alta qualidade; será usada a qualidade padrão do Disney+.',
+            hqFellBackUhd: 'A placa de vídeo ou o driver não conseguiu reproduzir o 4K HDR do Disney+; será usado 1080p.', hqFellBackFhd: 'Este PC não consegue reproduzir alta qualidade; será usada a qualidade padrão do Disney+.',
             wideOn: 'Preenchimento widescreen: ativado ({scale}×)', wideOnLater: 'Preenchimento widescreen: ativado (aplicado ao reproduzir)',
             wideOnNoZoom: 'Preenchimento widescreen: ativado (esta janela não precisa de zoom)', wideOff: 'Preenchimento widescreen: desativado',
             settingsName: 'Configurações', styleName: 'Estilo das legendas',
@@ -271,8 +290,10 @@
             tipNoHdcp22: '4K HDR exige HDCP 2.2 na conexão da tela, então é usado 1080p. Use monitor, cabo e porta compatíveis com HDCP 2.2.',
             tipNoHevc: '4K HDR exige decodificação HEVC de 10 bits por hardware, que este PC não informa, então é usado 1080p. Atualize o driver de vídeo ou instale "Extensões de Vídeo HEVC" na Microsoft Store.',
             tipHdrOff: 'Para ver 4K em HDR, ative o HDR no Windows: Configurações → Sistema → Tela → Usar HDR.',
-            tipOutput: 'A placa de vídeo não passou na proteção de saída do Disney+, então a reprodução é em 720p. É um problema conhecido dos drivers da NVIDIA RTX série 50. Se o processador tiver vídeo integrado, conecte o monitor à saída de vídeo da placa-mãe.',
-            tipUhdCrash: 'O driver de vídeo travou ao iniciar o 4K HDR, então a reprodução é em 1080p. Isso já foi visto em placas NVIDIA RTX série 50. Se o processador tiver vídeo integrado, conecte o monitor à saída de vídeo da placa-mãe.',
+            tipOutput: 'A placa de vídeo não passou na proteção de saída do Disney+, então a reprodução é em 720p.',
+            tipUhdCrash: 'Ao iniciar o 4K HDR, o driver de vídeo travou ou o PC parou de responder, então a reprodução é em 1080p.',
+            tipUseIgpu: 'Se o processador tiver vídeo integrado Intel, conecte o monitor à saída de vídeo da placa-mãe.',
+            tipIgpuHere: 'Este PC também tem vídeo integrado Intel. Para usá-lo, conecte o monitor à saída de vídeo da placa-mãe; em um notebook, mude o modo gráfico para híbrido.',
         },
         'pt-PT': {
             ...LATIN_SIZES,
@@ -283,7 +304,7 @@
             'position.0': 'Baixo', 'position.1': 'Médio', 'position.2': 'Alto',
             text: 'Texto', background: 'Fundo', position: 'Posição', reset: 'Repor', bgOpacity: 'Opacidade do fundo',
             wide: 'Preenchimento de ecrã panorâmico', on: 'Ativado', off: 'Desativado',
-            hqFellBackUhd: 'Este PC não consegue reproduzir 4K HDR; é utilizado 1080p.', hqFellBackFhd: 'Este PC não consegue reproduzir alta qualidade; é utilizada a qualidade predefinida do Disney+.',
+            hqFellBackUhd: 'A placa gráfica ou o seu controlador não conseguiu reproduzir o 4K HDR do Disney+; é utilizado 1080p.', hqFellBackFhd: 'Este PC não consegue reproduzir alta qualidade; é utilizada a qualidade predefinida do Disney+.',
             wideOn: 'Preenchimento de ecrã panorâmico: ativado ({scale}×)', wideOnLater: 'Preenchimento de ecrã panorâmico: ativado (aplicado na reprodução)',
             wideOnNoZoom: 'Preenchimento de ecrã panorâmico: ativado (esta janela não precisa de zoom)', wideOff: 'Preenchimento de ecrã panorâmico: desativado',
             settingsName: 'Definições', styleName: 'Estilo das legendas',
@@ -295,8 +316,10 @@
             tipNoHdcp22: 'O 4K HDR exige HDCP 2.2 na ligação do ecrã, por isso é utilizado 1080p. Utilize um monitor, um cabo e uma porta compatíveis com HDCP 2.2.',
             tipNoHevc: 'O 4K HDR exige descodificação HEVC de 10 bits por hardware, que este PC não indica, por isso é utilizado 1080p. Atualize o controlador gráfico ou instale "Extensões de Vídeo HEVC" a partir da Microsoft Store.',
             tipHdrOff: 'Para ver 4K em HDR, ative o HDR no Windows: Definições → Sistema → Ecrã → Utilizar HDR.',
-            tipOutput: 'A placa gráfica não passou na proteção de saída do Disney+, por isso a reprodução é em 720p. É um problema conhecido dos controladores NVIDIA RTX da série 50. Se o processador tiver gráficos integrados, ligue o monitor à saída de vídeo da motherboard.',
-            tipUhdCrash: 'O controlador gráfico falhou ao iniciar o 4K HDR, por isso a reprodução é em 1080p. Isto já foi observado em placas NVIDIA RTX da série 50. Se o processador tiver gráficos integrados, ligue o monitor à saída de vídeo da motherboard.',
+            tipOutput: 'A placa gráfica não passou na proteção de saída do Disney+, por isso a reprodução é em 720p.',
+            tipUhdCrash: 'Ao iniciar o 4K HDR, o controlador gráfico falhou ou o PC deixou de responder, por isso a reprodução é em 1080p.',
+            tipUseIgpu: 'Se o processador tiver gráficos integrados Intel, ligue o monitor à saída de vídeo da motherboard.',
+            tipIgpuHere: 'Este PC também tem gráficos Intel. Para os utilizar, ligue o monitor à saída de vídeo da motherboard; num portátil, mude o modo gráfico para híbrido.',
         },
         nl: {
             ...LATIN_SIZES,
@@ -307,7 +330,7 @@
             'position.0': 'Laag', 'position.1': 'Midden', 'position.2': 'Hoog',
             text: 'Tekst', background: 'Achtergrond', position: 'Positie', reset: 'Resetten', bgOpacity: 'Dekking achtergrond',
             wide: 'Breedbeeld vullen', on: 'Aan', off: 'Uit',
-            hqFellBackUhd: 'Deze pc kan geen 4K HDR afspelen; 1080p wordt gebruikt.', hqFellBackFhd: 'Deze pc kan geen hoge kwaliteit afspelen; de standaardkwaliteit van Disney+ wordt gebruikt.',
+            hqFellBackUhd: 'De grafische kaart of het stuurprogramma kon de 4K HDR van Disney+ niet afspelen; 1080p wordt gebruikt.', hqFellBackFhd: 'Deze pc kan geen hoge kwaliteit afspelen; de standaardkwaliteit van Disney+ wordt gebruikt.',
             wideOn: 'Breedbeeld vullen: aan ({scale}×)', wideOnLater: 'Breedbeeld vullen: aan (wordt toegepast bij afspelen)',
             wideOnNoZoom: 'Breedbeeld vullen: aan (dit venster hoeft niet te zoomen)', wideOff: 'Breedbeeld vullen: uit',
             settingsName: 'Instellingen', styleName: 'Styling ondertiteling',
@@ -319,8 +342,10 @@
             tipNoHdcp22: '4K HDR vereist HDCP 2.2 op de beeldschermverbinding, dus 1080p wordt gebruikt. Gebruik een monitor, kabel en poort met HDCP 2.2.',
             tipNoHevc: '4K HDR vereist hardwarematige HEVC-decodering in 10 bit, die deze pc niet meldt, dus 1080p wordt gebruikt. Werk het grafische stuurprogramma bij of installeer "HEVC-video-uitbreidingen" uit de Microsoft Store.',
             tipHdrOff: 'Zet HDR aan in Windows om 4K in HDR te zien: Instellingen → Systeem → Beeldscherm → HDR gebruiken.',
-            tipOutput: 'De grafische kaart kwam niet door de uitvoerbeveiliging van Disney+, dus er wordt in 720p afgespeeld. Dit is een bekend probleem met stuurprogramma’s voor de NVIDIA RTX 50-serie. Heeft je processor geïntegreerde graphics, sluit de monitor dan aan op de video-uitgang van het moederbord.',
-            tipUhdCrash: 'Het grafische stuurprogramma crashte bij het starten van 4K HDR, dus er wordt in 1080p afgespeeld. Dit is gezien bij kaarten uit de NVIDIA RTX 50-serie. Heeft je processor geïntegreerde graphics, sluit de monitor dan aan op de video-uitgang van het moederbord.',
+            tipOutput: 'De grafische kaart kwam niet door de uitvoerbeveiliging van Disney+, dus er wordt in 720p afgespeeld.',
+            tipUhdCrash: 'Bij het starten van 4K HDR crashte het grafische stuurprogramma of reageerde de pc niet meer, dus er wordt in 1080p afgespeeld.',
+            tipUseIgpu: 'Heeft je processor geïntegreerde Intel-graphics, sluit de monitor dan aan op de video-uitgang van het moederbord.',
+            tipIgpuHere: 'Deze pc heeft ook Intel-graphics. Sluit de monitor aan op de video-uitgang van het moederbord om die te gebruiken; zet op een laptop de grafische modus op hybride.',
         },
         pl: {
             ...LATIN_SIZES,
@@ -331,7 +356,7 @@
             'position.0': 'Nisko', 'position.1': 'Środek', 'position.2': 'Wysoko',
             text: 'Tekst', background: 'Tło', position: 'Położenie', reset: 'Resetuj', bgOpacity: 'Krycie tła',
             wide: 'Wypełnienie panoramiczne', on: 'Wł.', off: 'Wył.',
-            hqFellBackUhd: 'Ten komputer nie może odtwarzać 4K HDR; używana jest rozdzielczość 1080p.', hqFellBackFhd: 'Ten komputer nie może odtwarzać wysokiej jakości; używana jest domyślna jakość Disney+.',
+            hqFellBackUhd: 'Karta graficzna lub jej sterownik nie zdołały odtworzyć 4K HDR z Disney+; używana jest rozdzielczość 1080p.', hqFellBackFhd: 'Ten komputer nie może odtwarzać wysokiej jakości; używana jest domyślna jakość Disney+.',
             wideOn: 'Wypełnienie panoramiczne: wł. ({scale}×)', wideOnLater: 'Wypełnienie panoramiczne: wł. (zostanie zastosowane podczas odtwarzania)',
             wideOnNoZoom: 'Wypełnienie panoramiczne: wł. (to okno nie wymaga powiększenia)', wideOff: 'Wypełnienie panoramiczne: wył.',
             settingsName: 'Ustawienia', styleName: 'Styl napisów',
@@ -343,8 +368,10 @@
             tipNoHdcp22: '4K HDR wymaga HDCP 2.2 na połączeniu z ekranem, więc używana jest rozdzielczość 1080p. Użyj monitora, kabla i portu obsługujących HDCP 2.2.',
             tipNoHevc: '4K HDR wymaga sprzętowego dekodowania HEVC 10-bit, którego ten komputer nie zgłasza, więc używana jest rozdzielczość 1080p. Zaktualizuj sterownik grafiki lub zainstaluj „Rozszerzenia wideo HEVC” ze sklepu Microsoft Store.',
             tipHdrOff: 'Aby oglądać 4K w HDR, włącz HDR w systemie Windows: Ustawienia → System → Ekran → Użyj HDR.',
-            tipOutput: 'Karta graficzna nie przeszła ochrony wyjścia Disney+, więc odtwarzanie odbywa się w 720p. To znany problem sterowników NVIDIA RTX serii 50. Jeśli procesor ma zintegrowaną grafikę, podłącz monitor do wyjścia wideo płyty głównej.',
-            tipUhdCrash: 'Przy uruchamianiu 4K HDR sterownik grafiki uległ awarii, więc odtwarzanie odbywa się w 1080p. Zaobserwowano to na kartach NVIDIA RTX serii 50. Jeśli procesor ma zintegrowaną grafikę, podłącz monitor do wyjścia wideo płyty głównej.',
+            tipOutput: 'Karta graficzna nie przeszła ochrony wyjścia Disney+, więc odtwarzanie odbywa się w 720p.',
+            tipUhdCrash: 'Przy uruchamianiu 4K HDR sterownik grafiki uległ awarii lub komputer przestał odpowiadać, więc odtwarzanie odbywa się w 1080p.',
+            tipUseIgpu: 'Jeśli procesor ma zintegrowaną grafikę Intel, podłącz monitor do wyjścia wideo płyty głównej.',
+            tipIgpuHere: 'Ten komputer ma też grafikę Intel. Aby jej użyć, podłącz monitor do wyjścia wideo płyty głównej; w laptopie ustaw hybrydowy tryb grafiki.',
         },
         tr: {
             ...LATIN_SIZES,
@@ -355,7 +382,7 @@
             'position.0': 'Alt', 'position.1': 'Orta', 'position.2': 'Üst',
             text: 'Metin', background: 'Arka plan', position: 'Konum', reset: 'Sıfırla', bgOpacity: 'Arka plan opaklığı',
             wide: 'Geniş ekranı doldur', on: 'Açık', off: 'Kapalı',
-            hqFellBackUhd: 'Bu bilgisayar 4K HDR oynatamıyor; 1080p kullanılıyor.', hqFellBackFhd: 'Bu bilgisayar yüksek kaliteyi oynatamıyor; Disney+’ın varsayılan kalitesi kullanılıyor.',
+            hqFellBackUhd: 'Ekran kartı veya sürücüsü Disney+’ın 4K HDR görüntüsünü oynatamadı; 1080p kullanılıyor.', hqFellBackFhd: 'Bu bilgisayar yüksek kaliteyi oynatamıyor; Disney+’ın varsayılan kalitesi kullanılıyor.',
             wideOn: 'Geniş ekranı doldur: açık ({scale}×)', wideOnLater: 'Geniş ekranı doldur: açık (oynatırken uygulanır)',
             wideOnNoZoom: 'Geniş ekranı doldur: açık (bu pencere için yakınlaştırma gerekmiyor)', wideOff: 'Geniş ekranı doldur: kapalı',
             settingsName: 'Ayarlar', styleName: 'Alt Yazı Stili',
@@ -367,8 +394,10 @@
             tipNoHdcp22: '4K HDR için ekran bağlantısında HDCP 2.2 gerekir, bu yüzden 1080p kullanılıyor. HDCP 2.2 destekli monitör, kablo ve bağlantı noktası kullanın.',
             tipNoHevc: '4K HDR için donanımla HEVC 10 bit kod çözme gerekir ve bu bilgisayar bunu bildirmiyor, bu yüzden 1080p kullanılıyor. Grafik sürücüsünü güncelleyin veya Microsoft Store’dan "HEVC Video Uzantıları"nı yükleyin.',
             tipHdrOff: '4K’yı HDR olarak görmek için Windows’ta HDR’yi açın: Ayarlar → Sistem → Ekran → HDR kullan.',
-            tipOutput: 'Ekran kartı Disney+’ın çıkış korumasını geçemedi, bu yüzden 720p oynatılıyor. Bu, NVIDIA RTX 50 serisi sürücülerinin bilinen bir sorunudur. İşlemcinizde dahili grafik varsa monitörü anakartın görüntü çıkışına bağlayın.',
-            tipUhdCrash: '4K HDR başlatılırken ekran kartı sürücüsü çöktü, bu yüzden 1080p oynatılıyor. Bu, NVIDIA RTX 50 serisi kartlarda görüldü. İşlemcinizde dahili grafik varsa monitörü anakartın görüntü çıkışına bağlayın.',
+            tipOutput: 'Ekran kartı Disney+’ın çıkış korumasını geçemedi, bu yüzden 720p oynatılıyor.',
+            tipUhdCrash: '4K HDR başlatılırken ekran kartı sürücüsü çöktü veya bilgisayar yanıt vermeyi kesti, bu yüzden 1080p oynatılıyor.',
+            tipUseIgpu: 'İşlemcinizde Intel dahili grafik varsa monitörü anakartın görüntü çıkışına bağlayın.',
+            tipIgpuHere: 'Bu bilgisayarda Intel grafik de var. Kullanmak için monitörü anakartın görüntü çıkışına bağlayın; dizüstü bilgisayarda grafik modunu hibrit yapın.',
         },
         sv: {
             ...LATIN_SIZES,
@@ -379,7 +408,7 @@
             'position.0': 'Låg', 'position.1': 'Mitten', 'position.2': 'Hög',
             text: 'Text', background: 'Bakgrund', position: 'Position', reset: 'Återställ', bgOpacity: 'Bakgrundens opacitet',
             wide: 'Fyll bredbild', on: 'På', off: 'Av',
-            hqFellBackUhd: 'Den här datorn kan inte spela upp 4K HDR, så 1080p används.', hqFellBackFhd: 'Den här datorn kan inte spela upp hög kvalitet, så Disney+ standardkvalitet används.',
+            hqFellBackUhd: 'Grafikkortet eller dess drivrutin kunde inte spela upp Disney+ i 4K HDR, så 1080p används.', hqFellBackFhd: 'Den här datorn kan inte spela upp hög kvalitet, så Disney+ standardkvalitet används.',
             wideOn: 'Fyll bredbild: på ({scale}×)', wideOnLater: 'Fyll bredbild: på (tillämpas vid uppspelning)',
             wideOnNoZoom: 'Fyll bredbild: på (det här fönstret behöver ingen zoom)', wideOff: 'Fyll bredbild: av',
             settingsName: 'Inställningar', styleName: 'Undertexternas utseende',
@@ -391,8 +420,10 @@
             tipNoHdcp22: '4K HDR kräver HDCP 2.2 på skärmanslutningen, så 1080p används. Använd skärm, kabel och port med stöd för HDCP 2.2.',
             tipNoHevc: '4K HDR kräver hårdvaruavkodning av HEVC i 10 bitar, vilket den här datorn inte rapporterar, så 1080p används. Uppdatera grafikdrivrutinen eller installera ”HEVC-videotillägg” från Microsoft Store.',
             tipHdrOff: 'Slå på HDR i Windows för att se 4K i HDR: Inställningar → System → Bildskärm → Använd HDR.',
-            tipOutput: 'Grafikkortet klarade inte Disney+ utgångsskydd, så 720p spelas upp. Det är ett känt problem med drivrutiner för NVIDIA RTX 50-serien. Om processorn har integrerad grafik ansluter du skärmen till moderkortets videoutgång.',
-            tipUhdCrash: 'Grafikdrivrutinen kraschade när 4K HDR startade, så 1080p spelas upp. Det har setts med kort i NVIDIA RTX 50-serien. Om processorn har integrerad grafik ansluter du skärmen till moderkortets videoutgång.',
+            tipOutput: 'Grafikkortet klarade inte Disney+ utgångsskydd, så 720p spelas upp.',
+            tipUhdCrash: 'När 4K HDR startade kraschade grafikdrivrutinen eller så slutade datorn svara, så 1080p spelas upp.',
+            tipUseIgpu: 'Om processorn har integrerad Intel-grafik ansluter du skärmen till moderkortets videoutgång.',
+            tipIgpuHere: 'Den här datorn har även Intel-grafik. Anslut skärmen till moderkortets videoutgång för att använda den; på en bärbar dator ställer du in grafikläget på hybrid.',
         },
         da: {
             ...LATIN_SIZES,
@@ -403,7 +434,7 @@
             'position.0': 'Lav', 'position.1': 'Midt', 'position.2': 'Høj',
             text: 'Tekst', background: 'Baggrund', position: 'Placering', reset: 'Nulstil', bgOpacity: 'Baggrundens uigennemsigtighed',
             wide: 'Udfyld bredformat', on: 'Til', off: 'Fra',
-            hqFellBackUhd: 'Denne pc kan ikke afspille 4K HDR, så 1080p bruges.', hqFellBackFhd: 'Denne pc kan ikke afspille høj kvalitet, så Disney+’ standardkvalitet bruges.',
+            hqFellBackUhd: 'Grafikkortet eller dets driver kunne ikke afspille Disney+ i 4K HDR, så 1080p bruges.', hqFellBackFhd: 'Denne pc kan ikke afspille høj kvalitet, så Disney+’ standardkvalitet bruges.',
             wideOn: 'Udfyld bredformat: til ({scale}×)', wideOnLater: 'Udfyld bredformat: til (anvendes ved afspilning)',
             wideOnNoZoom: 'Udfyld bredformat: til (dette vindue skal ikke zoomes)', wideOff: 'Udfyld bredformat: fra',
             settingsName: 'Indstillinger', styleName: 'Underteksters udseende',
@@ -415,8 +446,10 @@
             tipNoHdcp22: '4K HDR kræver HDCP 2.2 på skærmforbindelsen, så 1080p bruges. Brug en skærm, et kabel og en port, der understøtter HDCP 2.2.',
             tipNoHevc: '4K HDR kræver hardwareafkodning af HEVC i 10 bit, som denne pc ikke rapporterer, så 1080p bruges. Opdater grafikdriveren, eller installer "HEVC-videoudvidelser" fra Microsoft Store.',
             tipHdrOff: 'Slå HDR til i Windows for at se 4K i HDR: Indstillinger → System → Skærm → Brug HDR.',
-            tipOutput: 'Grafikkortet bestod ikke Disney+’ outputbeskyttelse, så der afspilles i 720p. Det er et kendt problem med drivere til NVIDIA RTX 50-serien. Hvis processoren har integreret grafik, så tilslut skærmen til bundkortets videoudgang.',
-            tipUhdCrash: 'Grafikdriveren gik ned, da 4K HDR startede, så der afspilles i 1080p. Det er set med kort i NVIDIA RTX 50-serien. Hvis processoren har integreret grafik, så tilslut skærmen til bundkortets videoudgang.',
+            tipOutput: 'Grafikkortet bestod ikke Disney+’ outputbeskyttelse, så der afspilles i 720p.',
+            tipUhdCrash: 'Da 4K HDR startede, gik grafikdriveren ned, eller pc’en holdt op med at svare, så der afspilles i 1080p.',
+            tipUseIgpu: 'Hvis processoren har integreret Intel-grafik, så tilslut skærmen til bundkortets videoudgang.',
+            tipIgpuHere: 'Denne pc har også Intel-grafik. Tilslut skærmen til bundkortets videoudgang for at bruge den; på en bærbar skal du sætte grafiktilstanden til hybrid.',
         },
         no: {
             ...LATIN_SIZES,
@@ -427,7 +460,7 @@
             'position.0': 'Lav', 'position.1': 'Midten', 'position.2': 'Høy',
             text: 'Tekst', background: 'Bakgrunn', position: 'Plassering', reset: 'Tilbakestill', bgOpacity: 'Bakgrunnens dekkevne',
             wide: 'Fyll bredformat', on: 'På', off: 'Av',
-            hqFellBackUhd: 'Denne PC-en kan ikke spille av 4K HDR, så 1080p brukes.', hqFellBackFhd: 'Denne PC-en kan ikke spille av høy kvalitet, så standardkvaliteten til Disney+ brukes.',
+            hqFellBackUhd: 'Grafikkortet eller driveren kunne ikke spille av Disney+ i 4K HDR, så 1080p brukes.', hqFellBackFhd: 'Denne PC-en kan ikke spille av høy kvalitet, så standardkvaliteten til Disney+ brukes.',
             wideOn: 'Fyll bredformat: på ({scale}×)', wideOnLater: 'Fyll bredformat: på (brukes ved avspilling)',
             wideOnNoZoom: 'Fyll bredformat: på (dette vinduet trenger ikke zoom)', wideOff: 'Fyll bredformat: av',
             settingsName: 'Innstillinger', styleName: 'Styling av undertekster',
@@ -439,8 +472,10 @@
             tipNoHdcp22: '4K HDR krever HDCP 2.2 på skjermtilkoblingen, så 1080p brukes. Bruk skjerm, kabel og port som støtter HDCP 2.2.',
             tipNoHevc: '4K HDR krever maskinvaredekoding av HEVC i 10 bit, som denne PC-en ikke rapporterer, så 1080p brukes. Oppdater grafikkdriveren eller installer «HEVC-videoutvidelser» fra Microsoft Store.',
             tipHdrOff: 'Slå på HDR i Windows for å se 4K i HDR: Innstillinger → System → Skjerm → Bruk HDR.',
-            tipOutput: 'Grafikkortet besto ikke utgangsbeskyttelsen til Disney+, så det spilles av i 720p. Dette er et kjent problem med drivere for NVIDIA RTX 50-serien. Hvis prosessoren har integrert grafikk, kobler du skjermen til hovedkortets videoutgang.',
-            tipUhdCrash: 'Grafikkdriveren krasjet da 4K HDR startet, så det spilles av i 1080p. Dette er sett med kort i NVIDIA RTX 50-serien. Hvis prosessoren har integrert grafikk, kobler du skjermen til hovedkortets videoutgang.',
+            tipOutput: 'Grafikkortet besto ikke utgangsbeskyttelsen til Disney+, så det spilles av i 720p.',
+            tipUhdCrash: 'Da 4K HDR startet, krasjet grafikkdriveren eller PC-en sluttet å svare, så det spilles av i 1080p.',
+            tipUseIgpu: 'Hvis prosessoren har integrert Intel-grafikk, kobler du skjermen til hovedkortets videoutgang.',
+            tipIgpuHere: 'Denne PC-en har også Intel-grafikk. Koble skjermen til hovedkortets videoutgang for å bruke den; på en bærbar PC setter du grafikkmodusen til hybrid.',
         },
         fi: {
             ...LATIN_SIZES,
@@ -451,7 +486,7 @@
             'position.0': 'Alhaalla', 'position.1': 'Keskellä', 'position.2': 'Ylhäällä',
             text: 'Teksti', background: 'Tausta', position: 'Sijainti', reset: 'Palauta', bgOpacity: 'Taustan peittävyys',
             wide: 'Laajakuvan täyttö', on: 'Päällä', off: 'Pois',
-            hqFellBackUhd: 'Tämä tietokone ei pysty toistamaan 4K HDR -kuvaa, joten käytetään 1080p:tä.', hqFellBackFhd: 'Tämä tietokone ei pysty toistamaan korkeaa laatua, joten käytetään Disney+:n oletuslaatua.',
+            hqFellBackUhd: 'Näytönohjain tai sen ajuri ei pystynyt toistamaan Disney+:n 4K HDR -kuvaa, joten käytetään 1080p:tä.', hqFellBackFhd: 'Tämä tietokone ei pysty toistamaan korkeaa laatua, joten käytetään Disney+:n oletuslaatua.',
             wideOn: 'Laajakuvan täyttö: päällä ({scale}×)', wideOnLater: 'Laajakuvan täyttö: päällä (otetaan käyttöön toiston aikana)',
             wideOnNoZoom: 'Laajakuvan täyttö: päällä (tätä ikkunaa ei tarvitse zoomata)', wideOff: 'Laajakuvan täyttö: pois',
             settingsName: 'Asetukset', styleName: 'Tekstityksen tyyli',
@@ -463,8 +498,10 @@
             tipNoHdcp22: '4K HDR vaatii näyttöliitännältä HDCP 2.2:n, joten käytetään 1080p:tä. Käytä HDCP 2.2:ta tukevaa näyttöä, kaapelia ja liitäntää.',
             tipNoHevc: '4K HDR vaatii laitteistopohjaisen 10-bittisen HEVC-dekoodauksen, jota tämä tietokone ei ilmoita, joten käytetään 1080p:tä. Päivitä näytönohjaimen ajuri tai asenna Microsoft Storesta ”HEVC-videolaajennukset”.',
             tipHdrOff: 'Jos haluat nähdä 4K:n HDR-muodossa, ota HDR käyttöön Windowsissa: Asetukset → Järjestelmä → Näyttö → Käytä HDR:ää.',
-            tipOutput: 'Näytönohjain ei läpäissyt Disney+:n ulostulosuojausta, joten toisto tapahtuu 720p:nä. Tämä on NVIDIA RTX 50 -sarjan ajurien tunnettu ongelma. Jos suorittimessa on integroitu näytönohjain, liitä näyttö emolevyn videolähtöön.',
-            tipUhdCrash: 'Näytönohjaimen ajuri kaatui 4K HDR:n käynnistyessä, joten toisto tapahtuu 1080p:nä. Näin on käynyt NVIDIA RTX 50 -sarjan näytönohjaimilla. Jos suorittimessa on integroitu näytönohjain, liitä näyttö emolevyn videolähtöön.',
+            tipOutput: 'Näytönohjain ei läpäissyt Disney+:n ulostulosuojausta, joten toisto tapahtuu 720p:nä.',
+            tipUhdCrash: 'Kun 4K HDR käynnistyi, näytönohjaimen ajuri kaatui tai tietokone lakkasi vastaamasta, joten toisto tapahtuu 1080p:nä.',
+            tipUseIgpu: 'Jos suorittimessa on Intelin integroitu näytönohjain, liitä näyttö emolevyn videolähtöön.',
+            tipIgpuHere: 'Tässä tietokoneessa on myös Intelin näytönohjain. Ota se käyttöön liittämällä näyttö emolevyn videolähtöön; vaihda kannettavassa grafiikkatilaksi hybridi.',
         },
         cs: {
             ...LATIN_SIZES,
@@ -475,7 +512,7 @@
             'position.0': 'Nízko', 'position.1': 'Uprostřed', 'position.2': 'Vysoko',
             text: 'Text', background: 'Pozadí', position: 'Umístění', reset: 'Resetovat', bgOpacity: 'Neprůhlednost pozadí',
             wide: 'Vyplnit širokoúhlý obraz', on: 'Zapnuto', off: 'Vypnuto',
-            hqFellBackUhd: 'Tento počítač nedokáže přehrát 4K HDR, proto se používá 1080p.', hqFellBackFhd: 'Tento počítač nedokáže přehrát vysokou kvalitu, proto se používá výchozí kvalita Disney+.',
+            hqFellBackUhd: 'Grafická karta nebo její ovladač nedokázaly přehrát 4K HDR z Disney+, proto se používá 1080p.', hqFellBackFhd: 'Tento počítač nedokáže přehrát vysokou kvalitu, proto se používá výchozí kvalita Disney+.',
             wideOn: 'Vyplnit širokoúhlý obraz: zapnuto ({scale}×)', wideOnLater: 'Vyplnit širokoúhlý obraz: zapnuto (použije se při přehrávání)',
             wideOnNoZoom: 'Vyplnit širokoúhlý obraz: zapnuto (toto okno zvětšení nepotřebuje)', wideOff: 'Vyplnit širokoúhlý obraz: vypnuto',
             settingsName: 'Nastavení', styleName: 'Styl titulků',
@@ -487,8 +524,10 @@
             tipNoHdcp22: '4K HDR vyžaduje HDCP 2.2 na připojení displeje, proto se používá 1080p. Použijte monitor, kabel a port s podporou HDCP 2.2.',
             tipNoHevc: '4K HDR vyžaduje hardwarové dekódování HEVC v 10 bitech, které tento počítač nehlásí, proto se používá 1080p. Aktualizujte grafický ovladač nebo nainstalujte „Rozšíření videa HEVC“ z Microsoft Storu.',
             tipHdrOff: 'Chcete-li vidět 4K v HDR, zapněte HDR ve Windows: Nastavení → Systém → Obrazovka → Použít HDR.',
-            tipOutput: 'Grafická karta neprošla ochranou výstupu Disney+, proto se přehrává v 720p. Jde o známý problém ovladačů NVIDIA RTX řady 50. Pokud má procesor integrovanou grafiku, připojte monitor k video výstupu základní desky.',
-            tipUhdCrash: 'Při spuštění 4K HDR spadl ovladač grafiky, proto se přehrává v 1080p. Stalo se to u karet NVIDIA RTX řady 50. Pokud má procesor integrovanou grafiku, připojte monitor k video výstupu základní desky.',
+            tipOutput: 'Grafická karta neprošla ochranou výstupu Disney+, proto se přehrává v 720p.',
+            tipUhdCrash: 'Při spuštění 4K HDR spadl ovladač grafiky nebo počítač přestal reagovat, proto se přehrává v 1080p.',
+            tipUseIgpu: 'Pokud má procesor integrovanou grafiku Intel, připojte monitor k video výstupu základní desky.',
+            tipIgpuHere: 'Tento počítač má také grafiku Intel. Chcete-li ji použít, připojte monitor k video výstupu základní desky; u notebooku přepněte grafický režim na hybridní.',
         },
         sk: {
             ...LATIN_SIZES,
@@ -499,7 +538,7 @@
             'position.0': 'Nízko', 'position.1': 'V strede', 'position.2': 'Vysoko',
             text: 'Text', background: 'Pozadie', position: 'Umiestnenie', reset: 'Obnoviť', bgOpacity: 'Nepriehľadnosť pozadia',
             wide: 'Vyplniť širokouhlý obraz', on: 'Zapnuté', off: 'Vypnuté',
-            hqFellBackUhd: 'Tento počítač nedokáže prehrať 4K HDR, preto sa používa 1080p.', hqFellBackFhd: 'Tento počítač nedokáže prehrať vysokú kvalitu, preto sa používa predvolená kvalita Disney+.',
+            hqFellBackUhd: 'Grafická karta alebo jej ovládač nedokázali prehrať 4K HDR z Disney+, preto sa používa 1080p.', hqFellBackFhd: 'Tento počítač nedokáže prehrať vysokú kvalitu, preto sa používa predvolená kvalita Disney+.',
             wideOn: 'Vyplniť širokouhlý obraz: zapnuté ({scale}×)', wideOnLater: 'Vyplniť širokouhlý obraz: zapnuté (použije sa pri prehrávaní)',
             wideOnNoZoom: 'Vyplniť širokouhlý obraz: zapnuté (toto okno nepotrebuje zväčšenie)', wideOff: 'Vyplniť širokouhlý obraz: vypnuté',
             settingsName: 'Nastavenia', styleName: 'Štýl titulkov',
@@ -511,8 +550,10 @@
             tipNoHdcp22: '4K HDR vyžaduje HDCP 2.2 na pripojení displeja, preto sa používa 1080p. Použite monitor, kábel a port s podporou HDCP 2.2.',
             tipNoHevc: '4K HDR vyžaduje hardvérové dekódovanie HEVC v 10 bitoch, ktoré tento počítač nehlási, preto sa používa 1080p. Aktualizujte grafický ovládač alebo nainštalujte „Rozšírenia videa HEVC“ z Microsoft Store.',
             tipHdrOff: 'Ak chcete vidieť 4K v HDR, zapnite HDR vo Windowse: Nastavenia → Systém → Obrazovka → Použiť HDR.',
-            tipOutput: 'Grafická karta neprešla ochranou výstupu Disney+, preto sa prehráva v 720p. Ide o známy problém ovládačov NVIDIA RTX radu 50. Ak má procesor integrovanú grafiku, pripojte monitor k video výstupu základnej dosky.',
-            tipUhdCrash: 'Pri spustení 4K HDR spadol ovládač grafiky, preto sa prehráva v 1080p. Stalo sa to pri kartách NVIDIA RTX radu 50. Ak má procesor integrovanú grafiku, pripojte monitor k video výstupu základnej dosky.',
+            tipOutput: 'Grafická karta neprešla ochranou výstupu Disney+, preto sa prehráva v 720p.',
+            tipUhdCrash: 'Pri spustení 4K HDR spadol ovládač grafiky alebo počítač prestal reagovať, preto sa prehráva v 1080p.',
+            tipUseIgpu: 'Ak má procesor integrovanú grafiku Intel, pripojte monitor k video výstupu základnej dosky.',
+            tipIgpuHere: 'Tento počítač má aj grafiku Intel. Ak ju chcete použiť, pripojte monitor k video výstupu základnej dosky; na notebooku prepnite grafický režim na hybridný.',
         },
         hu: {
             ...LATIN_SIZES,
@@ -523,7 +564,7 @@
             'position.0': 'Lent', 'position.1': 'Középen', 'position.2': 'Fent',
             text: 'Szöveg', background: 'Háttér', position: 'Elhelyezés', reset: 'Visszaállítás', bgOpacity: 'Háttér átlátszatlansága',
             wide: 'Szélesvásznú kitöltés', on: 'Be', off: 'Ki',
-            hqFellBackUhd: 'Ez a számítógép nem tud 4K HDR-t lejátszani, ezért 1080p-t használ.', hqFellBackFhd: 'Ez a számítógép nem tud magas minőséget lejátszani, ezért a Disney+ alapértelmezett minőségét használja.',
+            hqFellBackUhd: 'A grafikus kártya vagy az illesztőprogramja nem tudta lejátszani a Disney+ 4K HDR-t, ezért 1080p-t használ.', hqFellBackFhd: 'Ez a számítógép nem tud magas minőséget lejátszani, ezért a Disney+ alapértelmezett minőségét használja.',
             wideOn: 'Szélesvásznú kitöltés: be ({scale}×)', wideOnLater: 'Szélesvásznú kitöltés: be (lejátszáskor érvényes)',
             wideOnNoZoom: 'Szélesvásznú kitöltés: be (ennél az ablaknál nem kell nagyítás)', wideOff: 'Szélesvásznú kitöltés: ki',
             settingsName: 'Beállítások', styleName: 'Felirat stílusa',
@@ -535,8 +576,10 @@
             tipNoHdcp22: 'A 4K HDR-hez HDCP 2.2 szükséges a kijelzőkapcsolaton, ezért 1080p-t használ. Használjon HDCP 2.2-t támogató monitort, kábelt és csatlakozót.',
             tipNoHevc: 'A 4K HDR-hez hardveres 10 bites HEVC-dekódolás kell, amelyet ez a számítógép nem jelez, ezért 1080p-t használ. Frissítse a grafikus illesztőprogramot, vagy telepítse a „HEVC-videobővítmények” csomagot a Microsoft Store-ból.',
             tipHdrOff: 'Ha HDR-ben szeretné látni a 4K-t, kapcsolja be a HDR-t a Windowsban: Beállítások → Rendszer → Kijelző → HDR használata.',
-            tipOutput: 'A grafikus kártya nem felelt meg a Disney+ kimenetvédelmének, ezért 720p-ben játszik le. Ez az NVIDIA RTX 50-es sorozat illesztőprogramjainak ismert hibája. Ha a processzornak van integrált grafikája, csatlakoztassa a monitort az alaplap videokimenetéhez.',
-            tipUhdCrash: 'A 4K HDR indításakor összeomlott a grafikus illesztőprogram, ezért 1080p-ben játszik le. Ez NVIDIA RTX 50-es sorozatú kártyákon fordult elő. Ha a processzornak van integrált grafikája, csatlakoztassa a monitort az alaplap videokimenetéhez.',
+            tipOutput: 'A grafikus kártya nem felelt meg a Disney+ kimenetvédelmének, ezért 720p-ben játszik le.',
+            tipUhdCrash: 'A 4K HDR indításakor összeomlott a grafikus illesztőprogram, vagy a számítógép nem válaszolt, ezért 1080p-ben játszik le.',
+            tipUseIgpu: 'Ha a processzornak van integrált Intel grafikája, csatlakoztassa a monitort az alaplap videokimenetéhez.',
+            tipIgpuHere: 'Ebben a számítógépben Intel grafika is van. A használatához csatlakoztassa a monitort az alaplap videokimenetéhez; laptopon állítsa a grafikus módot hibridre.',
         },
         ro: {
             ...LATIN_SIZES,
@@ -547,7 +590,7 @@
             'position.0': 'Jos', 'position.1': 'Mijloc', 'position.2': 'Sus',
             text: 'Text', background: 'Fundal', position: 'Poziție', reset: 'Resetează', bgOpacity: 'Opacitatea fundalului',
             wide: 'Umplere ecran lat', on: 'Pornit', off: 'Oprit',
-            hqFellBackUhd: 'Acest PC nu poate reda 4K HDR, așa că se folosește 1080p.', hqFellBackFhd: 'Acest PC nu poate reda la calitate înaltă, așa că se folosește calitatea implicită Disney+.',
+            hqFellBackUhd: 'Placa grafică sau driverul ei nu a putut reda 4K HDR de la Disney+, așa că se folosește 1080p.', hqFellBackFhd: 'Acest PC nu poate reda la calitate înaltă, așa că se folosește calitatea implicită Disney+.',
             wideOn: 'Umplere ecran lat: pornit ({scale}×)', wideOnLater: 'Umplere ecran lat: pornit (se aplică la redare)',
             wideOnNoZoom: 'Umplere ecran lat: pornit (această fereastră nu necesită mărire)', wideOff: 'Umplere ecran lat: oprit',
             settingsName: 'Setări', styleName: 'Stilul subtitrării',
@@ -559,8 +602,10 @@
             tipNoHdcp22: '4K HDR necesită HDCP 2.2 pe conexiunea afișajului, așa că se folosește 1080p. Folosește un monitor, un cablu și un port compatibile cu HDCP 2.2.',
             tipNoHevc: '4K HDR necesită decodare HEVC pe 10 biți prin hardware, pe care acest PC nu o raportează, așa că se folosește 1080p. Actualizează driverul plăcii grafice sau instalează „Extensii video HEVC” din Microsoft Store.',
             tipHdrOff: 'Pentru a vedea 4K în HDR, activează HDR în Windows: Setări → Sistem → Afișaj → Utilizați HDR.',
-            tipOutput: 'Placa grafică nu a trecut de protecția ieșirii Disney+, așa că redarea este la 720p. Este o problemă cunoscută a driverelor NVIDIA RTX seria 50. Dacă procesorul are grafică integrată, conectează monitorul la ieșirea video a plăcii de bază.',
-            tipUhdCrash: 'Driverul plăcii grafice s-a blocat la pornirea 4K HDR, așa că redarea este la 1080p. S-a întâmplat cu plăci NVIDIA RTX seria 50. Dacă procesorul are grafică integrată, conectează monitorul la ieșirea video a plăcii de bază.',
+            tipOutput: 'Placa grafică nu a trecut de protecția ieșirii Disney+, așa că redarea este la 720p.',
+            tipUhdCrash: 'La pornirea 4K HDR, driverul plăcii grafice s-a blocat sau PC-ul nu a mai răspuns, așa că redarea este la 1080p.',
+            tipUseIgpu: 'Dacă procesorul are grafică integrată Intel, conectează monitorul la ieșirea video a plăcii de bază.',
+            tipIgpuHere: 'Acest PC are și grafică Intel. Ca să o folosești, conectează monitorul la ieșirea video a plăcii de bază; pe un laptop, setează modul grafic pe hibrid.',
         },
         hr: {
             ...LATIN_SIZES,
@@ -571,7 +616,7 @@
             'position.0': 'Nisko', 'position.1': 'Sredina', 'position.2': 'Visoko',
             text: 'Tekst', background: 'Pozadina', position: 'Položaj', reset: 'Ponovo postavi', bgOpacity: 'Neprozirnost pozadine',
             wide: 'Ispuna širokog zaslona', on: 'Uključeno', off: 'Isključeno',
-            hqFellBackUhd: 'Ovo računalo ne može reproducirati 4K HDR pa se koristi 1080p.', hqFellBackFhd: 'Ovo računalo ne može reproducirati visoku kvalitetu pa se koristi zadana kvaliteta Disney+.',
+            hqFellBackUhd: 'Grafička kartica ili njezin upravljački program nisu mogli reproducirati 4K HDR s Disney+ pa se koristi 1080p.', hqFellBackFhd: 'Ovo računalo ne može reproducirati visoku kvalitetu pa se koristi zadana kvaliteta Disney+.',
             wideOn: 'Ispuna širokog zaslona: uključeno ({scale}×)', wideOnLater: 'Ispuna širokog zaslona: uključeno (primjenjuje se pri reprodukciji)',
             wideOnNoZoom: 'Ispuna širokog zaslona: uključeno (ovaj prozor ne treba povećanje)', wideOff: 'Ispuna širokog zaslona: isključeno',
             settingsName: 'Postavke', styleName: 'Stil titlova',
@@ -583,8 +628,10 @@
             tipNoHdcp22: '4K HDR zahtijeva HDCP 2.2 na vezi sa zaslonom pa se koristi 1080p. Koristite monitor, kabel i priključak s podrškom za HDCP 2.2.',
             tipNoHevc: '4K HDR zahtijeva hardversko dekodiranje HEVC-a u 10 bita, koje ovo računalo ne prijavljuje, pa se koristi 1080p. Ažurirajte upravljački program grafike ili instalirajte „HEVC Video Extensions” iz trgovine Microsoft Store.',
             tipHdrOff: 'Da biste gledali 4K u HDR-u, uključite HDR u sustavu Windows: Postavke → Sustav → Zaslon → Koristi HDR.',
-            tipOutput: 'Grafička kartica nije prošla zaštitu izlaza Disney+ pa se reproducira u 720p. To je poznati problem upravljačkih programa za NVIDIA RTX seriju 50. Ako procesor ima integriranu grafiku, spojite monitor na video izlaz matične ploče.',
-            tipUhdCrash: 'Upravljački program grafike srušio se pri pokretanju 4K HDR-a pa se reproducira u 1080p. To se događalo s karticama NVIDIA RTX serije 50. Ako procesor ima integriranu grafiku, spojite monitor na video izlaz matične ploče.',
+            tipOutput: 'Grafička kartica nije prošla zaštitu izlaza Disney+ pa se reproducira u 720p.',
+            tipUhdCrash: 'Pri pokretanju 4K HDR-a srušio se upravljački program grafike ili je računalo prestalo reagirati pa se reproducira u 1080p.',
+            tipUseIgpu: 'Ako procesor ima integriranu Intel grafiku, spojite monitor na video izlaz matične ploče.',
+            tipIgpuHere: 'Ovo računalo ima i Intel grafiku. Da biste je koristili, spojite monitor na video izlaz matične ploče; na prijenosnom računalu postavite grafički način rada na hibridni.',
         },
         el: {
             ...LATIN_SIZES,
@@ -595,7 +642,7 @@
             'position.0': 'Χαμηλά', 'position.1': 'Μέση', 'position.2': 'Ψηλά',
             text: 'Κείμενο', background: 'Φόντο', position: 'Θέση', reset: 'Επαναφορά', bgOpacity: 'Αδιαφάνεια φόντου',
             wide: 'Γέμισμα ευρείας οθόνης', on: 'Ενεργό', off: 'Ανενεργό',
-            hqFellBackUhd: 'Αυτός ο υπολογιστής δεν μπορεί να αναπαράγει 4K HDR, οπότε χρησιμοποιείται 1080p.', hqFellBackFhd: 'Αυτός ο υπολογιστής δεν μπορεί να αναπαράγει υψηλή ποιότητα, οπότε χρησιμοποιείται η προεπιλεγμένη ποιότητα του Disney+.',
+            hqFellBackUhd: 'Η κάρτα γραφικών ή το πρόγραμμα οδήγησής της δεν μπόρεσε να αναπαράγει το 4K HDR του Disney+, οπότε χρησιμοποιείται 1080p.', hqFellBackFhd: 'Αυτός ο υπολογιστής δεν μπορεί να αναπαράγει υψηλή ποιότητα, οπότε χρησιμοποιείται η προεπιλεγμένη ποιότητα του Disney+.',
             wideOn: 'Γέμισμα ευρείας οθόνης: ενεργό ({scale}×)', wideOnLater: 'Γέμισμα ευρείας οθόνης: ενεργό (εφαρμόζεται στην αναπαραγωγή)',
             wideOnNoZoom: 'Γέμισμα ευρείας οθόνης: ενεργό (αυτό το παράθυρο δεν χρειάζεται μεγέθυνση)', wideOff: 'Γέμισμα ευρείας οθόνης: ανενεργό',
             settingsName: 'Ρυθμίσεις', styleName: 'Στιλ υποτίτλων',
@@ -607,8 +654,10 @@
             tipNoHdcp22: 'Το 4K HDR απαιτεί HDCP 2.2 στη σύνδεση της οθόνης, οπότε χρησιμοποιείται 1080p. Χρησιμοποιήστε οθόνη, καλώδιο και θύρα με υποστήριξη HDCP 2.2.',
             tipNoHevc: 'Το 4K HDR απαιτεί αποκωδικοποίηση HEVC 10 bit μέσω υλικού, την οποία αυτός ο υπολογιστής δεν αναφέρει, οπότε χρησιμοποιείται 1080p. Ενημερώστε το πρόγραμμα οδήγησης γραφικών ή εγκαταστήστε τις «Επεκτάσεις βίντεο HEVC» από το Microsoft Store.',
             tipHdrOff: 'Για να δείτε 4K σε HDR, ενεργοποιήστε το HDR στα Windows: Ρυθμίσεις → Σύστημα → Οθόνη → Χρήση HDR.',
-            tipOutput: 'Η κάρτα γραφικών δεν πέρασε την προστασία εξόδου του Disney+, οπότε η αναπαραγωγή γίνεται σε 720p. Είναι γνωστό πρόβλημα των προγραμμάτων οδήγησης της σειράς NVIDIA RTX 50. Αν ο επεξεργαστής έχει ενσωματωμένα γραφικά, συνδέστε την οθόνη στην έξοδο βίντεο της μητρικής κάρτας.',
-            tipUhdCrash: 'Το πρόγραμμα οδήγησης γραφικών κατέρρευσε κατά την έναρξη του 4K HDR, οπότε η αναπαραγωγή γίνεται σε 1080p. Έχει συμβεί με κάρτες της σειράς NVIDIA RTX 50. Αν ο επεξεργαστής έχει ενσωματωμένα γραφικά, συνδέστε την οθόνη στην έξοδο βίντεο της μητρικής κάρτας.',
+            tipOutput: 'Η κάρτα γραφικών δεν πέρασε την προστασία εξόδου του Disney+, οπότε η αναπαραγωγή γίνεται σε 720p.',
+            tipUhdCrash: 'Κατά την έναρξη του 4K HDR κατέρρευσε το πρόγραμμα οδήγησης γραφικών ή ο υπολογιστής σταμάτησε να αποκρίνεται, οπότε η αναπαραγωγή γίνεται σε 1080p.',
+            tipUseIgpu: 'Αν ο επεξεργαστής έχει ενσωματωμένα γραφικά Intel, συνδέστε την οθόνη στην έξοδο βίντεο της μητρικής κάρτας.',
+            tipIgpuHere: 'Αυτός ο υπολογιστής έχει και γραφικά Intel. Για να τα χρησιμοποιήσετε, συνδέστε την οθόνη στην έξοδο βίντεο της μητρικής κάρτας· σε φορητό υπολογιστή, ορίστε τη λειτουργία γραφικών σε υβριδική.',
         },
         th: {
             ...LATIN_SIZES,
@@ -619,7 +668,7 @@
             'position.0': 'ต่ำ', 'position.1': 'กลาง', 'position.2': 'สูง',
             text: 'ข้อความ', background: 'พื้นหลัง', position: 'ตำแหน่ง', reset: 'รีเซ็ต', bgOpacity: 'ความทึบของพื้นหลัง',
             wide: 'เติมเต็มจอกว้าง', on: 'เปิด', off: 'ปิด',
-            hqFellBackUhd: 'พีซีเครื่องนี้เล่น 4K HDR ไม่ได้ จึงใช้ 1080p แทน', hqFellBackFhd: 'พีซีเครื่องนี้เล่นคุณภาพสูงไม่ได้ จึงใช้คุณภาพเริ่มต้นของ Disney+ แทน',
+            hqFellBackUhd: 'การ์ดจอหรือไดรเวอร์เล่น 4K HDR ของ Disney+ ไม่ได้ จึงใช้ 1080p แทน', hqFellBackFhd: 'พีซีเครื่องนี้เล่นคุณภาพสูงไม่ได้ จึงใช้คุณภาพเริ่มต้นของ Disney+ แทน',
             wideOn: 'เติมเต็มจอกว้าง: เปิด ({scale}×)', wideOnLater: 'เติมเต็มจอกว้าง: เปิด (มีผลเมื่อเล่นวิดีโอ)',
             wideOnNoZoom: 'เติมเต็มจอกว้าง: เปิด (หน้าต่างนี้ไม่ต้องขยาย)', wideOff: 'เติมเต็มจอกว้าง: ปิด',
             settingsName: 'การตั้งค่า', styleName: 'การปรับแต่งคำบรรยาย',
@@ -631,8 +680,10 @@
             tipNoHdcp22: '4K HDR ต้องใช้ HDCP 2.2 ในการเชื่อมต่อจอภาพ จึงใช้ 1080p แทน โปรดใช้จอภาพ สาย และพอร์ตที่รองรับ HDCP 2.2',
             tipNoHevc: '4K HDR ต้องถอดรหัส HEVC 10 บิตด้วยฮาร์ดแวร์ ซึ่งพีซีเครื่องนี้ไม่ได้รายงานว่ารองรับ จึงใช้ 1080p แทน โปรดอัปเดตไดรเวอร์กราฟิก หรือติดตั้ง "HEVC Video Extensions" จาก Microsoft Store',
             tipHdrOff: 'หากต้องการดู 4K แบบ HDR ให้เปิด HDR ใน Windows: การตั้งค่า → ระบบ → จอแสดงผล → ใช้ HDR',
-            tipOutput: 'การ์ดจอไม่ผ่านการป้องกันสัญญาณขาออกของ Disney+ จึงเล่นที่ 720p นี่เป็นปัญหาที่ทราบกันของไดรเวอร์ NVIDIA RTX ซีรีส์ 50 หาก CPU มีกราฟิกในตัว ให้ต่อจอภาพเข้ากับช่องสัญญาณภาพของเมนบอร์ด',
-            tipUhdCrash: 'ไดรเวอร์การ์ดจอขัดข้องตอนเริ่มเล่น 4K HDR จึงเล่นที่ 1080p ปัญหานี้เคยเกิดกับการ์ด NVIDIA RTX ซีรีส์ 50 หาก CPU มีกราฟิกในตัว ให้ต่อจอภาพเข้ากับช่องสัญญาณภาพของเมนบอร์ด',
+            tipOutput: 'การ์ดจอไม่ผ่านการป้องกันสัญญาณขาออกของ Disney+ จึงเล่นที่ 720p',
+            tipUhdCrash: 'ไดรเวอร์การ์ดจอขัดข้องหรือพีซีไม่ตอบสนองตอนเริ่มเล่น 4K HDR จึงเล่นที่ 1080p',
+            tipUseIgpu: 'หาก CPU มีกราฟิก Intel ในตัว ให้ต่อจอภาพเข้ากับช่องสัญญาณภาพของเมนบอร์ด',
+            tipIgpuHere: 'พีซีเครื่องนี้มีกราฟิก Intel ด้วย หากต้องการใช้ ให้ต่อจอภาพเข้ากับช่องสัญญาณภาพของเมนบอร์ด ส่วนแล็ปท็อปให้ตั้งโหมดกราฟิกเป็นไฮบริด',
         },
         id: {
             ...LATIN_SIZES,
@@ -643,7 +694,7 @@
             'position.0': 'Rendah', 'position.1': 'Tengah', 'position.2': 'Tinggi',
             text: 'Teks', background: 'Latar Belakang', position: 'Posisi', reset: 'Reset', bgOpacity: 'Opasitas latar belakang',
             wide: 'Isi layar lebar', on: 'Aktif', off: 'Nonaktif',
-            hqFellBackUhd: 'PC ini tidak dapat memutar 4K HDR, jadi 1080p digunakan.', hqFellBackFhd: 'PC ini tidak dapat memutar kualitas tinggi, jadi kualitas bawaan Disney+ digunakan.',
+            hqFellBackUhd: 'Kartu grafis atau drivernya tidak dapat memutar 4K HDR Disney+, jadi 1080p digunakan.', hqFellBackFhd: 'PC ini tidak dapat memutar kualitas tinggi, jadi kualitas bawaan Disney+ digunakan.',
             wideOn: 'Isi layar lebar: aktif ({scale}×)', wideOnLater: 'Isi layar lebar: aktif (diterapkan saat diputar)',
             wideOnNoZoom: 'Isi layar lebar: aktif (jendela ini tidak perlu diperbesar)', wideOff: 'Isi layar lebar: nonaktif',
             settingsName: 'Pengaturan', styleName: 'Tampilan Takarir',
@@ -655,8 +706,10 @@
             tipNoHdcp22: '4K HDR memerlukan HDCP 2.2 pada sambungan layar, jadi 1080p digunakan. Gunakan monitor, kabel, dan port yang mendukung HDCP 2.2.',
             tipNoHevc: '4K HDR memerlukan dekode HEVC 10-bit dengan perangkat keras, yang tidak dilaporkan PC ini, jadi 1080p digunakan. Perbarui driver grafis atau instal "HEVC Video Extensions" dari Microsoft Store.',
             tipHdrOff: 'Untuk melihat 4K dalam HDR, aktifkan HDR di Windows: Pengaturan → Sistem → Layar → Gunakan HDR.',
-            tipOutput: 'Kartu grafis tidak lolos perlindungan output Disney+, jadi diputar dalam 720p. Ini masalah yang diketahui pada driver NVIDIA RTX seri 50. Jika CPU Anda memiliki grafis terintegrasi, sambungkan monitor ke output video motherboard.',
-            tipUhdCrash: 'Driver grafis mengalami crash saat memulai 4K HDR, jadi diputar dalam 1080p. Ini pernah terjadi pada kartu NVIDIA RTX seri 50. Jika CPU Anda memiliki grafis terintegrasi, sambungkan monitor ke output video motherboard.',
+            tipOutput: 'Kartu grafis tidak lolos perlindungan output Disney+, jadi diputar dalam 720p.',
+            tipUhdCrash: 'Saat memulai 4K HDR, driver grafis mengalami crash atau PC berhenti merespons, jadi diputar dalam 1080p.',
+            tipUseIgpu: 'Jika CPU Anda memiliki grafis terintegrasi Intel, sambungkan monitor ke output video motherboard.',
+            tipIgpuHere: 'PC ini juga memiliki grafis Intel. Untuk menggunakannya, sambungkan monitor ke output video motherboard; di laptop, atur mode grafis ke hibrida.',
         },
         ms: {
             ...LATIN_SIZES,
@@ -667,7 +720,7 @@
             'position.0': 'Rendah', 'position.1': 'Tengah', 'position.2': 'Tinggi',
             text: 'Teks', background: 'Latar Belakang', position: 'Kedudukan', reset: 'Tetapkan Semula', bgOpacity: 'Kelegapan latar belakang',
             wide: 'Isi skrin lebar', on: 'Hidup', off: 'Mati',
-            hqFellBackUhd: 'PC ini tidak dapat memainkan 4K HDR, jadi 1080p digunakan.', hqFellBackFhd: 'PC ini tidak dapat memainkan kualiti tinggi, jadi kualiti lalai Disney+ digunakan.',
+            hqFellBackUhd: 'Kad grafik atau pemacunya tidak dapat memainkan 4K HDR Disney+, jadi 1080p digunakan.', hqFellBackFhd: 'PC ini tidak dapat memainkan kualiti tinggi, jadi kualiti lalai Disney+ digunakan.',
             wideOn: 'Isi skrin lebar: hidup ({scale}×)', wideOnLater: 'Isi skrin lebar: hidup (digunakan semasa dimainkan)',
             wideOnNoZoom: 'Isi skrin lebar: hidup (tetingkap ini tidak perlu dizum)', wideOff: 'Isi skrin lebar: mati',
             settingsName: 'Tetapan', styleName: 'Penggayaan Sari Kata',
@@ -679,8 +732,10 @@
             tipNoHdcp22: '4K HDR memerlukan HDCP 2.2 pada sambungan paparan, jadi 1080p digunakan. Gunakan monitor, kabel dan port yang menyokong HDCP 2.2.',
             tipNoHevc: '4K HDR memerlukan penyahkodan HEVC 10-bit perkakasan, yang tidak dilaporkan oleh PC ini, jadi 1080p digunakan. Kemas kini pemacu grafik atau pasang "HEVC Video Extensions" dari Microsoft Store.',
             tipHdrOff: 'Untuk menonton 4K dalam HDR, hidupkan HDR dalam Windows: Tetapan → Sistem → Paparan → Gunakan HDR.',
-            tipOutput: 'Kad grafik tidak melepasi perlindungan output Disney+, jadi main balik dalam 720p. Ini masalah yang diketahui pada pemacu NVIDIA RTX siri 50. Jika CPU anda mempunyai grafik bersepadu, sambungkan monitor ke output video papan induk.',
-            tipUhdCrash: 'Pemacu grafik ranap semasa memulakan 4K HDR, jadi main balik dalam 1080p. Ini pernah berlaku pada kad NVIDIA RTX siri 50. Jika CPU anda mempunyai grafik bersepadu, sambungkan monitor ke output video papan induk.',
+            tipOutput: 'Kad grafik tidak melepasi perlindungan output Disney+, jadi main balik dalam 720p.',
+            tipUhdCrash: 'Semasa memulakan 4K HDR, pemacu grafik ranap atau PC berhenti bertindak balas, jadi main balik dalam 1080p.',
+            tipUseIgpu: 'Jika CPU anda mempunyai grafik bersepadu Intel, sambungkan monitor ke output video papan induk.',
+            tipIgpuHere: 'PC ini juga mempunyai grafik Intel. Untuk menggunakannya, sambungkan monitor ke output video papan induk; pada komputer riba, tetapkan mod grafik kepada hibrid.',
         },
         ar: {
             ...LATIN_SIZES,
@@ -691,7 +746,7 @@
             'position.0': 'منخفض', 'position.1': 'متوسط', 'position.2': 'مرتفع',
             text: 'النص', background: 'الخلفية', position: 'الموضع', reset: 'إعادة تعيين', bgOpacity: 'عتامة الخلفية',
             wide: 'ملء الشاشة العريضة', on: 'تشغيل', off: 'إيقاف',
-            hqFellBackUhd: 'لا يمكن لهذا الكمبيوتر تشغيل 4K HDR، لذا تُستخدم دقة 1080p.', hqFellBackFhd: 'لا يمكن لهذا الكمبيوتر تشغيل الجودة العالية، لذا تُستخدم الجودة الافتراضية لـ Disney+.',
+            hqFellBackUhd: 'لم تتمكن بطاقة الرسومات أو برنامج تشغيلها من تشغيل 4K HDR من Disney+، لذا تُستخدم دقة 1080p.', hqFellBackFhd: 'لا يمكن لهذا الكمبيوتر تشغيل الجودة العالية، لذا تُستخدم الجودة الافتراضية لـ Disney+.',
             wideOn: 'ملء الشاشة العريضة: تشغيل ({scale}×)', wideOnLater: 'ملء الشاشة العريضة: تشغيل (يُطبَّق عند التشغيل)',
             wideOnNoZoom: 'ملء الشاشة العريضة: تشغيل (لا تحتاج هذه النافذة إلى تكبير)', wideOff: 'ملء الشاشة العريضة: إيقاف',
             settingsName: 'الإعدادات', styleName: 'نمط الترجمة',
@@ -703,8 +758,10 @@
             tipNoHdcp22: 'تتطلب دقة 4K HDR وجود HDCP 2.2 في اتصال الشاشة، لذا تُستخدم دقة 1080p. استخدم شاشة وكابلاً ومنفذاً تدعم HDCP 2.2.',
             tipNoHevc: 'تتطلب دقة 4K HDR فك ترميز HEVC بعمق 10 بت عبر العتاد، ولا يُبلغ هذا الكمبيوتر عن دعمه، لذا تُستخدم دقة 1080p. حدّث برنامج تشغيل الرسومات أو ثبّت "HEVC Video Extensions" من Microsoft Store.',
             tipHdrOff: 'لمشاهدة 4K بتقنية HDR، فعّل HDR في Windows: الإعدادات ← النظام ← الشاشة ← استخدام HDR.',
-            tipOutput: 'لم تجتز بطاقة الرسومات حماية الإخراج في Disney+، لذا يجري التشغيل بدقة 720p. هذه مشكلة معروفة في برامج تشغيل NVIDIA RTX من الفئة 50. إذا كان المعالج يحتوي على رسومات مدمجة، فصِل الشاشة بمخرج الفيديو في اللوحة الأم.',
-            tipUhdCrash: 'تعطّل برنامج تشغيل الرسومات عند بدء 4K HDR، لذا يجري التشغيل بدقة 1080p. حدث هذا مع بطاقات NVIDIA RTX من الفئة 50. إذا كان المعالج يحتوي على رسومات مدمجة، فصِل الشاشة بمخرج الفيديو في اللوحة الأم.',
+            tipOutput: 'لم تجتز بطاقة الرسومات حماية الإخراج في Disney+، لذا يجري التشغيل بدقة 720p.',
+            tipUhdCrash: 'عند بدء 4K HDR تعطّل برنامج تشغيل الرسومات أو توقف الكمبيوتر عن الاستجابة، لذا يجري التشغيل بدقة 1080p.',
+            tipUseIgpu: 'إذا كان المعالج يحتوي على رسومات Intel مدمجة، فصِل الشاشة بمخرج الفيديو في اللوحة الأم.',
+            tipIgpuHere: 'يحتوي هذا الكمبيوتر أيضًا على رسومات Intel. لاستخدامها، صِل الشاشة بمخرج الفيديو في اللوحة الأم؛ وفي الكمبيوتر المحمول، اضبط وضع الرسومات على الوضع الهجين.',
         },
         he: {
             ...LATIN_SIZES,
@@ -715,7 +772,7 @@
             'position.0': 'נמוך', 'position.1': 'אמצע', 'position.2': 'גבוה',
             text: 'טקסט', background: 'רקע', position: 'מיקום', reset: 'איפוס', bgOpacity: 'אטימות הרקע',
             wide: 'מילוי מסך רחב', on: 'פעיל', off: 'כבוי',
-            hqFellBackUhd: 'המחשב הזה לא יכול להפעיל 4K HDR, לכן נעשה שימוש ב-1080p.', hqFellBackFhd: 'המחשב הזה לא יכול להפעיל איכות גבוהה, לכן נעשה שימוש באיכות ברירת המחדל של Disney+.',
+            hqFellBackUhd: 'כרטיס המסך או מנהל ההתקן שלו לא הצליח להפעיל את ה-4K HDR של Disney+, לכן נעשה שימוש ב-1080p.', hqFellBackFhd: 'המחשב הזה לא יכול להפעיל איכות גבוהה, לכן נעשה שימוש באיכות ברירת המחדל של Disney+.',
             wideOn: 'מילוי מסך רחב: פעיל ({scale}×)', wideOnLater: 'מילוי מסך רחב: פעיל (יוחל בזמן ההפעלה)',
             wideOnNoZoom: 'מילוי מסך רחב: פעיל (החלון הזה לא צריך הגדלה)', wideOff: 'מילוי מסך רחב: כבוי',
             settingsName: 'הגדרות', styleName: 'תצוגת הכתוביות',
@@ -727,8 +784,10 @@
             tipNoHdcp22: '4K HDR דורש HDCP 2.2 בחיבור המסך, לכן נעשה שימוש ב-1080p. השתמשו במסך, בכבל וביציאה שתומכים ב-HDCP 2.2.',
             tipNoHevc: '4K HDR דורש פענוח HEVC של 10 ביט בחומרה, והמחשב הזה לא מדווח עליו, לכן נעשה שימוש ב-1080p. עדכנו את מנהל ההתקן של הגרפיקה או התקינו את "HEVC Video Extensions" מ-Microsoft Store.',
             tipHdrOff: 'כדי לראות 4K ב-HDR, הפעילו HDR ב-Windows: הגדרות ← מערכת ← תצוגה ← השתמש ב-HDR.',
-            tipOutput: 'כרטיס המסך לא עבר את הגנת הפלט של Disney+, לכן ההפעלה היא ב-720p. זו בעיה ידועה במנהלי ההתקן של NVIDIA RTX מסדרה 50. אם במעבד יש גרפיקה משולבת, חברו את המסך ליציאת הווידאו של לוח האם.',
-            tipUhdCrash: 'מנהל ההתקן של הגרפיקה קרס בהפעלת 4K HDR, לכן ההפעלה היא ב-1080p. זה קרה בכרטיסי NVIDIA RTX מסדרה 50. אם במעבד יש גרפיקה משולבת, חברו את המסך ליציאת הווידאו של לוח האם.',
+            tipOutput: 'כרטיס המסך לא עבר את הגנת הפלט של Disney+, לכן ההפעלה היא ב-720p.',
+            tipUhdCrash: 'בהפעלת 4K HDR מנהל ההתקן של הגרפיקה קרס או שהמחשב הפסיק להגיב, לכן ההפעלה היא ב-1080p.',
+            tipUseIgpu: 'אם במעבד יש גרפיקה משולבת של Intel, חברו את המסך ליציאת הווידאו של לוח האם.',
+            tipIgpuHere: 'במחשב הזה יש גם גרפיקה של Intel. כדי להשתמש בה, חברו את המסך ליציאת הווידאו של לוח האם; במחשב נייד, העבירו את מצב הגרפיקה להיברידי.',
         },
     }
 
@@ -2711,14 +2770,66 @@ h2 { margin: 0 0 22px; }
 
     function setSpeed(s) {
         speed = s
+        speedChosen = Date.now()
         if (lastVideo) lastVideo.playbackRate = speed
         renderPlayerPanel()
     }
 
     // Keep the speed applied (Disney+ may reset it when it swaps the video for the next episode).
     function applySpeed() {
+        safely(keepFullscreen)
         if (!inPlayer()) { speed = 1; return }
         if (lastVideo && Math.abs(lastVideo.playbackRate - speed) > 0.001) lastVideo.playbackRate = speed
+        safely(stereoForSpeed)
+    }
+
+    // ---- another speed with Dolby sound
+    // Windows plays Dolby sound at normal speed only: at 1.5× the video with Atmos goes on at 1×, and with 5.1 it stutters
+    // (measured 2027-01-01 on an RTX 5070 Ti PC; stereo keeps the pace at every speed). The sound is chosen once per playback
+    // session, so the video starts again in stereo, at the same place and speed. While the speed isn't 1×, the next episodes
+    // are asked for in stereo right away (see createPlaybackSession); at 1×, Dolby sound is back with the next video.
+    let speedChosen = 0
+    function stereoForSpeed() {
+        if (speed === 1 || !hq.active || !hq.sound || hq.failing || !playId()) return
+        // Not while the viewer still goes through the speeds (arrow keys), nor while the video is paused.
+        if (Date.now() - speedChosen < 900 || !lastVideo || lastVideo.paused) return
+        hq.failing = true // on its way out: nothing that happens now is a failure
+        clearInterval(hq.timer)
+        markStart(false)
+        safely(notePosition)
+        sessionStorage.setItem(SPEED_KEPT_KEY, JSON.stringify({ id: playId(), speed }))
+        safely(keepPosition)
+        if (document.fullscreenElement) {
+            sessionStorage.setItem(FULLSCREEN_KEY, '1')
+            post({ fullscreen: 'keep' })
+        }
+        location.reload()
+    }
+
+    // A page that loads again loses the player's full screen. The host app keeps the window in full screen meanwhile, and
+    // lets the player enter its own again (a page may not do that without a click or key of the viewer).
+    const FULLSCREEN_KEY = 'dpd.fullscreen' // sessionStorage: the last page was in full screen
+    let fullscreenKept = (() => {
+        try { const kept = !!sessionStorage.getItem(FULLSCREEN_KEY); sessionStorage.removeItem(FULLSCREEN_KEY); return kept } catch (_) { return false }
+    })()
+    let fullscreenAsked = 0
+    function keepFullscreen() {
+        if (!fullscreenKept) return
+        if (document.fullscreenElement) { fullscreenKept = false; return }
+        if (!inPlayer() || fullscreenAsked >= 20) { fullscreenKept = false; post({ fullscreen: 'end' }); return }
+        if (!lastVideo || !playerBox()) return
+        fullscreenAsked++
+        post({ fullscreen: 'again' })
+    }
+
+    // What Disney+'s own full-screen button makes full screen: the part of the page with the player, right inside <body>.
+    function playerBox() {
+        for (let el = lastVideo; el;) {
+            if (el.parentElement === document.body) return el
+            const root = el.getRootNode()
+            el = el.parentElement || (root instanceof ShadowRoot ? root.host : null)
+        }
+        return null
     }
 
     // ------------------------------------------------------------------ episode picker
@@ -3107,7 +3218,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     // When this PC really can play protected HD — hardware PlayReady and HDCP on the display output — we give
     // the player that PlayReady profile (1080p), or for 4K HDR additionally allow HEVC/HDR10 and ask for
     // Disney+'s HEVC HDR10 stream. Nothing is decrypted or spoofed: Disney+'s licence server and the CDM still
-    // decide, and if playback does not start we step down (4K HDR → 1080p → Disney+'s default).
+    // decide, and if playback does not start we step down (4K HDR → 1080p HEVC → 1080p H.264 → Disney+'s default).
 
     const nativeRequestMediaKeySystemAccess = navigator.requestMediaKeySystemAccess.bind(navigator)
     const HQ_FAILED_KEY = 'dpd.hq.failed'   // sessionStorage: highest level that failed in this tab
@@ -3116,7 +3227,9 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
     // Tried in this order, each failure moving on to the next. Both need hardware PlayReady (SL3000): Disney+
     // licenses software PlayReady (SL2000) for 720p at most — its own player drops to that when hardware DRM fails.
-    const HQ_ORDER = ['uhd', 'fhd']
+    // fhd10 is Disney+'s HEVC 10-bit version of the same 1080p picture (less banding); its protection asks for no more
+    // than the H.264 one does. Where Disney+ has none (e.g. EU countries with the HEVC patent dispute), it sends H.264.
+    const HQ_ORDER = ['uhd', 'fhd10', 'fhd']
     const HQ_PROFILES = {
         fhd: { label: '1080p', scenario: null, resolution: '1920x1080', maxHeight: 1080, minHdcp: '1.0', filtering: {} },
         uhd: {
@@ -3127,53 +3240,103 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                 blockVideoFormats: ['HEVC_DOLBY_VISION_5', 'HEVC_DOLBY_VISION_8', 'HEVC_DOLBY_VISION_20', 'HEVC_HDR10_PLUS'],
             },
         },
+        fhd10: {
+            label: '1080p', scenario: 'tv-drm-ctr-h265-atmos', resolution: '1920x1080', maxHeight: 1080, minHdcp: '1.0',
+            filtering: {
+                maxFrameRate: 60, blockHdr10Plus: true,
+                blockVideoFormats: ['HEVC_DOLBY_VISION_5', 'HEVC_DOLBY_VISION_8', 'HEVC_DOLBY_VISION_20', 'HEVC_HDR10_PLUS', 'HEVC_HDR10'],
+            },
+        },
     }
 
     // `restricted`: the player has capped this session's quality itself (see hqTrouble), so requests stay as it makes them.
     const hq = {
-        checked: false, checking: null, playReady: false, drmError: null, hdcp: {},
+        checked: false, checking: null, playReady: false, drmError: null, hdcp: {}, hevcDrm: false,
+        dolby: false, output: '', sound: null, // see "Dolby sound"
         active: null, restricted: false, askedHeight: 0, since: 0, height: 0, timer: 0, licences: [], keyAsked: 0, keyUsable: false, failing: false, diag: null,
+        errors: new Set(), // the media errors of this session, each one once
         session: null, at: 0, atPath: '',
     }
     const HQ_FAILURES_KEY = 'dpd.hq.failures' // sessionStorage: why each level stepped down, by level
 
-    // The environment check: hardware PlayReady (SL3000) and which HDCP versions the display output can do.
-    // It runs once per page.
+    // The environment check: hardware PlayReady (SL3000), what it decodes, and which HDCP versions the display output
+    // can do. It runs once per page; HDCP is asked again when it may have changed (see askHdcpAgain).
     // The browser looks for hardware DRM only once, and a page asking too early, or replaced by the next one while it
     // looks, can leave a lasting "not supported" on a PC that has it (Issue #12). So the host app asks first from a page of
     // its own (HardwareDrm.cs), and nothing on this page asks before that is done (hardwareDrmReady).
     // Windows can only tell HDCP of any version (Type 0) from HDCP 2.2 (Type 1). Since Chromium 149 the PlayReady CDM
     // asks for Type 0 only when "1.0" is given; "1.1" to "2.2" all ask for 2.2. So "1.0" stands for HDCP 1.x
     // (enough for Disney+'s 1080p) and "2.2" for 2.2 (needed for its 4K HDR).
+    // Graphics reset: on an RTX 5070 Ti the driver resets the graphics card as 4K HDR starts. A media error tells at once,
+    // but only 4 to 5 s later the card is back and the browser's graphics process replaced. The page for the next level
+    // is loaded in the meantime; it asks nothing about hardware DRM or HDCP and starts no video before the graphics are back.
+    const GPU_RESET_KEY = 'dpd.gpu.reset' // sessionStorage: when (ms) that media error came, until the graphics are back
+    const GPU_RESET_MS = 8000 // the graphics process hasn't ended by then: there was no reset
+    const GRAPHICS_RESET_ERROR = /0x8004d401/i
+    const expectGraphicsReset = () => { try { sessionStorage.setItem(GPU_RESET_KEY, String(Date.now())) } catch (_) { } }
+    const graphicsResetting = () => { try { return Date.now() - Number(sessionStorage.getItem(GPU_RESET_KEY) || 0) < GPU_RESET_MS } catch (_) { return false } }
+    const afterGraphicsReset = graphicsResetting()
+    // (Looked up, as the end of the graphics process may still be reported to the page before this one.)
+    const graphicsBack = !afterGraphicsReset ? Promise.resolve() : new Promise((resolve) => {
+        const timer = setInterval(() => {
+            if (graphicsResetting()) return
+            clearInterval(timer)
+            try { sessionStorage.removeItem(GPU_RESET_KEY) } catch (_) { }
+            resolve()
+        }, 50)
+    })
+
     let hardwareDrmKnown = () => { }
     const hardwareDrmReady = appState
         ? new Promise((resolve) => { hardwareDrmKnown = resolve; setTimeout(resolve, 10000) })
         : Promise.resolve()
     if (appState) post({ drm: 'known?' }) // the host app answers with hardwareDrmKnown, now or once it is done
 
+    let playReadyAccess = null // of the last check, to ask about HDCP again
+    const askPlayReady = (video, audio) => nativeRequestMediaKeySystemAccess('com.microsoft.playready.recommendation', [{
+        initDataTypes: ['cenc'], distinctiveIdentifier: 'not-allowed',
+        videoCapabilities: [{ contentType: `video/mp4; codecs="${video}"`, robustness: '3000' }],
+        ...(audio ? { audioCapabilities: [{ contentType: audio }] } : {}),
+    }])
+
+    // With a new MediaKeys object each time: one that is kept would keep the connection it was made on.
+    async function askHdcp(access) {
+        const hdcp = {}
+        const keys = await access.createMediaKeys()
+        if (typeof keys.getStatusForPolicy !== 'function') return hdcp
+        for (const version of ['1.0', '2.2']) {
+            try { hdcp[version] = (await keys.getStatusForPolicy({ minHdcpVersion: version })) === 'usable' }
+            catch (_) { hdcp[version] = false }
+        }
+        return hdcp
+    }
+
     function checkHqSupport() {
         hq.checking = (async () => {
             await hardwareDrmReady
-            const hdcp = {}
+            await graphicsBack // (asked while the card is being reset, the answers would be "no")
+            const changes = displayChanges
+            let hdcp = {}
+            let access = null
             let playReady = false
+            let hevcDrm = false
+            let dolby = false
             let drmError = null
             try {
-                const access = await nativeRequestMediaKeySystemAccess('com.microsoft.playready.recommendation', [{
-                    initDataTypes: ['cenc'], distinctiveIdentifier: 'not-allowed',
-                    videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.640028"', robustness: '3000' }],
-                }])
-                const keys = await access.createMediaKeys()
+                access = await askPlayReady('avc1.640028')
+                hdcp = await askHdcp(access)
                 playReady = true
-                if (typeof keys.getStatusForPolicy === 'function') {
-                    for (const version of ['1.0', '2.2']) {
-                        try { hdcp[version] = (await keys.getStatusForPolicy({ minHdcpVersion: version })) === 'usable' }
-                        catch (_) { hdcp[version] = false }
-                    }
-                }
+                hevcDrm = decodable(HEVC_1080P) && await askPlayReady(HEVC_1080P).then(() => true, () => false)
+                dolby = MediaSource.isTypeSupported(DOLBY) && await askPlayReady('avc1.640028', DOLBY).then(() => true, () => false)
+                if (dolby) await askSound()
             } catch (e) { drmError = `${(e && e.name) || 'Error'}: ${(e && e.message) || e}` }
+            playReadyAccess = access
             hq.playReady = playReady
             hq.drmError = drmError
             hq.hdcp = hdcp
+            hq.hevcDrm = hevcDrm
+            hq.dolby = dolby
+            if (displayChanges === changes) hdcpStale = false
             hq.checked = true
             hq.checking = null
             // stay: the page must not be reopened, as a video was asked for or a level failed in this app session.
@@ -3183,21 +3346,126 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         return hq.checking
     }
 
-    // Failures caused by this PC's setup (the display output failing Disney+'s protection, e.g. the NVIDIA RTX 50
-    // driver issue behind 0x8004CD22, or 4K HDR that the graphics can't decode) happen every time, so they are
-    // remembered for this graphics card for a week instead of being retried (and reloading the player) on every
+    // HDCP again. The answer is of the moment: asked while the monitor sleeps, wakes up or switches inputs, or while
+    // remote control has the screen, it is "no" on a PC that has it, and that used to hold until the next page load. So it
+    // is asked again when the host app sees the displays change, and, while the answer is "none at all", before each video.
+    let displayChanges = 0
+    let hdcpStale = false // the displays changed since it was asked
+    let hdcpAsking = null
+    function askHdcpAgain() {
+        if (!playReadyAccess) return Promise.resolve()
+        if (!hdcpAsking) {
+            const changes = displayChanges
+            hdcpAsking = askHdcp(playReadyAccess).then((hdcp) => {
+                hq.hdcp = hdcp
+                if (displayChanges === changes) hdcpStale = false
+                safely(renderSettingsPage)
+            }).catch(() => { }).then(() => { hdcpAsking = null })
+        }
+        return hdcpAsking
+    }
+
+    // From the host app. Not while a video plays: that one keeps its quality, and the next one asks first.
+    function displayChanged() {
+        displayChanges++
+        hdcpStale = true
+        const ask = () => { if (!inPlayer()) return Promise.resolve(hq.checking).then(askHdcpAgain) }
+        const now = displayChanges
+        // A connection that was just made may need a few more seconds for HDCP 2.2.
+        Promise.resolve(ask()).then(() => { if (!hdcpAtLeast('2.2')) setTimeout(() => { if (now === displayChanges) ask() }, 8000) })
+    }
+
+    async function hdcpBeforePlaying() {
+        if (!hq.playReady || dataSaving() || !(hdcpStale || !hdcpAtLeast('1.0'))) return
+        const reset = afterGraphicsReset && gpuCrashed()
+        const until = Date.now() + (reset ? 4000 : 2000)
+        const limit = new Promise((resolve) => setTimeout(resolve, until - Date.now()))
+        await Promise.race([askHdcpAgain(), limit])
+        // The connection to the monitor is set up again after a graphics reset, and HDCP a moment after that.
+        while (reset && !hdcpAtLeast('1.0') && Date.now() < until) {
+            await new Promise((resolve) => setTimeout(resolve, 250))
+            await Promise.race([askHdcpAgain(), limit])
+        }
+    }
+
+    // ------------------------------------------------------------------ Dolby sound
+    //
+    // Disney+'s player asks for stereo AAC in a browser, although Disney+ has Dolby Digital Plus 5.1 and Atmos for the
+    // same video and Windows can decode them. They are used with our quality levels when the sound output can do more than
+    // stereo: more than two channels, or spatial sound (Dolby Atmos for Headphones / home theater, Windows Sonic). Only the
+    // host app can tell that (SoundOutput.cs): the browser says "yes" to spatial sound on every PC.
+    const DOLBY = 'audio/mp4; codecs="ec-3"'
+    const SOUND_OFF_KEY = 'dpd.sound.off'     // localStorage: { since, reason }: Dolby sound kept a video from playing
+    const SOUND_TRIAL_KEY = 'dpd.sound.trial' // sessionStorage: 'stereo' (trying without), 'off' (for this app session), 'fine' (it wasn't the sound)
+    let soundAnswered = () => { }
+
+    function askSound() {
+        if (!appState) return Promise.resolve()
+        return new Promise((resolve) => { soundAnswered = resolve; setTimeout(resolve, 700); post({ sound: '?' }) })
+    }
+
+    const soundTrial = () => { try { return sessionStorage.getItem(SOUND_TRIAL_KEY) } catch (_) { return null } }
+    function soundOff() {
+        if (soundTrial() === 'stereo' || soundTrial() === 'off') return true
+        try { return Date.now() - (JSON.parse(localStorage.getItem(SOUND_OFF_KEY) || 'null') || { since: 0 }).since < HQ_BLOCK_MS } catch (_) { return false }
+    }
+
+    // 'atmos', 'surround' (5.1) or null (stereo).
+    const dolbySound = () => (!hq.dolby || soundOff() ? null : { spatial: 'atmos', surround: 'surround' }[hq.output] || null)
+
+    // A video that fails with Dolby sound is tried once more at the same level in stereo, so that the sound never costs
+    // picture quality. If it then plays, stereo stays (for a week when it failed as it started); if not, it wasn't the sound.
+    const NOT_THE_SOUND = /licen[cs]e|DRM|HDCP|output protection|0x8004[cd]|0xc026|lowered its request|graphics process/i
+    function retryInStereo(level, reason, cause) {
+        const trial = soundTrial()
+        if (trial === 'stereo') { setSoundTrial('fine'); return false }
+        if (!hq.sound || trial || hq.restricted || cause === 'crash' || cause === 'gpu' || gpuCrashed()) return false
+        if (NOT_THE_SOUND.test([reason, ...((hq.diag && hq.diag.mediaErrors) || [])].join(' '))) return false
+        const starting = !hq.diag || Date.now() - hq.diag.started < STARTING_MS
+        setSoundTrial(starting ? 'stereo' : 'off')
+        console.warn('[Disney+ Desktop] trying the same quality with stereo sound:', reason)
+        try { sessionStorage.setItem(HQ_FAILURES_KEY, JSON.stringify({ ...hqFailures(), sound: { level, sound: hq.sound, reason } })) } catch (_) { }
+        return true
+    }
+
+    function setSoundTrial(state) { try { sessionStorage.setItem(SOUND_TRIAL_KEY, state) } catch (_) { } }
+
+    function stereoWorks() {
+        if (soundTrial() !== 'stereo') return
+        setSoundTrial('off')
+        try { localStorage.setItem(SOUND_OFF_KEY, JSON.stringify({ since: Date.now(), reason: ((hqFailures().sound || {}).reason) || '' })) } catch (_) { }
+        safely(renderSettingsPage)
+    }
+
+    // Failures caused by this PC's setup (the display output failing Disney+'s protection, 0x8004CD22, or 4K HDR that the
+    // graphics can't decode or whose licence its driver can't handle) happen every time, so they are
+    // remembered for that graphics card for a week instead of being retried (and reloading the player) on every
     // launch. "Check again" on the Settings page, e.g. after a driver update, forgets them.
-    // level 'fhd': hardware DRM fails at all (so 4K HDR too); level 'uhd': only 4K HDR fails.
+    // level 'fhd': hardware DRM fails at all (so 4K HDR too); level 'uhd': only 4K HDR fails. fhd10 has a record of its own.
     // cause 'output' (hardware DRM output protection error), 'keys' (licence keys output-restricted), 'gpu' (the
-    // graphics process crashed) or 'decode' (media or DRM errors until the player gave up).
-    const HQ_BLOCKED_KEY = 'dpd.hq.blocked' // localStorage: { gpu, since, reason, level, cause }
+    // graphics process crashed), 'stopped' (the whole PC or app did, see noteStopped4k) or 'decode' (media or DRM errors
+    // until the player gave up).
+    // `gpu` is the card the browser draws on, `card` the one the monitor is connected to (missing in records before 1.0.7).
+    const HQ_BLOCKED_KEY = 'dpd.hq.blocked' // localStorage: { gpu, card, since, reason, level, cause }
+    const HEVC_BLOCKED_KEY = 'dpd.hq.hevc'  // localStorage: the same for level fhd10
     const HQ_BLOCK_MS = 7 * 24 * 3600 * 1000
     let gpu
-    const gpuOnce = () => (gpu === undefined ? (gpu = gpuName()) : gpu)
+    // (Not while the card is being reset: asking then stops the whole page until it is back.)
+    const gpuOnce = () => (gpu !== undefined ? gpu : graphicsResetting() ? null : (gpu = gpuName()))
+    // After several graphics crashes the browser withholds the name for a while. Then a record counts for whatever card it
+    // is: trying once more could reset the card again.
+    const aboutThisGpu = (block) => !block.gpu || !gpuOnce() || block.gpu === gpuOnce()
+    // Hardware DRM runs on the card of the monitor, whichever one the browser draws on: with the monitor on an RTX 5080 and
+    // the browser on Intel, 4K HDR still reset the RTX 5080; on the Intel output of the same PC it plays (issue #15). So that
+    // card decides. After a move to another one, the record counts until the app (or "Check again") starts a new browser
+    // process: the running one was set up with the old card, and failing in it would be remembered for the good output.
+    const screenCard = () => (appState && appState.screenCard) || ''
+    const cardsKnown = (block) => !!block.card && !!screenCard()
+    const onThatCard = (block) => block.card === screenCard() || block.card === appState.startCard
     function hqBlocked() {
         try {
             const block = JSON.parse(localStorage.getItem(HQ_BLOCKED_KEY) || 'null')
-            if (!block || block.gpu !== gpuOnce() || Date.now() - block.since >= HQ_BLOCK_MS) return null
+            if (!block || !(cardsKnown(block) ? onThatCard(block) : aboutThisGpu(block)) || !(Date.now() - block.since < HQ_BLOCK_MS)) return null
             // Entries from 1.0.x had neither: they were hardware output failures at 1080p.
             return { ...block, level: block.level === 'uhd' ? 'uhd' : 'fhd', cause: block.cause || 'output' }
         } catch (_) {
@@ -3205,15 +3473,55 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         }
     }
 
-    function blockHq(level, reason, cause) {
-        const current = hqBlocked()
-        if (current && current.level === 'fhd') return // already the wider block
-        try { localStorage.setItem(HQ_BLOCKED_KEY, JSON.stringify({ gpu: gpuOnce(), since: Date.now(), reason, level, cause })) } catch (_) { }
+    function hevcBlocked() {
+        try {
+            const block = JSON.parse(localStorage.getItem(HEVC_BLOCKED_KEY) || 'null')
+            // Decoding is up to the card that draws, too.
+            return block && aboutThisGpu(block) && (!cardsKnown(block) || onThatCard(block)) && Date.now() - block.since < HQ_BLOCK_MS ? block : null
+        } catch (_) {
+            return null
+        }
     }
+
+    function blockHq(level, reason, cause, { gpu, card } = { gpu: gpuOnce(), card: screenCard() }) {
+        const current = level !== 'fhd10' && hqBlocked()
+        if (current && current.level === 'fhd') return // already the wider block
+        const key = level === 'fhd10' ? HEVC_BLOCKED_KEY : HQ_BLOCKED_KEY
+        try { localStorage.setItem(key, JSON.stringify({ gpu, card: card || undefined, since: Date.now(), reason, level, cause })) } catch (_) { }
+    }
+
+    // A graphics driver can stop the whole PC as 4K HDR starts (an AMD card: a freeze or blue screen). Then nothing on this
+    // page gets to remember it, and the next start would do it again. So the host app keeps a small file while 4K HDR is
+    // starting (markStart), and tells the next start when one was left behind (appState.stopped4k).
+    const STOPPED_KEY = 'dpd.hq.stopped' // localStorage: the last one that was noted
+    function noteStopped4k() {
+        const stopped = appState && appState.stopped4k
+        if (!stopped) return
+        try {
+            if (localStorage.getItem(STOPPED_KEY) !== String(stopped.at)) {
+                localStorage.setItem(STOPPED_KEY, String(stopped.at))
+                blockHq('uhd', 'the PC or the app stopped as 4K HDR started', 'stopped', { gpu: stopped.gpu || gpuOnce(), card: stopped.card })
+            }
+        } catch (_) { }
+        post({ stopped4k: 'noted' })
+    }
+
+    let markedStart = false
+    function markStart(starting) {
+        if (!appState || starting === markedStart) return
+        markedStart = starting
+        post({ starting4k: starting ? gpuOnce() || '' : null })
+    }
+    // Whatever the page before this one was starting is over (after a graphics reset: once the graphics are back).
+    if (appState) graphicsBack.then(() => post({ starting4k: null }))
+    safely(noteStopped4k)
 
     const hqForced = () => { try { return localStorage.getItem(HQ_FORCE_KEY) === '1' } catch (_) { return false } }
     const hqFailed = () => { try { return sessionStorage.getItem(HQ_FAILED_KEY) } catch (_) { return null } }
     const hevcHdrDecodable = () => decodable('hvc1.2.4.L153.90')
+    const HEVC_1080P = 'hvc1.2.4.H120.90'
+    // Not after a graphics crash in this app session: H.264 is what is known to play then.
+    const hevcReady = () => decodable(HEVC_1080P) && (hq.hevcDrm || hqForced()) && !gpuCrashed()
     // The diagnostics flag skips the whole pre-check (Chromium also turns hardware DRM off for a while after
     // a hardware decryption failure, which would otherwise hide the path on a test PC).
     // A usable higher HDCP version covers the lower ones.
@@ -3229,15 +3537,16 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     function hqLevelFailed(level) {
         const failed = hqFailed()
         if (failed && HQ_ORDER.indexOf(level) <= HQ_ORDER.indexOf(failed)) return true
-        const block = !hqForced() && hqBlocked()
-        return !!block && (block.level === 'fhd' || level === 'uhd')
+        if (hqForced()) return false
+        const block = hqBlocked()
+        return (!!block && (block.level === 'fhd' || level === 'uhd')) || (level === 'fhd10' && !!hevcBlocked())
     }
 
     // The best level the environment check allows, ignoring the quality setting (for the Settings page).
     function hqCapability() {
         if (!hq.checked) return undefined
         for (const level of HQ_ORDER) {
-            if (level === 'uhd' && !hevcHdrDecodable()) continue
+            if ((level === 'uhd' && !hevcHdrDecodable()) || (level === 'fhd10' && !hevcReady())) continue
             if (hqSupported(level) && !hqLevelFailed(level)) return level
         }
         return null
@@ -3249,8 +3558,10 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         return hqCapability()
     }
 
-    function hqOverrides(level) {
+    function hqOverrides(level, sound) {
         const p = HQ_PROFILES[level]
+        // Disney+'s settings for Edge leave out Atmos and Dolby Digital Plus in stereo.
+        const dolby = sound ? { blockAudioFormats: sound === 'atmos' ? ['DTS_X'] : ['DTS_X', 'EAC3_ATMOS'] } : {}
         return {
             engine: {
                 drmKeySystem: 'PLAYREADY', drmPlayReadyRecommendationFlow: true, drmWidevineHdcpCheckEnabled: false,
@@ -3263,7 +3574,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
             session: {
                 enableDrmPreflightCheck: false,
                 vod: {
-                    playlistFiltering: { maxHeight: p.maxHeight, ...p.filtering },
+                    playlistFiltering: { maxHeight: p.maxHeight, ...p.filtering, ...dolby },
                     playbackAttributesConfig: { resolution: { max: [p.resolution] } },
                 },
             },
@@ -3292,7 +3603,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         try { return MediaSource.isTypeSupported(`video/mp4; codecs="${codecs}"`) } catch (_) { return false }
     }
 
-    function applyHqCapabilities(service, level) {
+    function applyHqCapabilities(service, level, sound) {
         if (!service || typeof service !== 'object' || !('mediaCapabilitiesInfo' in service)) return
         if (!Object.prototype.hasOwnProperty.call(service, '__dpdCapabilities'))
             Object.defineProperty(service, '__dpdCapabilities', { value: service.mediaCapabilitiesInfo, writable: true })
@@ -3301,12 +3612,13 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         const tiers = new Set([...(original.videoResolutions || []), 'SD', 'HD', 'FHD'])
         if (level === 'uhd') tiers.add('UHD')
         const caps = { ...original, videoResolutions: ['SD', 'HD', 'FHD', 'UHD'].filter((r) => tiers.has(r)) }
-        if (level === 'uhd') {
+        if (level !== 'fhd') {
             const formats = new Set(original.videoFormats || [])
-            if (decodable('hvc1.1.6.L150.90')) formats.add('HEVC_SDR')
-            if (decodable('hvc1.2.4.L153.90')) formats.add('HEVC_HDR10')
+            if (level === 'fhd10' || decodable('hvc1.1.6.L150.90')) formats.add('HEVC_SDR')
+            if (level === 'uhd' && hevcHdrDecodable()) formats.add('HEVC_HDR10')
             caps.videoFormats = [...formats]
         }
+        if (sound) caps.audioFormats = [...new Set([...(original.audioFormats || ['AAC_STEREO']), 'EAC3_FIVE_DOT_ONE', ...(sound === 'atmos' ? ['EAC3_ATMOS'] : [])])]
         service.mediaCapabilitiesInfo = caps
     }
 
@@ -3318,22 +3630,26 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         Object.defineProperty(proto, '__dpdHq', { value: true })
         // createPlaybackSession is async in the SDK, so waiting for our (fast) support check is safe.
         proto.createPlaybackSession = async function (options, ...rest) {
-            if (hq.checking) await Promise.race([hq.checking, new Promise((resolve) => setTimeout(resolve, 2000))])
+            await graphicsBack
+            if (hq.checking) await Promise.race([hq.checking, new Promise((resolve) => setTimeout(resolve, afterGraphicsReset ? 6000 : 2000))])
+            await hdcpBeforePlaying()
+            if (hq.dolby && hqPlan()) await askSound() // e.g. headphones instead of the TV by now
             safely(reportSdkProblem) // a problem or scripts found before the player opened
             safely(sendSdkScripts)
             // The level is decided here, once per video, and never changed while it plays (see hqTrouble).
             const level = hqPlan()
+            const sound = level && speed === 1 ? dolbySound() : null // see stereoForSpeed
             safely(startSessionLog, level)
             safely(() => showTip(qualityTip(), 4000))
-            safely(applyHqCapabilities, this, level)
+            safely(applyHqCapabilities, this, level, sound)
             if (level && options && typeof options === 'object') {
                 try {
                     const client = { ...(options.clientParameters || {}) }
                     const overrides = { ...(client.configOverrides || {}) }
-                    overrides['hive-dmp'] = mergeConfig(JSON.parse(JSON.stringify(overrides['hive-dmp'] || {})), hqOverrides(level))
+                    overrides['hive-dmp'] = mergeConfig(JSON.parse(JSON.stringify(overrides['hive-dmp'] || {})), hqOverrides(level, sound))
                     client.configOverrides = overrides
                     options = { ...options, clientParameters: client }
-                    hqStart(level)
+                    hqStart(level, sound)
                 } catch (e) {
                     console.warn('[Disney+ Desktop] high quality not applied', e)
                     hqStart(null)
@@ -3346,8 +3662,75 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
             safely(watchPlayerErrors, session, level, diag)
             if (hq.diag === diag) hq.session = session
             safely(startWhereItWas, session)
+            safely(steadySkips, session)
             return session
         }
+    }
+
+    // ------------------------------------------------------------------ 10 s skips in quick succession
+    // Disney+'s player works out a skip from where it believes the video is, and it learns the new place only some tenths
+    // of a second after the last skip (later with hardware DRM, HEVC and Dolby sound). Skips asked for meanwhile all start
+    // from the same place, so three of them went 10 or 20 s instead of 30. Keep them until the player knows its place
+    // again, then hand them on together, which it takes as one skip. Keys and buttons both end up in the same two functions.
+    // Before that, the player drops a key that looks like a repeat of one some 0.3 s ago, which fast ones do while the place
+    // doesn't change; those are added here.
+    const SKIP_LIMIT_MS = 4000 // a skip that takes longer isn't waited for
+    const SKIP_SETTLE_MS = 400 // no progress is reported while the video is paused
+    const SKIP_REPEAT_MS = 400
+    const skips = { session: null, moving: false, left: false, kept: 0, timer: 0, go: null, last: null } // last: { by, at, player }
+
+    function steadySkips(session) {
+        const player = (document.querySelector('disney-web-player') || {}).mediaPlayer
+        if (!player || !session || typeof session.on !== 'function') return
+        if (typeof player.quickFastForward !== 'function' || typeof player.quickRewind !== 'function') return
+        clearTimeout(skips.timer)
+        Object.assign(skips, { session, moving: false, left: false, kept: 0 })
+        session.on('PLAYBACK_STATE_CHANGED', (change) => { if (change && skips.session === session) safely(skipState, change.newState) })
+        session.on('TIMELINE_PROGRESS', () => { if (skips.left && skips.session === session) skipDone(0) })
+        if (player.__dpdSkips) return // the next video in the same player
+        Object.defineProperty(player, '__dpdSkips', { value: true })
+        const { quickFastForward, quickRewind } = player
+        const keep = (native, sign) => function (by, ...rest) {
+            if (Number(by) > 0) skips.last = { by: sign * Number(by), at: Date.now(), player }
+            if (!skips.moving || !(Number(by) > 0)) return native.call(this, by, ...rest)
+            skips.kept += sign * Number(by)
+        }
+        player.quickFastForward = keep(quickFastForward, 1)
+        player.quickRewind = keep(quickRewind, -1)
+        skips.go = (by) => (by > 0 ? quickFastForward : quickRewind).call(player, Math.abs(by))
+    }
+
+    addEventListener('keydown', (e) => {
+        const way = { ArrowRight: 1, d: 1, ArrowLeft: -1, a: -1 }[e.key]
+        const { last } = skips
+        if (!way || !last || e.repeat || way !== Math.sign(last.by) || Date.now() - last.at > SKIP_REPEAT_MS) return
+        // (Handled by the player, which then calls preventDefault, but no skip came of it.)
+        setTimeout(() => {
+            if (!e.defaultPrevented || skips.last !== last) return
+            last.player[way > 0 ? 'quickFastForward' : 'quickRewind'](Math.abs(last.by))
+        }, 0)
+    }, true)
+
+    function skipState(state) {
+        if (state === 'SEEKING') {
+            skips.moving = true
+            skips.left = false
+            skipDone(SKIP_LIMIT_MS)
+        } else if (skips.moving && !skips.left) {
+            skips.left = true // the next progress report has the new place
+            if (state === 'COMPLETE' || state === 'ERROR') skips.kept = 0
+            skipDone(SKIP_SETTLE_MS)
+        }
+    }
+
+    // (After a moment at the earliest: the player hears of the new place after this does.)
+    function skipDone(ms) {
+        clearTimeout(skips.timer)
+        skips.timer = setTimeout(() => {
+            const by = skips.kept
+            Object.assign(skips, { moving: false, left: false, kept: 0 })
+            if (by && skips.go) safely(skips.go, by)
+        }, ms)
     }
 
     // ------------------------------------------------------------------ player SDK: high quality first
@@ -3422,7 +3805,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         } catch (e) { console.warn('[Disney+ Desktop] cannot watch', name, e) }
     }
 
-    // Playback request: Disney+'s HEVC HDR10 stream for 4K HDR, and the resolution cap for both levels.
+    // Playback request: Disney+'s HEVC HDR10 stream for 4K HDR, its HEVC SDR one for fhd10, and each level's resolution.
     const PLAYBACK_URL = /^https:\/\/disney\.playback\.edge\.bamgrid\.com\/v7\/playback\/([^/?#]+)/
     const REWRITABLE_SCENARIOS = new Set(['ctr-regular', 'ctr-high', 'tv-drm-ctr-h265-atmos', 'tv-drm-ctr-h265-hdr10-atmos'])
 
@@ -3467,14 +3850,15 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     // Quality labels on Disney+'s pages. The web app labels every title "HD" at most: the line under a title
     // keeps only a few labels (HD, IMAX Enhanced, CC, AD) whatever the title offers, while the details tab
     // lists everything the title has. Relabel both from what this PC really plays: 4K (plus HDR10 on an HDR
-    // display) when the 4K HDR level would be used, otherwise HD. Dolby Vision, 3D, Dolby Atmos and DTS:X never
-    // reach a browser, and the web player picks stereo AAC over the 5.1 tracks, so those labels go.
+    // display) when the 4K HDR level would be used, otherwise HD. Dolby Vision, 3D and DTS:X never reach a browser, so
+    // those labels go, and Dolby Atmos and 5.1 stay only when that sound would be used (see dolbySound).
     const EXPLORE_URL = /^https:\/\/disney\.api\.edge\.bamgrid\.com\/explore\/v[\d.]+\//
-    const NEVER_DELIVERED = new Set(['three_dimensional', 'dolby_vision', 'dolby_atmos', 'dts_x', 'dolby_51'])
+    const NEVER_DELIVERED = new Set(['three_dimensional', 'dolby_vision', 'dts_x'])
+    const DOLBY_LABELS = { dolby_atmos: ['atmos'], dolby_51: ['atmos', 'surround'] } // label → the sound it is right for
     const HD_LABEL = { value: 'hd', imageId: 'B8D865E2C27C15120BEA079C2490163A2BDAE0E41873483A29AF7AD0F78471D5', tts: 'HD' }
 
     // `short`: the line under a title, which drops values other than "hd" & co., so real labels go in as "hd".
-    function relabelFlags(flags, short, tier, hdLabel) {
+    function relabelFlags(flags, short, tier, sound, hdLabel) {
         const has = new Set(flags.map((f) => f && f.value))
         const uhd = tier === 'uhd' && has.has('uhd')
         const hdr = uhd && has.has('hdr_10') && matchMedia('(dynamic-range: high)').matches
@@ -3484,6 +3868,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         for (const f of flags) {
             const value = f && f.value
             if (NEVER_DELIVERED.has(value)) continue
+            if (DOLBY_LABELS[value]) { if (DOLBY_LABELS[value].includes(sound)) out.push(kept(f)); continue }
             if (tier && (value === 'uhd' || value === 'hd')) {
                 if (uhd) { if (value === 'uhd') out.push(kept(f)) }
                 else if (!hdShown) { out.push(value === 'hd' ? f : hdLabel); hdShown = true }
@@ -3499,6 +3884,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     function relabelExplore(json) {
         // Unknown until the support check has run: then only the never-delivered labels go.
         const tier = hq.checked ? (hqPlan() === 'uhd' ? 'uhd' : 'hd') : null
+        const sound = hq.checked && hqPlan() ? dolbySound() : null
         const labels = []
         let hdLabel = null
         const walk = (node, short) => {
@@ -3520,7 +3906,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
             }
         }
         walk(json, false)
-        for (const [audioVisual, short] of labels) audioVisual.flags = relabelFlags(audioVisual.flags, short, tier, hdLabel || HD_LABEL)
+        for (const [audioVisual, short] of labels) audioVisual.flags = relabelFlags(audioVisual.flags, short, tier, sound, hdLabel || HD_LABEL)
         return labels.length > 0
     }
 
@@ -3715,6 +4101,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     // display connection doesn't meet the content's output protection. The player reads `video.error`
     // synchronously when it fails, so watching that getter lets us step aside before its retry request.
     const HARDWARE_DRM_ERRORS = /0x8004cd22|0xc00d7159/i
+    // Seen on NVIDIA cards as 4K HDR starts: 0x8004D401 as the driver resets the card (see "Graphics reset"), 0x8004C006 without.
+    const FINAL_4K_ERRORS = /0x8004(?:d401|c006)/i
     const mediaErrorProperty = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'error')
     if (mediaErrorProperty && mediaErrorProperty.get) {
         Object.defineProperty(HTMLMediaElement.prototype, 'error', {
@@ -3730,7 +4118,16 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     function hqMediaError(error) {
         const text = `media error ${error.code} ${error.message || ''}`.trim()
         if (hq.diag && hq.diag.mediaErrors.length < 4 && !hq.diag.mediaErrors.includes(text)) hq.diag.mediaErrors.push(text)
-        if (HARDWARE_DRM_ERRORS.test(error.message || '')) hqTrouble(`hardware DRM output protection failed: ${text}`, 'output')
+        if (HARDWARE_DRM_ERRORS.test(error.message || '')) { hqTrouble(`hardware DRM output protection failed: ${text}`, 'output'); return }
+        if (hq.height || hq.failing || !inPlayer()) return
+        // After an error the player sets the stream up once more, and a second error before the picture has lasted makes it
+        // give up, for decode errors only some 7 s later. So step down at the second one, and at the first one when 4K HDR
+        // fails in a way that is the same every time.
+        hq.errors.add(error)
+        const final = hq.active === 'uhd' && FINAL_4K_ERRORS.test(error.message || '')
+        if (!final && !(hq.errors.size > 1 && (error.code === 3 || error.code === 4))) return
+        if (final && GRAPHICS_RESET_ERROR.test(error.message)) expectGraphicsReset()
+        hqFail(hq.active, text, final ? 'decode' : gpuCrashed() ? 'crash' : hq.active === 'fhd' ? null : 'decode')
     }
 
     // Disney+'s player handles trouble by itself for some seconds (an error is cleared, the stream set up again). When
@@ -3769,21 +4166,24 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         if (!level || !inPlayer() || hq.active !== level || hq.diag !== diag) return // default quality, or no longer this video
         const refused = STREAM_REFUSED.test(code)
         if (NOT_ABOUT_QUALITY.test(code) || (!refused && !navigator.onLine)) return
-        const lasting = level === 'uhd' && refused && after < STARTING_MS
+        const lasting = level !== 'fhd' && refused && after < STARTING_MS
         hqFail(level, `player gave up after ${seconds} s: ${about}`, gpuCrashed() ? 'crash' : lasting ? (code === 'DRM_HDCP_ERROR' ? 'keys' : 'decode') : null)
     }
 
     // Watch the session. It works once the encrypted picture actually advances (or is decoded and paused by the user);
     // the intro before it isn't encrypted, so it says nothing about that, but time spent showing it isn't waiting.
-    // Trouble the player handles itself is in hqTrouble, a player that gives up in playerGaveUp. Without either, the
+    // Trouble the player handles itself is in hqTrouble, a player that gives up in playerGaveUp, and media errors that are
+    // known to end there in hqMediaError. Without any of them, the
     // session has failed on a media error that lasts 8 s, when no picture comes after 45 s of actually trying to play,
     // or when the player renews licences in a loop. The first of these is watched for the whole video: the player clears
     // an error within about 7 s, but after a second one it may stand still without ever giving up.
     // Waiting that isn't a failure doesn't count: a paused player, an "up next" card, a "still watching?"
     // prompt, or a minimised window (failing there used to reload the player and drop the quality by mistake).
-    function hqStart(level) {
+    function hqStart(level, sound = null) {
         clearInterval(hq.timer)
+        markStart(level === 'uhd')
         hq.active = level
+        hq.sound = sound
         hq.restricted = false
         hq.askedHeight = 0
         hq.height = 0
@@ -3791,22 +4191,24 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         hq.keyAsked = 0
         hq.keyUsable = false
         hq.failing = false
+        hq.errors = new Set()
         hq.session = null
         hq.at = 0
         hq.since = Date.now()
-        hq.diag = level ? { level, started: Date.now(), sourceBuffers: [], keyStatuses: [], mediaErrors: [] } : null
+        hq.diag = level ? { level, sound, started: Date.now(), sourceBuffers: [], keyStatuses: [], mediaErrors: [] } : null
         if (!level) return
         let source = null
         let firstTime = null
         let pausedSince = 0
         let errorFor = 0
-        let works = false // the picture did advance: from then on only an error that stays counts
+        let works = 0 // since when the picture has advanced: from then on only an error that stays counts
         let paused = false // by the user, before any error
         let waited = 0
         let last = Date.now()
         hq.timer = setInterval(() => {
-            if (!inPlayer()) { clearInterval(hq.timer); return }
+            if (!inPlayer()) { clearInterval(hq.timer); markStart(false); return }
             const now = Date.now()
+            if (works ? now - works > 10000 : now - (hq.keyAsked || hq.since + 60000) > 60000) markStart(false) // it has started
             const step = now - last
             last = now
             const v = lastVideo
@@ -3820,7 +4222,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                 if (works && paused) return // nobody is waiting for it, and a reload would start playing
                 errorFor += Math.min(step, 2000) // (one long step: the PC slept)
                 // 4K HDR that the graphics can't decode (or isn't allowed to) fails the same way every time.
-                const lasting = level === 'uhd' && (error.code === 3 || error.code === 4) && (!works || now - hq.diag.started < STARTING_MS)
+                const lasting = level !== 'fhd' && (error.code === 3 || error.code === 4) && (!works || now - hq.diag.started < STARTING_MS)
                 if (errorFor > 8000) hqFail(level, text, lasting ? 'decode' : null)
                 return
             }
@@ -3834,7 +4236,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
                 if (v.currentTime - firstTime >= 2 || (pausedSince && now - pausedSince > 5000)) {
                     if (hq.keyUsable && v.mediaKeys) {
                         hq.height = v.videoHeight
-                        works = true
+                        works = now
+                        safely(stereoWorks)
                         return
                     }
                     firstTime = v.currentTime
@@ -3855,8 +4258,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     }
 
     // A DRM problem at this level while the player is still running (hardware DRM failure, refused keys or
-    // licence). 4K HDR reloads straight into 1080p. At 1080p, Disney+'s player recovers by itself at 720p with
-    // software DRM, so let it: stop shaping its requests (forcing 1080p again gets the licence refused and
+    // licence). 4K HDR reloads straight into 1080p, and 1080p in HEVC into H.264. There, Disney+'s player recovers by itself
+    // at 720p with software DRM, so let it: stop shaping its requests (forcing 1080p again gets the licence refused and
     // ends in error 83) and keep watching that it plays. Later sessions in this app session use the next level.
     // `cause` 'output' / 'keys': this PC's display output failed the level's protection, which is remembered
     // (see blockHq); other trouble (e.g. a refused licence request) only counts for this app session.
@@ -3865,18 +4268,57 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         if (!level || hq.restricted || hq.failing) return
         hq.restricted = true
         if (cause) blockHq(level, reason, cause)
-        if (level === 'uhd') { hqFail(level, reason); return }
+        if (level !== 'fhd') { hqFail(level, reason); return }
         recordHqFailure(level, reason)
         if (cause === 'output') safely(showTip, 'tipOutput')
         else safely(toast, t('hqFellBackFhd'), 4500)
         hq.since = Date.now()
     }
 
-    // Record which streams the player sets up, for diagnostics (e.g. whether 4K picked HEVC).
+    // Disney+'s player moves the video (a 10 s skip, a click on the bar) as soon as the first piece of picture or sound at
+    // the new place is loaded. Its streams have no length, so the browser can't go past what is loaded at that moment: when
+    // one of them isn't there yet, the video stops some seconds short, and the player leaves it at that. 10 s ahead became
+    // 4 to 8 s, and 10 s back up to 16 s. The rest is loaded a few milliseconds later, so finish the move then.
+    const nativePlace = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')
+    const SHORT_MOVE_MS = 2000 // later than this, it would be a jump of its own
+    let shortMove = null // { video, place, reached, at }
+    if (nativePlace && nativePlace.set) {
+        Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', {
+            ...nativePlace,
+            set(place) {
+                nativePlace.set.call(this, place)
+                safely(noteShortMove, this, Number(place))
+            },
+        })
+    }
+
+    function noteShortMove(video, place) {
+        const reached = nativePlace.get.call(video)
+        if (video.duration === Infinity && video.readyState && place - reached > 0.25) shortMove = { video, place, reached, at: Date.now() }
+        else if (shortMove && shortMove.video === video) shortMove = null // moved again, and all the way
+    }
+
+    function finishShortMove() {
+        if (!shortMove) return
+        const { video, place, reached, at } = shortMove
+        const now = nativePlace.get.call(video)
+        if (Date.now() - at > SHORT_MOVE_MS || now < reached - 0.25 || now >= place) { shortMove = null; return }
+        const loaded = video.buffered
+        for (let i = 0; i < loaded.length; i++) {
+            if (place < loaded.start(i) || place >= loaded.end(i)) continue
+            shortMove = null
+            nativePlace.set.call(video, place)
+            return
+        }
+    }
+
+    // Also record which streams the player sets up, for diagnostics (e.g. whether 4K picked HEVC).
     const nativeAddSourceBuffer = MediaSource.prototype.addSourceBuffer
     MediaSource.prototype.addSourceBuffer = function (type) {
         if (hq.diag && hq.diag.sourceBuffers.length < 12) hq.diag.sourceBuffers.push(type)
-        return nativeAddSourceBuffer.call(this, type)
+        const buffer = nativeAddSourceBuffer.call(this, type)
+        buffer.addEventListener('updateend', () => safely(finishShortMove))
+        return buffer
     }
 
     const REFUSED_KEY_STATUSES = new Set(['output-restricted', 'output-downscaled', 'internal-error'])
@@ -3933,6 +4375,10 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         hq.atPath = location.pathname
     }
 
+    function keepPosition() {
+        if (hq.at > 0 && hq.atPath === location.pathname) sessionStorage.setItem(HQ_RESUME_KEY, JSON.stringify({ path: hq.atPath, at: hq.at, time: Date.now() }))
+    }
+
     function startWhereItWas(session) {
         const saved = JSON.parse(sessionStorage.getItem(HQ_RESUME_KEY) || 'null')
         sessionStorage.removeItem(HQ_RESUME_KEY)
@@ -3955,13 +4401,17 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         if (hq.failing) return
         hq.failing = true
         clearInterval(hq.timer)
-        try { if (hq.at > 0 && hq.atPath === location.pathname) sessionStorage.setItem(HQ_RESUME_KEY, JSON.stringify({ path: hq.atPath, at: hq.at, time: Date.now() })) } catch (_) { }
+        if (!graphicsResetting()) markStart(false)
+        safely(keepPosition)
+        // The page goes on until the next one is there, long enough for the player's error message: keep that off the screen.
+        document.documentElement.style.visibility = 'hidden'
+        if (retryInStereo(level, reason, cause)) { location.reload(); return }
         // After a graphics crash hardware DRM is gone for every level until the app restarts, so skip straight to
         // Disney+'s default; it isn't a fault of this PC's setup, so it isn't remembered beyond this app session.
         if (cause === 'crash') { level = 'fhd'; cause = null }
         if (cause) blockHq(level, reason, cause)
         // After hqTrouble at 1080p the step down is already recorded and announced; keep its first cause.
-        const told = hq.restricted && level !== 'uhd'
+        const told = hq.restricted && level === 'fhd'
         const first = told && hq.diag && hq.diag.reason
         recordHqFailure(level, first && first !== reason ? `${first}; then ${reason}` : reason)
         try {
@@ -3985,26 +4435,34 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     }
 
     function hqFailures() {
-        try { return JSON.parse(sessionStorage.getItem(HQ_FAILURES_KEY) || '{}') } catch (_) { return {} }
+        try { return JSON.parse(sessionStorage.getItem(HQ_FAILURES_KEY)) || {} } catch (_) { return {} }
     }
 
     // ------------------------------------------------------------------ quality tips
     // Why this PC gets less than the chosen quality, and what helps (e.g. moving the monitor to the integrated
-    // graphics when an NVIDIA RTX 50 driver fails Disney+'s output protection). Shown once per app session.
+    // graphics when the graphics card's driver can't handle Disney+'s 4K HDR). Shown once per app session, and what is
+    // remembered (hqBlocked) once per record.
     const hardwareOutputFailed = () => {
         const block = hqBlocked()
-        return (!!block && block.cause === 'output') ||
-            Object.values(hqFailures()).some((f) => /^hardware DRM output/.test((f && f.reason) || ''))
+        return (!!block && block.level === 'fhd' && block.cause === 'output') ||
+            /^hardware DRM output/.test(((hqFailures().fhd || {}).reason) || '')
     }
 
     // 4K HDR stepped down because the graphics process crashed as it started (an RTX 5070 Ti on driver 621.47: the
     // NVIDIA driver resets the GPU on a licence that asks for both HDCP 2.2 and the analog TV output rule, as Disney+'s
-    // 4K HDR ones do; its 1080p licences don't ask for HDCP 2.2). 'crash' entries come from 1.0.2 builds before this
-    // was told apart.
+    // 4K HDR ones do; its 1080p licences don't ask for HDCP 2.2), or the whole PC stopped. 'crash' entries come from
+    // 1.0.2 builds before this was told apart.
     const uhdCrashed = () => {
         const block = hqBlocked()
-        return (!!block && block.level === 'uhd' && (block.cause === 'gpu' || block.cause === 'crash')) ||
+        return (!!block && block.level === 'uhd' && ['gpu', 'crash', 'stopped'].includes(block.cause)) ||
             /^graphics process crashed/.test(((hqFailures().uhd || {}).reason) || '')
+    }
+
+    // Why 4K HDR isn't used, when that is remembered: 'keys' is the display connection, anything else the graphics.
+    function uhdTip() {
+        if (uhdCrashed()) return 'tipUhdCrash'
+        const block = hqBlocked()
+        return !block || block.level !== 'uhd' ? null : block.cause === 'keys' ? 'tipNoHdcp22' : 'hqFellBackUhd'
     }
 
     function qualityTip() {
@@ -4015,20 +4473,35 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
         if (!hdcpAtLeast('1.0')) return 'tipNoHdcp'
         if (!hevcHdrDecodable()) return 'tipNoHevc'
         if (!hdcpAtLeast('2.2')) return 'tipNoHdcp22'
+        if (uhdTip()) return uhdTip()
         if (hqPlan() === 'uhd' && !matchMedia('(dynamic-range: high)').matches) return 'tipHdrOff'
         return null
     }
 
-    // The graphics driver tips end with how to retry after a driver update (from the Settings page).
-    const DRIVER_TIPS = new Set(['tipOutput', 'tipUhdCrash'])
-    const tipText = (tip) => (DRIVER_TIPS.has(tip) ? `${t(tip)}${/^(zh|ja)/.test(lang()) ? '' : ' '}${t('tipRetry')}` : t(tip))
+    // The graphics driver tips go on with the way around it (Intel graphics, which are known to play it) and end with how to
+    // retry after a driver update (from the Settings page).
+    const DRIVER_TIPS = new Set(['tipOutput', 'tipUhdCrash', 'hqFellBackUhd'])
+    function tipText(tip) {
+        if (!DRIVER_TIPS.has(tip) || (tip === 'hqFellBackUhd' && !hqBlocked())) return t(tip)
+        const intel = (appState && appState.intelGraphics) || '' // 'unused' (there, but not showing this window), 'used' or ''
+        // (The browser may draw on Intel graphics while the monitor is on the other card.)
+        const around = intel === 'used' ? null : intel === 'unused' ? 'tipIgpuHere' : /intel/i.test(gpuOnce() || '') ? null : 'tipUseIgpu'
+        return [tip, around, 'tipRetry'].filter(Boolean).map((key) => t(key)).join(/^(zh|ja)/.test(lang()) ? '' : ' ')
+    }
 
+    const TIPS_SEEN_KEY = 'dpd.tips.seen' // localStorage: driver tip → `since` of the record (hqBlocked) it was shown for
     function showTip(tip, delay = 0) {
         if (!tip) return
         try {
             const key = `dpd.tip.${tip}`
             if (sessionStorage.getItem(key)) return
             sessionStorage.setItem(key, '1')
+            const block = DRIVER_TIPS.has(tip) && hqBlocked()
+            if (block) {
+                const seen = JSON.parse(localStorage.getItem(TIPS_SEEN_KEY) || '{}') || {}
+                if (seen[tip] === block.since) return
+                localStorage.setItem(TIPS_SEEN_KEY, JSON.stringify({ ...seen, [tip]: block.since }))
+            }
         } catch (_) { }
         setTimeout(() => toast(tipText(tip), 12000), delay)
     }
@@ -4036,15 +4509,30 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     function showHqNotice() {
         let notice = null
         try { notice = sessionStorage.getItem(HQ_NOTICE_KEY); sessionStorage.removeItem(HQ_NOTICE_KEY) } catch (_) { }
-        const text = { uhd: 'hqFellBackUhd', fhd: 'hqFellBackFhd', crash: 'hqGpuCrash' }[notice]
+        if (notice === 'uhd') { showTip(uhdTip() || 'hqFellBackUhd', afterGraphicsReset ? 500 : 2500); return }
+        const text = { fhd: 'hqFellBackFhd', crash: 'hqGpuCrash' }[notice]
         if (text) setTimeout(() => toast(t(text), notice === 'crash' ? 8000 : 4500), 2500)
     }
 
     // The host app reports that the graphics process crashed (Chromium restarts it, hardware DRM doesn't recover).
     const GPU_CRASH_KEY = 'dpd.gpu.crashed' // sessionStorage: until the app closes
     const gpuCrashed = () => { try { return sessionStorage.getItem(GPU_CRASH_KEY) === '1' } catch (_) { return false } }
+    // The reset that a media error at 4K HDR told of. That level has been stepped down from already; only the cause is new.
+    function graphicsWereReset() {
+        const reason = 'graphics process crashed while starting playback'
+        try {
+            const failures = hqFailures()
+            if (failures.uhd) sessionStorage.setItem(HQ_FAILURES_KEY, JSON.stringify({ ...failures, uhd: { ...failures.uhd, reason } }))
+            const block = JSON.parse(localStorage.getItem(HQ_BLOCKED_KEY) || 'null')
+            if (block && block.level === 'uhd' && block.cause === 'decode') localStorage.setItem(HQ_BLOCKED_KEY, JSON.stringify({ ...block, reason, cause: 'gpu' }))
+        } finally {
+            sessionStorage.removeItem(GPU_RESET_KEY)
+        }
+    }
+
     const reportGpuCrash = () => {
         try { sessionStorage.setItem(GPU_CRASH_KEY, '1') } catch (_) { }
+        if (graphicsResetting()) { safely(graphicsWereReset); return }
         // Crashed while a high quality session was starting or playing: it is lost, so step down one level at once
         // (the player would try again, crash the graphics process again and end in error 83). Before any picture it
         // is most likely the protected video itself that does it every time (an RTX 5070 Ti: the NVIDIA driver
@@ -4070,9 +4558,9 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     // process and comes back to this page; when it can't, it calls checkEnvironment.
     async function recheckEnvironment() {
         try {
-            for (const key of [HQ_FAILED_KEY, HQ_FAILURES_KEY, HQ_NOTICE_KEY]) sessionStorage.removeItem(key)
+            for (const key of [HQ_FAILED_KEY, HQ_FAILURES_KEY, HQ_NOTICE_KEY, SOUND_TRIAL_KEY]) sessionStorage.removeItem(key)
             for (const key of Object.keys(sessionStorage)) if (key.startsWith('dpd.tip.')) sessionStorage.removeItem(key)
-            localStorage.removeItem(HQ_BLOCKED_KEY)
+            for (const key of [HQ_BLOCKED_KEY, HEVC_BLOCKED_KEY, SOUND_OFF_KEY, TIPS_SEEN_KEY]) localStorage.removeItem(key)
         } catch (_) { }
         gpu = undefined
         hq.checked = false
@@ -4123,7 +4611,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
     checkHqSupport()
     trapGlobal('playback-service', patchPlaybackService)
-    showHqNotice()
+    graphicsBack.then(() => safely(showHqNotice))
 
     // ------------------------------------------------------------------ Disney+'s Settings page
     //
@@ -4263,7 +4751,7 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
     // Everything the page shows, so it is redrawn only when something changed.
     function settingsPageState() {
         const last = playbackStarts()[0]
-        return JSON.stringify([lang(), settings, hq.checked, hq.playReady, hq.hdcp, selectedUsage(), hqBlocked(), hqFailed(),
+        return JSON.stringify([lang(), settings, hq.checked, hq.playReady, hq.hdcp, dolbySound(), selectedUsage(), hqBlocked(), hqFailed(),
             appState, last && last.at, last && last.height, matchMedia('(dynamic-range: high)').matches])
     }
 
@@ -4296,14 +4784,16 @@ section { margin: 0 0 52px; scroll-margin-top: 96px; }
         } else {
             const hdcp = hdcpAtLeast('2.2') ? '2.2' : hdcpAtLeast('1.0') ? '1.x' : t('envNone')
             const hdr = matchMedia('(dynamic-range: high)').matches
+            const dolby = !!(hqCapability() && dolbySound())
             body = fact(t('envGpu'), gpuLabel()) +
                 fact(t('envDrm'), hq.playReady ? t('envYes') : t('envNo'), hq.playReady ? 'ok' : 'bad') +
                 fact(t('envHdcp'), hdcp, hdcpAtLeast('1.0') ? 'ok' : 'bad') +
                 fact(t('envHevc'), hevcHdrDecodable() ? t('envYes') : t('envNo'), hevcHdrDecodable() ? 'ok' : 'bad') +
                 fact(t('envHdr'), hdr ? t('on') : t('off'), hdr ? 'ok' : '') +
+                fact('Dolby Digital Plus / Dolby Atmos', !hq.dolby ? t('envNo') : dolby ? t('on') : t('off'), dolby ? 'ok' : '') +
                 `<p class="result">${html(t('envResult', { level: levelLabel(hqCapability()) }))}</p>`
             const block = !hqForced() && hqBlocked()
-            const failed = block ? block.level : hqFailed()
+            const failed = block ? block.level : hqFailed() === 'fhd10' ? (hqFailures().uhd ? 'uhd' : null) : hqFailed()
             if (failed) body += `<p class="note warn">${html(t('envFailed', { level: HQ_PROFILES[failed].label }))}</p>`
             const tip = qualityTip()
             if (tip) body += `<p class="note">${html(tipText(tip))}</p>`
@@ -5015,6 +5505,9 @@ select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9
             reportGpuCrash,
             checkEnvironment: () => { checkHqSupport() },
             hardwareDrmKnown: () => hardwareDrmKnown(),
+            displayChanged,
+            enterFullscreen: () => { const box = !document.fullscreenElement && playerBox(); if (box) box.requestFullscreen().catch(() => { }) },
+            soundOutput: (output) => { hq.output = String(output); soundAnswered() },
             // The host app reports its own settings (e.g. auto update toggled from the window menu).
             setAppState: (state) => { if (state && typeof state === 'object') { appState = { ...(appState || {}), ...state }; safely(renderSettingsPage) } },
             getSettings: () => ({ ...settings }),
@@ -5025,7 +5518,8 @@ select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9
                 hardwarePlayReady: hq.playReady, drmError: hq.drmError, browserRestarts: (appState && appState.browserRestarts) || 0,
                 hdcp: { ...hq.hdcp }, capability: hqCapability(),
                 nextSession: hqPlan(), activeSession: hq.active, playerCappedQuality: hq.restricted,
-                steppedDownFrom: hqFailed(), failures: hqFailures(), blocked: hqBlocked(), tip: qualityTip(), playerSdk: { scripts: sdkScripts.map((s) => s.url.split("/").slice(-4, -2).join("/")), problem: sdkProblem, reported: sdkReported },
+                steppedDownFrom: hqFailed(), failures: hqFailures(), blocked: hqBlocked(), hevcBlocked: hevcBlocked(), tip: qualityTip(),
+                dolby: { decodable: hq.dolby, output: hq.output, next: dolbySound(), session: hq.active ? hq.sound : null, off: soundOff(), trial: soundTrial() }, playerSdk: { scripts: sdkScripts.map((s) => s.url.split("/").slice(-4, -2).join("/")), problem: sdkProblem, reported: sdkReported },
                 language: `${locale()} → ${lang()}`,
                 playbackStarts: playbackStarts(),
                 currentSession: hq.diag ? { ...hq.diag, started: undefined, licenceSessions: hq.licences.length } : null,
@@ -5035,7 +5529,9 @@ select[data-on] { background-color: #f9f9f9; color: #16171d; border-color: #f9f9
                     gpu: gpuOnce(),
                     screen: `${Math.round(screen.width * devicePixelRatio)}x${Math.round(screen.height * devicePixelRatio)}`,
                     hdrDisplay: matchMedia('(dynamic-range: high)').matches,
-                    hevcMain: decodable('hvc1.1.6.L150.90'), hevcMain10: decodable('hvc1.2.4.L153.90'),
+                    hevcMain: decodable('hvc1.1.6.L150.90'), hevcMain10: decodable('hvc1.2.4.L153.90'), hevc1080pDrm: hq.hevcDrm,
+                    intelGraphics: (appState && appState.intelGraphics) || '',
+                    screenCard: screenCard(), startCard: (appState && appState.startCard) || '',
                 },
             }),
         }),
